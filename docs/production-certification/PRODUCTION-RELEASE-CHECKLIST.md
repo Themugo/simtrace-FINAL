@@ -1,0 +1,22 @@
+# Production release checklist
+
+- [ ] Approved Git commit/tag, archive hash and release owner recorded.
+- [ ] Node 20.x clean frozen install; lockfile consistency proven.
+- [ ] Root/backend/mobile typechecks and production builds pass.
+- [ ] Unit, integration, security and browser tests pass.
+- [ ] Container build, image scan and runtime smoke tests pass.
+- [ ] Staging DB migrations, tenant-isolation tests and rollback/forward plan pass.
+- [ ] Production secrets provisioned/rotated in secret manager; no secrets in artifacts.
+- [ ] TLS, CORS, CSP, proxy trust, rate limiting and DB least privilege verified.
+- [ ] Durable Redis/queue and worker behavior verified under restart/retry.
+- [ ] Monitoring dashboards and real alert delivery tested.
+- [ ] Encrypted backup and isolated restore completed; measured RPO/RTO recorded.
+- [ ] Independent DAST/penetration assessment and retest evidence accepted.
+- [ ] Load, stress, soak and recovery-under-load tests accepted.
+- [ ] Web E2E, mobile builds and real-device permission/background tests accepted.
+- [ ] Privacy notice, DPIA where required, child-data/guardian safeguards and legal approvals signed.
+- [ ] Provider onboarding and callback verification signed where applicable.
+- [ ] Incident commander, on-call rota, runbooks and customer communications approved.
+- [ ] `COMMERCIAL_LIVE_PAYMENTS_ENABLED=false` confirmed.
+- [ ] Pilot scope, rollback owner, observation window and expansion criteria approved.
+- [ ] Business owner signs formal launch authorization.

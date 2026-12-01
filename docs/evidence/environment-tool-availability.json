@@ -1,0 +1,22 @@
+{
+  "nodeVersion": "v22.16.0",
+  "declaredNode": ".nvmrc and .node-version = 20",
+  "tools": {
+    "node": "/opt/nvm/versions/node/v22.16.0/bin/node",
+    "npm": "/opt/nvm/versions/node/v22.16.0/bin/npm",
+    "docker": null,
+    "psql": null,
+    "mongosh": null,
+    "redis-cli": null,
+    "k6": null,
+    "gitleaks": null,
+    "trivy": null,
+    "semgrep": null,
+    "syft": null,
+    "grype": null,
+    "adb": null,
+    "java": "/usr/bin/java",
+    "xcodebuild": null,
+    "playwright": "/opt/pyvenv/bin/playwright"
+  }
+}

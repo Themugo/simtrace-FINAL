@@ -1,0 +1,3 @@
+# Phase 3 Test Plan
+
+Test invitation token randomness, expiry, replay and duplicate prevention; personnel identifier HMAC uniqueness; account-link uniqueness; identity evidence transitions; reviewer identity and scope; appointment submit/approve separation; assignment unit and appointment validation; transfer predecessor linkage; assignment uniqueness; supervisor scope; command-chain fail-closed behavior; suspension/revocation permission invalidation; paginated scoped listing; and all Phase 2/P0 regressions. Run database tests on a MongoDB replica set and browser workflows after dependency installation.

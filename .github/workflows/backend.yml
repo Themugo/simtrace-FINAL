@@ -1,0 +1,56 @@
+name: SIMTRACE Backend Checks (Reusable)
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  backend-ci:
+    name: Backend — typecheck, tests, security and build
+    runs-on: ubuntu-latest
+
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand(\"ping\")'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install backend dependencies from lockfile
+        run: npm ci
+
+      - name: Backend TypeScript validation
+        run: npm run type-check
+
+      - name: Backend automated tests
+        run: npm test
+        env:
+          NODE_ENV: test
+          MONGO_URI: mongodb://127.0.0.1:27017/simtrace_test
+          JWT_SECRET: test-secret-key-for-ci-only
+          ANTHROPIC_API_KEY: sk-ant-test-key
+
+      - name: Production dependency security audit
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Build backend distribution
+        run: npm run build

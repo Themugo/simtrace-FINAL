@@ -8,40 +8,19 @@ import {
   SafeAreaView,
   StatusBar,
   Linking,
-  Platform,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
-import * as Permissions from 'expo-permissions';
-import * as DeviceInfo from 'expo-device';
 
 const PermissionRequestScreen: React.FC = () => {
   const navigation = useNavigation();
   const [isLoading, setIsLoading] = useState(false);
 
-  const requestPermissions = async () => {
+  const continueToManualVerification = async () => {
+    // SIMTRACE does not silently read SMS, SIM identifiers, the phone number or IMEI.
+    // Phone verification is completed through the explicit OTP/manual-entry flow.
     setIsLoading(true);
-
     try {
-      // Request phone state permission
-      const { status: phoneStatus } = await Permissions.askAsync(
-        Permissions.PHONE
-      );
-
-      // Request SMS permission for verification
-      const { status: smsStatus } = await Permissions.askAsync(
-        Permissions.SMS
-      );
-
-      if (phoneStatus === 'granted' && smsStatus === 'granted') {
-        navigation.navigate('PhoneVerification' as never);
-      } else {
-        // Fall back to manual entry
-        navigation.navigate('ManualEntry' as never);
-      }
-    } catch (error) {
-      console.error('Permission request error:', error);
-      // Fall back to manual entry on error
       navigation.navigate('ManualEntry' as never);
     } finally {
       setIsLoading(false);
@@ -82,7 +61,7 @@ const PermissionRequestScreen: React.FC = () => {
           {/* Title */}
           <Text style={styles.title}>Permission Request</Text>
           <Text style={styles.subtitle}>
-            We need access to some device information to set up your account
+            You stay in control of device permissions. Phone verification is completed explicitly; SIMTRACE does not read your SMS inbox, SIM identifiers, phone number or IMEI.
           </Text>
 
           {/* Permissions List */}
@@ -92,21 +71,9 @@ const PermissionRequestScreen: React.FC = () => {
                 <Text style={styles.permissionIconText}>📱</Text>
               </View>
               <View style={styles.permissionContent}>
-                <Text style={styles.permissionTitle}>Phone Number</Text>
+                <Text style={styles.permissionTitle}>Phone verification</Text>
                 <Text style={styles.permissionDescription}>
-                  To verify your identity and create your account
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.permissionItem}>
-              <View style={styles.permissionIcon}>
-                <Text style={styles.permissionIconText}>🔢</Text>
-              </View>
-              <View style={styles.permissionContent}>
-                <Text style={styles.permissionTitle}>IMEI Number</Text>
-                <Text style={styles.permissionDescription}>
-                  To uniquely identify your device for tracking
+                  Enter your number and verify it using the one-time code sent to you
                 </Text>
               </View>
             </View>
@@ -116,9 +83,9 @@ const PermissionRequestScreen: React.FC = () => {
                 <Text style={styles.permissionIconText}>💻</Text>
               </View>
               <View style={styles.permissionContent}>
-                <Text style={styles.permissionTitle}>Device Information</Text>
+                <Text style={styles.permissionTitle}>Device information</Text>
                 <Text style={styles.permissionDescription}>
-                  Model, brand, OS version for device DNA
+                  SIMTRACE uses app-supported device details and does not claim unrestricted access to hardware identifiers
                 </Text>
               </View>
             </View>
@@ -128,9 +95,9 @@ const PermissionRequestScreen: React.FC = () => {
                 <Text style={styles.permissionIconText}>🔒</Text>
               </View>
               <View style={styles.permissionContent}>
-                <Text style={styles.permissionTitle}>Device DNA</Text>
+                <Text style={styles.permissionTitle}>Device security signals</Text>
                 <Text style={styles.permissionDescription}>
-                  Unique fingerprint for anti-fraud protection
+                  App-supported signals may help protect your account; they are not a promise of access to protected hardware identifiers
                 </Text>
               </View>
             </View>
@@ -139,8 +106,7 @@ const PermissionRequestScreen: React.FC = () => {
           {/* Privacy Note */}
           <View style={styles.privacyNoteContainer}>
             <Text style={styles.privacyNote}>
-              Your data is encrypted and secure. We never share your information
-              with third parties.{' '}
+              Permissions are requested only when a feature needs them and after you choose to use that feature. SIMTRACE does not request SMS or telephony access for account verification.{' '}
               <Text style={styles.privacyLink} onPress={openPrivacyPolicy}>
                 Learn more
               </Text>
@@ -151,11 +117,11 @@ const PermissionRequestScreen: React.FC = () => {
           <View style={styles.buttonContainer}>
             <TouchableOpacity
               style={[styles.button, styles.primaryButton]}
-              onPress={requestPermissions}
+              onPress={continueToManualVerification}
               disabled={isLoading}
             >
               <Text style={styles.buttonText}>
-                {isLoading ? 'Requesting...' : 'Allow'}
+                {isLoading ? 'Continuing...' : 'Continue'}
               </Text>
             </TouchableOpacity>
 

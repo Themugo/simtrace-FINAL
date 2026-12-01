@@ -1,0 +1,748 @@
+{
+  "format": "manifest-only inventory",
+  "authoritativeSbom": false,
+  "reason": "Lockfiles do not match declared manifests; resolved graph unavailable.",
+  "workspaces": [
+    {
+      "workspace": ".",
+      "name": "simtrace-frontend",
+      "version": "1.0.0",
+      "directDependencies": [
+        {
+          "name": "@google/genai",
+          "declaredRange": "^2.4.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "@stripe/stripe-js",
+          "declaredRange": "^9.12.1",
+          "scope": "dependencies"
+        },
+        {
+          "name": "d3",
+          "declaredRange": "^7.9.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "dotenv",
+          "declaredRange": "^17.2.3",
+          "scope": "dependencies"
+        },
+        {
+          "name": "express",
+          "declaredRange": "^4.21.2",
+          "scope": "dependencies"
+        },
+        {
+          "name": "leaflet",
+          "declaredRange": "^1.9.4",
+          "scope": "dependencies"
+        },
+        {
+          "name": "lucide-react",
+          "declaredRange": "^0.546.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "motion",
+          "declaredRange": "^12.23.24",
+          "scope": "dependencies"
+        },
+        {
+          "name": "react",
+          "declaredRange": "^19.0.1",
+          "scope": "dependencies"
+        },
+        {
+          "name": "react-dom",
+          "declaredRange": "^19.0.1",
+          "scope": "dependencies"
+        },
+        {
+          "name": "react-leaflet",
+          "declaredRange": "^5.0.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "socket.io-client",
+          "declaredRange": "^4.8.3",
+          "scope": "dependencies"
+        },
+        {
+          "name": "@playwright/test",
+          "declaredRange": "^1.60.0",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@tailwindcss/vite",
+          "declaredRange": "^4.1.14",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@testing-library/jest-dom",
+          "declaredRange": "^7.0.0",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@testing-library/react",
+          "declaredRange": "^16.3.2",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@types/d3",
+          "declaredRange": "^7.4.3",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@types/express",
+          "declaredRange": "^4.17.21",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@types/leaflet",
+          "declaredRange": "^1.9.21",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@types/node",
+          "declaredRange": "^22.14.0",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@types/react",
+          "declaredRange": "^19.0.0",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@types/react-dom",
+          "declaredRange": "^19.0.0",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@vitejs/plugin-react",
+          "declaredRange": "^5.0.4",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "autoprefixer",
+          "declaredRange": "^10.4.21",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "esbuild",
+          "declaredRange": "^0.25.0",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "jsdom",
+          "declaredRange": "^30.0.1",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "tailwindcss",
+          "declaredRange": "^4.1.14",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "tsx",
+          "declaredRange": "^4.21.0",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "typescript",
+          "declaredRange": "~5.8.2",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "vite",
+          "declaredRange": "^6.2.3",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "vitest",
+          "declaredRange": "^4.1.10",
+          "scope": "devDependencies"
+        }
+      ]
+    },
+    {
+      "workspace": "backend",
+      "name": "simtrace-backend",
+      "version": "1.0.0",
+      "directDependencies": [
+        {
+          "name": "@bull-board/api",
+          "declaredRange": "^7.1.5",
+          "scope": "dependencies"
+        },
+        {
+          "name": "@bull-board/ui",
+          "declaredRange": "^7.1.5",
+          "scope": "dependencies"
+        },
+        {
+          "name": "@opentelemetry/api",
+          "declaredRange": "^1.9.1",
+          "scope": "dependencies"
+        },
+        {
+          "name": "@opentelemetry/auto-instrumentations-node",
+          "declaredRange": "^0.81.2",
+          "scope": "dependencies"
+        },
+        {
+          "name": "@opentelemetry/core",
+          "declaredRange": "^2.8.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "@opentelemetry/sdk-node",
+          "declaredRange": "^0.223.2",
+          "scope": "dependencies"
+        },
+        {
+          "name": "@sentry/node",
+          "declaredRange": "^8.0.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "bcryptjs",
+          "declaredRange": "^2.4.3",
+          "scope": "dependencies"
+        },
+        {
+          "name": "bullmq",
+          "declaredRange": "^5.77.6",
+          "scope": "dependencies"
+        },
+        {
+          "name": "compression",
+          "declaredRange": "^1.8.2",
+          "scope": "dependencies"
+        },
+        {
+          "name": "cors",
+          "declaredRange": "^2.8.5",
+          "scope": "dependencies"
+        },
+        {
+          "name": "dotenv",
+          "declaredRange": "^16.4.5",
+          "scope": "dependencies"
+        },
+        {
+          "name": "express",
+          "declaredRange": "^4.19.2",
+          "scope": "dependencies"
+        },
+        {
+          "name": "express-async-errors",
+          "declaredRange": "^3.1.1",
+          "scope": "dependencies"
+        },
+        {
+          "name": "express-mongo-sanitize",
+          "declaredRange": "^2.2.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "express-rate-limit",
+          "declaredRange": "^7.4.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "express-validator",
+          "declaredRange": "^7.2.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "helmet",
+          "declaredRange": "^7.1.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "ioredis",
+          "declaredRange": "^5.4.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "jsonwebtoken",
+          "declaredRange": "^9.0.2",
+          "scope": "dependencies"
+        },
+        {
+          "name": "kafkajs",
+          "declaredRange": "^2.2.4",
+          "scope": "dependencies"
+        },
+        {
+          "name": "mongoose",
+          "declaredRange": "^8.24.7",
+          "scope": "dependencies"
+        },
+        {
+          "name": "neo4j-driver",
+          "declaredRange": "^5.0.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "opossum",
+          "declaredRange": "^5.0.1",
+          "scope": "dependencies"
+        },
+        {
+          "name": "pino",
+          "declaredRange": "^9.3.2",
+          "scope": "dependencies"
+        },
+        {
+          "name": "pino-http",
+          "declaredRange": "^10.2.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "prom-client",
+          "declaredRange": "^15.1.3",
+          "scope": "dependencies"
+        },
+        {
+          "name": "qrcode",
+          "declaredRange": "^1.5.4",
+          "scope": "dependencies"
+        },
+        {
+          "name": "rate-limit-redis",
+          "declaredRange": "^4.2.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "redis",
+          "declaredRange": "^5.0.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "socket.io",
+          "declaredRange": "^4.8.1",
+          "scope": "dependencies"
+        },
+        {
+          "name": "speakeasy",
+          "declaredRange": "^2.0.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "stripe",
+          "declaredRange": "^17.0.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "swagger-jsdoc",
+          "declaredRange": "^6.3.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "swagger-ui-express",
+          "declaredRange": "^5.0.1",
+          "scope": "dependencies"
+        },
+        {
+          "name": "tsx",
+          "declaredRange": "^4.19.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "uuid",
+          "declaredRange": "^14.0.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "zod",
+          "declaredRange": "^3.23.8",
+          "scope": "dependencies"
+        },
+        {
+          "name": "pg",
+          "declaredRange": "^8.13.1",
+          "scope": "dependencies"
+        },
+        {
+          "name": "@types/bcryptjs",
+          "declaredRange": "^2.4.6",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@types/compression",
+          "declaredRange": "^1.7.5",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@types/cors",
+          "declaredRange": "^2.8.17",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@types/crypto-js",
+          "declaredRange": "^4.2.2",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@types/express",
+          "declaredRange": "^4.17.25",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@types/jest",
+          "declaredRange": "^30.0.0",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@types/jsonwebtoken",
+          "declaredRange": "^9.0.7",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@types/node",
+          "declaredRange": "^20.17.30",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@types/opossum",
+          "declaredRange": "^8.1.9",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@types/qrcode",
+          "declaredRange": "^1.5.6",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@types/speakeasy",
+          "declaredRange": "^2.0.10",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@types/supertest",
+          "declaredRange": "^6.0.2",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@types/swagger-jsdoc",
+          "declaredRange": "^6.0.4",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@types/swagger-ui-express",
+          "declaredRange": "^4.1.8",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@typescript-eslint/eslint-plugin",
+          "declaredRange": "^8.0.0",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@typescript-eslint/parser",
+          "declaredRange": "^8.0.0",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@vitest/coverage-v8",
+          "declaredRange": "^4.1.9",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "eslint",
+          "declaredRange": "^9.0.0",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "mongodb-memory-server",
+          "declaredRange": "^10.0.0",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "pino-pretty",
+          "declaredRange": "^11.2.1",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "supertest",
+          "declaredRange": "^7.2.2",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "typescript",
+          "declaredRange": "^5.7.0",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "vitest",
+          "declaredRange": "^4.1.9",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@types/pg",
+          "declaredRange": "^8.11.10",
+          "scope": "devDependencies"
+        }
+      ]
+    },
+    {
+      "workspace": "mobile",
+      "name": "simtrace-mobile",
+      "version": "1.0.0",
+      "directDependencies": [
+        {
+          "name": "expo",
+          "declaredRange": "~50.0.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "expo-router",
+          "declaredRange": "3.5.24",
+          "scope": "dependencies"
+        },
+        {
+          "name": "expo-status-bar",
+          "declaredRange": "~1.11.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "react",
+          "declaredRange": "18.2.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "react-native",
+          "declaredRange": "0.73.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "react-native-safe-area-context",
+          "declaredRange": "4.8.2",
+          "scope": "dependencies"
+        },
+        {
+          "name": "react-native-screens",
+          "declaredRange": "~3.29.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "@react-navigation/native",
+          "declaredRange": "^6.1.9",
+          "scope": "dependencies"
+        },
+        {
+          "name": "@react-navigation/stack",
+          "declaredRange": "^6.3.20",
+          "scope": "dependencies"
+        },
+        {
+          "name": "@react-navigation/bottom-tabs",
+          "declaredRange": "^6.5.11",
+          "scope": "dependencies"
+        },
+        {
+          "name": "@reduxjs/toolkit",
+          "declaredRange": "^2.0.1",
+          "scope": "dependencies"
+        },
+        {
+          "name": "react-redux",
+          "declaredRange": "^9.0.4",
+          "scope": "dependencies"
+        },
+        {
+          "name": "@tanstack/react-query",
+          "declaredRange": "^5.17.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "axios",
+          "declaredRange": "^1.6.5",
+          "scope": "dependencies"
+        },
+        {
+          "name": "socket.io-client",
+          "declaredRange": "^4.6.1",
+          "scope": "dependencies"
+        },
+        {
+          "name": "react-native-maps",
+          "declaredRange": "1.18.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "expo-location",
+          "declaredRange": "~16.5.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "expo-task-manager",
+          "declaredRange": "~11.7.2",
+          "scope": "dependencies"
+        },
+        {
+          "name": "expo-background-fetch",
+          "declaredRange": "~12.0.1",
+          "scope": "dependencies"
+        },
+        {
+          "name": "expo-notifications",
+          "declaredRange": "~0.27.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "expo-local-authentication",
+          "declaredRange": "~14.0.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "expo-secure-store",
+          "declaredRange": "~12.8.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "expo-camera",
+          "declaredRange": "~14.0.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "react-hook-form",
+          "declaredRange": "^7.49.3",
+          "scope": "dependencies"
+        },
+        {
+          "name": "zod",
+          "declaredRange": "^3.22.4",
+          "scope": "dependencies"
+        },
+        {
+          "name": "@hookform/resolvers",
+          "declaredRange": "^3.3.4",
+          "scope": "dependencies"
+        },
+        {
+          "name": "react-native-paper",
+          "declaredRange": "^5.11.3",
+          "scope": "dependencies"
+        },
+        {
+          "name": "react-native-vector-icons",
+          "declaredRange": "^10.0.3",
+          "scope": "dependencies"
+        },
+        {
+          "name": "react-native-gesture-handler",
+          "declaredRange": "~2.14.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "react-native-reanimated",
+          "declaredRange": "~3.6.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "date-fns",
+          "declaredRange": "^3.0.6",
+          "scope": "dependencies"
+        },
+        {
+          "name": "crypto-js",
+          "declaredRange": "^4.2.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "@react-native-async-storage/async-storage",
+          "declaredRange": "^1.21.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "@react-native-community/netinfo",
+          "declaredRange": "^11.3.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "expo-document-picker",
+          "declaredRange": "~12.0.2",
+          "scope": "dependencies"
+        },
+        {
+          "name": "expo-file-system",
+          "declaredRange": "~16.0.9",
+          "scope": "dependencies"
+        },
+        {
+          "name": "expo-sharing",
+          "declaredRange": "~11.10.0",
+          "scope": "dependencies"
+        },
+        {
+          "name": "@babel/core",
+          "declaredRange": "^7.20.0",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@types/react",
+          "declaredRange": "~18.2.45",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@types/react-native",
+          "declaredRange": "~0.73.0",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "react-test-renderer",
+          "declaredRange": "18.2.0",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "typescript",
+          "declaredRange": "^5.1.3",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@typescript-eslint/eslint-plugin",
+          "declaredRange": "^6.0.0",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@typescript-eslint/parser",
+          "declaredRange": "^6.0.0",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "eslint",
+          "declaredRange": "^8.56.0",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "eslint-config-prettier",
+          "declaredRange": "^9.1.0",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "eslint-plugin-prettier",
+          "declaredRange": "^5.1.3",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "prettier",
+          "declaredRange": "^3.2.4",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "jest",
+          "declaredRange": "^29.7.0",
+          "scope": "devDependencies"
+        },
+        {
+          "name": "@testing-library/react-native",
+          "declaredRange": "^12.4.1",
+          "scope": "devDependencies"
+        }
+      ]
+    }
+  ]
+}

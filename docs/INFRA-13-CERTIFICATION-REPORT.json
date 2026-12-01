@@ -1,0 +1,40 @@
+{
+  "phase": "INFRA-13",
+  "generatedAt": "2026-09-17T10:10:07.712Z",
+  "status": "BLOCKED",
+  "stages": {
+    "13A_Node20": {
+      "status": "BLOCKED",
+      "detectedNode": "22.16.0",
+      "required": "22.x"
+    },
+    "13A_web_lockfile": {
+      "status": "BLOCKED",
+      "file": "package-lock.json"
+    },
+    "13A_backend_lockfile": {
+      "status": "PASS",
+      "file": "backend/package-lock.json"
+    },
+    "13A_e2e_lockfile": {
+      "status": "BLOCKED",
+      "file": "e2e/package-lock.json"
+    },
+    "13C_13H_live_environment": {
+      "status": "BLOCKED",
+      "operatorInputsPresent": false,
+      "serverSecretsMustBeConfigured": [
+        "POSTGRES_URL",
+        "REDIS_URL"
+      ]
+    },
+    "13I": {
+      "status": "NOT_CERTIFIED_UNTIL_LIVE_GATES_PASS"
+    }
+  },
+  "blockers": [
+    "Operator input missing: STAGING_API_URL",
+    "Operator input missing: WEB_BASE_URL",
+    "Operator input missing: STAGING_ACCESS_TOKEN"
+  ]
+}

@@ -1,0 +1,21 @@
+apply plugin: 'com.android.library'
+apply plugin: 'kotlin-android'
+
+group = 'expo.modules.simtraceidentity'
+version = '1.0.0'
+
+def expoModulesCorePlugin = new File(project(":expo-modules-core").projectDir.absolutePath, "ExpoModulesCorePlugin.gradle")
+apply from: expoModulesCorePlugin
+applyKotlinExpoModulesCorePlugin()
+useCoreDependencies()
+useExpoPublishing()
+
+android {
+  namespace "expo.modules.simtraceidentity"
+  defaultConfig { minSdkVersion 23 }
+}
+
+dependencies {
+  // Google Play Integrity API (standard requests). https://developer.android.com/google/play/integrity/standard
+  implementation "com.google.android.play:integrity:1.4.0"
+}

@@ -1,4 +1,4 @@
-name: SimTrace CI
+name: SIMTRACE CI
 
 on:
   push:
@@ -7,87 +7,22 @@ on:
     branches: [main]
 
 jobs:
-  # ── Backend checks ────────────────────────────────────────────────────────
   backend:
-    name: Backend — typecheck & test
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
+    name: Backend checks
+    uses: ./.github/workflows/backend.yml
 
-    services:
-      mongodb:
-        image: mongo:7
-        ports:
-          - 27017:27017
-        options: >-
-          --health-cmd "mongosh --quiet --eval 'db.adminCommand(\"ping\")'"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Node 20
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: backend/package-lock.json
-
-      - name: Install dependencies
-        run: npm install --prefer-offline
-
-      - name: TypeScript check
-        run: npx tsc --noEmit
-
-      - name: Run tests
-        run: npx vitest run
-        env:
-          MONGO_URI: mongodb://localhost:27017/simtrace_test
-          JWT_SECRET: test-secret-key-for-ci-only
-          ANTHROPIC_API_KEY: sk-ant-test-key
-          NODE_ENV: test
-
-  # ── Frontend checks ───────────────────────────────────────────────────────
   frontend:
-    name: Frontend — typecheck & build
-    runs-on: ubuntu-latest
+    name: Frontend checks
+    uses: ./.github/workflows/frontend.yml
 
-    steps:
-      - uses: actions/checkout@v4
+  security:
+    name: Security and supply-chain gates
+    uses: ./.github/workflows/security.yml
 
-      - name: Set up Node 20
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-
-      - name: Install dependencies
-        run: npm install --prefer-offline
-
-      - name: TypeScript check
-        run: npm run type-check
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Unit tests
-        run: npm test
-
-      - name: Next.js build
-        run: npm run build
-        env:
-          NEXT_PUBLIC_API_URL: http://localhost:4000
-          NEXT_PUBLIC_SOCKET_URL: http://localhost:4000
-
-  # ── E2E tests ─────────────────────────────────────────────────────────────────
   e2e:
-    name: E2E — Playwright tests
+    name: E2E — Playwright
     runs-on: ubuntu-latest
     needs: [frontend]
-
     steps:
       - uses: actions/checkout@v4
 
@@ -97,24 +32,18 @@ jobs:
           node-version: 20
           cache: npm
 
-      - name: Install dependencies
-        run: npm install --prefer-offline
+      - name: Install frontend dependencies from lockfile
+        run: npm ci
 
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps
 
-      - name: Start dev server
-        run: npm run dev &
+      - name: Run browser tests (Playwright starts Vite)
+        run: npm run test:e2e
         env:
           NODE_ENV: test
-          NEXT_PUBLIC_API_URL: http://localhost:3000
-          NEXT_PUBLIC_SOCKET_URL: http://localhost:3000
-
-      - name: Wait for server
-        run: npx wait-on http://localhost:3000
-
-      - name: Run E2E tests
-        run: npm run test:e2e
+          VITE_API_URL: http://localhost:4000
+          VITE_SOCKET_URL: http://localhost:4000
 
       - name: Upload Playwright report
         if: failure()
@@ -123,30 +52,27 @@ jobs:
           name: playwright-report
           path: playwright-report/
 
-  # ── Docker build check ────────────────────────────────────────────────────
-  docker:
-    name: Docker — backend image build
+  backend-container:
+    name: Backend container build
     runs-on: ubuntu-latest
+    needs: [backend]
     steps:
       - uses: actions/checkout@v4
-      - name: Build backend Docker image
+      - name: Build backend image
         run: docker build ./backend -t simtrace-backend:ci
 
-  # ── Deploy to Vercel ─────────────────────────────────────────────────────
   deploy-frontend:
-    name: Deploy → Vercel
-    needs: [frontend, docker]
+    name: Deploy frontend to Vercel
+    needs: [frontend, backend, security, e2e, backend-container]
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-
     steps:
       - uses: actions/checkout@v4
-
       - name: Deploy to Vercel
         uses: amondnet/vercel-action@v25
         with:
-          vercel-token:    ${{ secrets.VERCEL_TOKEN }}
-          vercel-org-id:   ${{ secrets.VERCEL_ORG_ID }}
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
           vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
           working-directory: ./
           vercel-args: '--prod'

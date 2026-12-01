@@ -1,0 +1,47 @@
+{
+  "total": 8,
+  "passed": 8,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "Exact Stage 1C checkpoint is the declared foundation",
+      "passed": true,
+      "detail": "Stage 1C checkpoint retained."
+    },
+    {
+      "name": "Authority data plane uses a dedicated Mongoose connection",
+      "passed": true,
+      "detail": "Dedicated connection factory present."
+    },
+    {
+      "name": "Authority connection enforces TLS and database name",
+      "passed": true,
+      "detail": "TLS and expected database checks present."
+    },
+    {
+      "name": "Authority transactions use connection-owned sessions",
+      "passed": true,
+      "detail": "Connection-scoped transaction helper present."
+    },
+    {
+      "name": "Authority runtime remains fail-closed",
+      "passed": true,
+      "detail": "Operational listener remains blocked."
+    },
+    {
+      "name": "Provider route registry excludes institutional routes",
+      "passed": true,
+      "detail": "Provider route composition remains separate."
+    },
+    {
+      "name": "Cross-database ObjectId dependency remains identified as a blocker",
+      "passed": true,
+      "detail": "Legacy cross-database ObjectId usage remains; no cutover claimed."
+    },
+    {
+      "name": "Canonical opaque-reference contract has signing and validation",
+      "passed": true,
+      "detail": "Contract utility and unit tests added; resolver not wired into live services."
+    }
+  ]
+}

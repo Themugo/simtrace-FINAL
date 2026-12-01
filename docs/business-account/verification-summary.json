@@ -1,0 +1,27 @@
+{
+  "foundation_sha256": "cebd53a05b9e4d043f96ab70060bfab752a54d6e0f5a58b0ded484b4b05f86b1",
+  "foundation_sha256_verified": true,
+  "foundation_zip_integrity": "PASS",
+  "static_audit_groups": {
+    "business_workstation": 16,
+    "business_device_intelligence": 20,
+    "business_commercial_completion": 22,
+    "repairer_workstation": 49,
+    "institutional": 31,
+    "platform_workspace_route": 5,
+    "business_operations_extension": 23
+  },
+  "static_checks_passed": 166,
+  "static_checks_failed": 0,
+  "typescript_transpile_syntax_files": 6,
+  "typescript_syntax_diagnostics": 0,
+  "semantic_typecheck": "BLOCKED_DEPENDENCIES_NOT_INSTALLED",
+  "build": "NOT_RUN",
+  "database_migration": "NOT_RUN",
+  "api_integration_tests": "NOT_RUN",
+  "browser_tests": "NOT_RUN",
+  "responsive_tests": "NOT_RUN",
+  "quotation_approval": "NOT_IMPLEMENTED",
+  "ocr": "NOT_IMPLEMENTED",
+  "cross_org_repeat_sighting": "NOT_IMPLEMENTED"
+}

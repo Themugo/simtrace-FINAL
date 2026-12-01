@@ -1,0 +1,56 @@
+{
+  "foundation_sha256": "c80ae593dec7fac6528c83c51c74f162e05e0f331bef12cb6bb4bae1f6654a9d",
+  "results": [
+    {
+      "script": "business-workstation-static-audit.mjs",
+      "exit": 0,
+      "passed": 16,
+      "failed": 0
+    },
+    {
+      "script": "business-device-intelligence-static-audit.mjs",
+      "exit": 0,
+      "passed": 20,
+      "failed": 0
+    },
+    {
+      "script": "business-commercial-completion-static-audit.mjs",
+      "exit": 0,
+      "passed": 22,
+      "failed": 0
+    },
+    {
+      "script": "business-operations-extension-static-audit.mjs",
+      "exit": 0,
+      "passed": 23,
+      "failed": 0
+    },
+    {
+      "script": "repairer-workstation-static-audit.mjs",
+      "exit": 0,
+      "passed": 49,
+      "failed": 0
+    },
+    {
+      "script": "institutional-static-audit.mjs",
+      "exit": 0,
+      "passed": 31,
+      "failed": 0
+    },
+    {
+      "script": "platform-workspace-route-audit.mjs",
+      "exit": 0,
+      "passed": 5,
+      "failed": 0
+    },
+    {
+      "script": "repairer-audit-report-extension-static-audit.mjs",
+      "exit": 0,
+      "passed": 16,
+      "failed": 0
+    }
+  ],
+  "total_passed": 182,
+  "total_failed": 0,
+  "runtime_certification": "NOT_RUN"
+}

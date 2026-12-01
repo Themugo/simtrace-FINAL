@@ -1,0 +1,26 @@
+{
+  "authenticationDecisionHelper": {
+    "passed": 9,
+    "total": 9,
+    "cases": [
+      "missing account",
+      "disabled flag",
+      "inactive flag",
+      "suspended status",
+      "deleted status",
+      "blocked status",
+      "revoked token version",
+      "persisted role wins",
+      "least-privilege defaults"
+    ]
+  },
+  "mobileProductionConfig": {
+    "passed": 3,
+    "total": 3,
+    "cases": [
+      "production blocks missing endpoints",
+      "production accepts non-local HTTPS endpoints",
+      "development localhost defaults retained"
+    ]
+  }
+}

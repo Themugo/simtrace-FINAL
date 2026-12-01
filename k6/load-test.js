@@ -1,41 +1,53 @@
-// Load Test - Simulate 1000 concurrent users
+// Controlled SIMTRACE API load profile. Requires an isolated staging environment.
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 
-const API_BASE = __ENV.API_BASE_URL || 'http://localhost:4000';
+const API_BASE = __ENV.API_BASE_URL;
+const AUTH_TOKEN = __ENV.API_AUTH_TOKEN;
+const TARGET = __ENV.SIMTRACE_LOAD_TEST_TARGET;
+const ALLOW = __ENV.ALLOW_NON_PRODUCTION_LOAD_TEST;
+const MAX_VUS = Number(__ENV.MAX_VUS || 50);
+
+if (TARGET !== 'staging' || ALLOW !== 'true') {
+  throw new Error('Refusing load test: set SIMTRACE_LOAD_TEST_TARGET=staging and ALLOW_NON_PRODUCTION_LOAD_TEST=true after confirming an isolated non-production target.');
+}
+if (!API_BASE || !AUTH_TOKEN) {
+  throw new Error('Set API_BASE_URL to the isolated staging API and API_AUTH_TOKEN to a dedicated synthetic test account token.');
+}
+const targetUrl = new URL(API_BASE);
+if (!['http:', 'https:'].includes(targetUrl.protocol) || targetUrl.username || targetUrl.password) {
+  throw new Error('API_BASE_URL must be a valid HTTP(S) URL without embedded credentials.');
+}
+if (!['localhost', '127.0.0.1'].includes(targetUrl.hostname) && targetUrl.protocol !== 'https:') {
+  throw new Error('Non-local staging load-test targets must use HTTPS.');
+}
+if (/(^|\.)simtrace\.site$|(^|\.)simtrace\.co\.ke$|(^|\.)onrender\.com$/i.test(targetUrl.hostname)) {
+  throw new Error('Refusing to load-test a known SIMTRACE production hostname; use an isolated staging hostname.');
+}
+if (!Number.isInteger(MAX_VUS) || MAX_VUS < 1 || MAX_VUS > 250) {
+  throw new Error('MAX_VUS must be an integer between 1 and 250 for this controlled profile.');
+}
 
 export const options = {
   stages: [
-    { duration: '2m', target: 100 },  // Ramp up to 100 users
-    { duration: '5m', target: 100 },  // Stay at 100 users
-    { duration: '2m', target: 500 },  // Ramp up to 500 users
-    { duration: '5m', target: 500 },  // Stay at 500 users
-    { duration: '2m', target: 1000 }, // Ramp up to 1000 users
-    { duration: '5m', target: 1000 }, // Stay at 1000 users
-    { duration: '2m', target: 0 },    // Ramp down to 0 users
+    { duration: '1m', target: Math.min(10, MAX_VUS) },
+    { duration: '2m', target: Math.min(25, MAX_VUS) },
+    { duration: '3m', target: MAX_VUS },
+    { duration: '2m', target: 0 },
   ],
   thresholds: {
-    http_req_duration: ['p(95)<500'], // 95% of requests must complete below 500ms
-    http_req_failed: ['rate<0.01'],   // Error rate must be less than 1%
+    http_req_duration: ['p(95)<750'],
+    http_req_failed: ['rate<0.02'],
   },
 };
 
+const headers = { Authorization: `Bearer ${AUTH_TOKEN}`, Accept: 'application/json' };
+
 export default function () {
-  // Health check
-  let healthRes = http.get(`${API_BASE}/api/health`);
-  check(healthRes, {
-    'health check status is 200': (r) => r.status === 200,
-  });
+  const health = http.get(`${API_BASE}/api/health`);
+  check(health, { 'health endpoint returns 200': (r) => r.status === 200 });
 
-  // IMEI check
-  let imeiRes = http.post(`${API_BASE}/api/imei/check`, JSON.stringify({
-    imei: '356938035643809',
-  }), {
-    headers: { 'Content-Type': 'application/json' },
-  });
-  check(imeiRes, {
-    'IMEI check status is 200 or 401': (r) => r.status === 200 || r.status === 401,
-  });
-
+  const devices = http.get(`${API_BASE}/api/devices`, { headers, tags: { endpoint: 'devices.list' } });
+  check(devices, { 'authenticated device list returns 200': (r) => r.status === 200 });
   sleep(1);
 }

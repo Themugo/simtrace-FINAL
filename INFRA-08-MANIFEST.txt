@@ -1,0 +1,17 @@
+SimTrace INFRA-08 — Reliability, Resilience & Disaster Recovery
+Based on INFRA-07
+
+Added:
+- durable BullMQ/Redis worker foundation
+- bounded exponential retry policy
+- PostgreSQL idempotency ledger
+- dependency state primitives
+- PostgreSQL backup/restore scripts
+- controlled recovery drill
+- idempotency cleanup utility
+- resilience validation
+- INFRA-08 migration and documentation
+
+No Sentinel integration.
+No new product/intelligence features.
+Live production certification remains gated on real staging infrastructure.

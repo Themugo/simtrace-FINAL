@@ -1,0 +1,58 @@
+{
+  "approvals": [
+    {
+      "approval": "Independent penetration test and retest",
+      "owner": "Independent security assessor",
+      "status": "not_engaged",
+      "evidence": null
+    },
+    {
+      "approval": "Kenyan privacy/DPO review and DPIA determination",
+      "owner": "Qualified Kenyan privacy professional / DPO",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "approval": "Legal review of guardian authority, child data and terms",
+      "owner": "Kenyan legal counsel",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "approval": "Accounting and revenue-recognition policy",
+      "owner": "Qualified Kenyan accountant",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "approval": "Tax/eTIMS treatment and integration",
+      "owner": "Kenyan tax professional / KRA process",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "approval": "Daraja production merchant/provider approval",
+      "owner": "Safaricom/provider owner",
+      "status": "not_started_or_not_evidenced",
+      "evidence": null
+    },
+    {
+      "approval": "Stripe production account/webhook approval",
+      "owner": "Payment provider owner",
+      "status": "not_started_or_not_evidenced",
+      "evidence": null
+    },
+    {
+      "approval": "Infrastructure/backup/incident sign-off",
+      "owner": "Infrastructure owner / SRE",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "approval": "Production release authorization",
+      "owner": "Business release owner",
+      "status": "not_authorized",
+      "evidence": null
+    }
+  ]
+}

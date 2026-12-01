@@ -62,6 +62,7 @@ export default function LiveMap({ token, deviceImeis = [], showAll = false, styl
   const [positions, setPositions] = useState<Record<string, Position>>({});
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const socketRef = useRef<Socket | null>(null);
+  const authorizedDeviceIdsRef = useRef<string[]>([]);
 
   // ── Fetch initial snapshot from REST API ────────────────────────────────────
   useEffect(() => {
@@ -71,10 +72,12 @@ export default function LiveMap({ token, deviceImeis = [], showAll = false, styl
         const res = await fetch(`${BASE}/api/devices`, { headers });
         if (!res.ok) return;
         const devs = await res.json();
+        const visibleDevices = devs.filter((d: any) => showAll || deviceImeis.includes(d.imei));
+        authorizedDeviceIdsRef.current = visibleDevices.map((d: any) => String(d.id || d._id || "")).filter(Boolean);
 
         // For each device fetch latest ping
         const entries = await Promise.all(
-          devs.filter((d: any) => showAll || deviceImeis.includes(d.imei)).map(async (d: any) => {
+          visibleDevices.map(async (d: any) => {
             try {
               const pr = await fetch(`${BASE}/api/imei/${d.imei}/history?limit=1`, { headers });
               const pings = await pr.json();
@@ -104,19 +107,23 @@ export default function LiveMap({ token, deviceImeis = [], showAll = false, styl
     // below), so this handler always sees current values on each fresh connection —
     // it doesn't need to handle the "already connected" case separately.
     socket.on("connect", () => {
-      deviceImeis.forEach(imei => socket.emit("subscribe_device", imei));
-      if (showAll) socket.emit("subscribe_all_admin");
+      // The server authorizes device-room joins against signed deviceIds claims.
+      // A failed acknowledgement leaves the stream unsubscribed; there is no broad client-side admin bypass.
+      authorizedDeviceIdsRef.current.forEach(deviceId => socket.emit("join_device_room", deviceId, () => undefined));
     });
 
-    socket.on("location_update", (data: any) => {
-      setPositions(prev => ({
-        ...prev,
-        [data.imei]: { ...prev[data.imei], lat: data.lat, lng: data.lng, ts: data.ts, status: data.status ?? "active" },
-      }));
-    });
-
-    socket.on("alert", (alert: Alert) => {
-      setAlerts(prev => [alert, ...prev].slice(0, 20));
+    socket.on("realtime_event", (event: any) => {
+      const data = event?.payload || {};
+      if (event?.eventType === "DEVICE_LOCATION_UPDATED" && typeof data.imei === "string" && (showAll || deviceImeis.includes(data.imei))) {
+        setPositions(prev => ({
+          ...prev,
+          [data.imei]: { ...prev[data.imei], lat: data.lat, lng: data.lng, ts: event.timestamp, status: data.status ?? "active" },
+        }));
+      }
+      if (event?.eventType === "INTELLIGENCE_ALERT_CREATED") {
+        const alert: Alert = { type: String(data.alertType || event.eventType), imei: String(data.imei || data.entityId || "unknown"), ts: event.timestamp };
+        setAlerts(prev => [alert, ...prev].slice(0, 20));
+      }
     });
 
     socketRef.current = socket;
@@ -125,8 +132,8 @@ export default function LiveMap({ token, deviceImeis = [], showAll = false, styl
     };
   }, [token, showAll, deviceImeis.join(",")]);
 
-  const markerList = Object.entries(positions).filter(([, p]) => p.lat && p.lng);
-  const stolenList = markerList.filter(([, p]) => p.status === "stolen" || p.status === "blacklisted");
+  const markerList: [string, Position][] = Object.entries(positions).filter((entry): entry is [string, Position] => Boolean(entry[1] && entry[1].lat && entry[1].lng));
+  const stolenList: [string, Position][] = markerList.filter(([, p]) => p.status === "stolen" || p.status === "blacklisted");
 
   return (
     <div style={{ position: "relative" }}>

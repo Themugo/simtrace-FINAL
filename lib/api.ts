@@ -26,7 +26,7 @@ async function request(path: string, options: RequestInit = {}): Promise<any> {
   const data = await res.json().catch(() => ({}));
 
   if (!res.ok) {
-    const err = new Error(data.error || `Request failed: ${res.status}`) as any;
+    const err = new Error(data.error || data.message || `Request failed: ${res.status}`) as any;
     err.status = res.status;
     throw err;
   }
@@ -39,14 +39,13 @@ export const api = {
   login: (body: any) => request('/api/auth/login', { method: 'POST', body: JSON.stringify(body) }),
   me: () => request('/api/auth/me'),
   resendVerification: () => request('/api/auth/resend-verification', { method: 'POST' }),
+  sendSmsOtp: (destination: string, channel: string = 'sms') => request('/api/auth/verify/send', { method: 'POST', body: JSON.stringify({ destination, channel }) }),
+  verifySmsOtp: (destination: string, code: string, channel: string = 'sms') => request('/api/auth/verify/check', { method: 'POST', body: JSON.stringify({ destination, code, channel }) }),
 
   // IMEI
   imeiLookup: (imei: string) => request(`/api/imei/${imei}`),
-  registerDevice: (body: any) => request('/api/imei/register', { method: 'POST', body: JSON.stringify(body) }),
-  reportStolen: (body: any) => request('/api/imei/report-stolen', { method: 'POST', body: JSON.stringify(body) }),
+  registerDevice: (body: any) => request('/api/devices', { method: 'POST', body: JSON.stringify(body) }),
   updateStatus: (imei: string, status: string) => request(`/api/imei/${imei}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }),
-  imeiHistory: (imei: string, limit?: number) => request(`/api/imei/${imei}/history?limit=${limit || 100}`),
-  myReports: () => request('/api/imei/my-reports'),
 
   // Devices
   myDevices: () => request('/api/devices'),
@@ -63,8 +62,17 @@ export const api = {
   markAllRead: () => request('/api/alerts/read-all', { method: 'PATCH' }),
   unreadCount: () => request('/api/alerts/unread-count'),
 
-  // AI
-  imeiReport: (imei: string) => request('/api/ai/imei-report', { method: 'POST', body: JSON.stringify({ imei }) }),
+  // Governed AI intelligence and human review
+  aiCapabilities: () => request('/api/ai-intelligence/capabilities'),
+  aiGovernance: () => request('/api/ai-intelligence/governance'),
+  aiReviewHistory: (id: string) => request(`/api/ai-intelligence/analyses/${id}/reviews`),
+  aiOverview: () => request('/api/ai-intelligence/overview'),
+  aiAnalyses: () => request('/api/ai-intelligence/analyses'),
+  createAIAnalysis: (body: any, idempotencyKey?: string, accessHeaders: Record<string, string> = {}) => request('/api/ai-intelligence/analyses', { method: 'POST', body: JSON.stringify(body), headers: { ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}), ...accessHeaders } }),
+  aiReviewQueue: () => request('/api/ai-intelligence/reviews'),
+  decideAIReview: (id: string, decision: string, notes: string) => request(`/api/ai-intelligence/reviews/${id}/decision`, { method: 'POST', body: JSON.stringify({ decision, notes }) }),
+
+  // Legacy AI endpoints
   triageAlerts: (limit?: number) => request('/api/ai/triage', { method: 'POST', body: JSON.stringify({ limit }) }),
   explainAlert: (alertId: string) => request('/api/ai/explain-alert', { method: 'POST', body: JSON.stringify({ alertId }) }),
   aiChat: (messages: any[]) => request('/api/ai/chat', { method: 'POST', body: JSON.stringify({ messages }) }),
@@ -77,6 +85,20 @@ export const api = {
   sightings: () => request('/api/community/sightings'),
   submitSighting: (body: any) => request('/api/community/sightings', { method: 'POST', body: JSON.stringify(body) }),
 
+  // Canonical organization-scoped unified platform workspace
+  platformWorkspace: () => request('/api/platform/workspace'),
+
+  // Commercial operations (canonical PostgreSQL ledger)
+  commercialAccess: () => request('/api/commercial/access'),
+  commercialOverview: () => request('/api/commercial/admin/overview'),
+  commercialPlans: () => request('/api/commercial/organization/plans'),
+  commercialSubscription: () => request('/api/commercial/organization/subscription'),
+  commercialDeviceLimit: () => request('/api/commercial/organization/device-limit'),
+  commercialBillingProfile: (body: any) => request('/api/commercial/organization/billing-profile', { method: 'PUT', body: JSON.stringify(body) }),
+  commercialInvoices: () => request('/api/commercial/organization/invoices'),
+  commercialPayments: () => request('/api/commercial/organization/payments'),
+  commercialCheckout: (body: any) => request('/api/commercial/organization/checkout', { method: 'POST', body: JSON.stringify(body) }),
+
   // Token refresh
   refreshToken: () => request('/api/auth/refresh'),
 
@@ -85,17 +107,49 @@ export const api = {
   adStats: (id: string) => request(`/api/ads/${id}/stats`),
   createAd: (body: any) => request('/api/ads', { method: 'POST', body: JSON.stringify(body) }),
 
-  // Partner
+  // Phone repairer operating lifecycle
+  repairerDashboard: (headers: Record<string, string> = {}) => request("/api/repairer/dashboard", { headers }),
+  repairJobs: (params: Record<string, string> = {}, headers: Record<string, string> = {}) => { const q = new URLSearchParams(params).toString(); return request(`/api/repairer/repair-jobs${q ? `?${q}` : ""}`, { headers }); },
+  createRepairJob: (body: any, headers: Record<string, string> = {}) => request("/api/repairer/repair-jobs", { method: "POST", body: JSON.stringify(body), headers }),
+  repairJob: (id: string, headers: Record<string, string> = {}) => request(`/api/repairer/repair-jobs/${id}`, { headers }),
+  attachRepairDeviceCheck: (id: string, body: any, headers: Record<string, string> = {}) => request(`/api/repairer/repair-jobs/${id}/device-check`, { method: 'POST', body: JSON.stringify(body), headers }),
+  transitionRepairJob: (id: string, body: any, headers: Record<string, string> = {}) => request(`/api/repairer/repair-jobs/${id}/transition`, { method: "PATCH", body: JSON.stringify(body), headers }),
+  saveRepairDiagnosis: (id: string, body: any, headers: Record<string, string> = {}) => request(`/api/repairer/repair-jobs/${id}/diagnosis`, { method: "POST", body: JSON.stringify(body), headers }),
+  createRepairQuotation: (id: string, body: any, headers: Record<string, string> = {}) => request(`/api/repairer/repair-jobs/${id}/quotations`, { method: "POST", body: JSON.stringify(body), headers }),
+  decideRepairQuotation: (id: string, body: any, headers: Record<string, string> = {}) => request(`/api/repairer/repair-jobs/${id}/quotation-decision`, { method: "POST", body: JSON.stringify(body), headers }),
+  addRepairNote: (id: string, body: any, headers: Record<string, string> = {}) => request(`/api/repairer/repair-jobs/${id}/notes`, { method: "POST", body: JSON.stringify(body), headers }),
+
+  // Insurer tenancy and security foundation (no claims or settlement activation)
+  insuranceOrganizations: () => request('/api/insurance/organizations'),
+  insuranceInvitations: () => request('/api/insurance/invitations'),
+  insuranceFoundationStatus: (insurerOrganizationId: string) => request('/api/insurance/foundation/status', { headers: { 'x-insurer-organization-id': insurerOrganizationId } }),
+  insuranceMembers: (insurerOrganizationId: string) => request('/api/insurance/members', { headers: { 'x-insurer-organization-id': insurerOrganizationId } }),
+  insuranceInviteMember: (insurerOrganizationId: string, body: any) => request('/api/insurance/members/invitations', { method: 'POST', body: JSON.stringify(body), headers: { 'x-insurer-organization-id': insurerOrganizationId } }),
+  insuranceMemberStatus: (insurerOrganizationId: string, membershipId: string, status: 'suspended' | 'revoked') => request(`/api/insurance/members/${membershipId}/status`, { method: 'PATCH', body: JSON.stringify({ status }), headers: { 'x-insurer-organization-id': insurerOrganizationId } }),
+  insuranceIntegrations: (insurerOrganizationId: string) => request('/api/insurance/integrations', { headers: { 'x-insurer-organization-id': insurerOrganizationId } }),
+  insuranceAudit: (insurerOrganizationId: string, limit = 100) => request(`/api/insurance/audit?limit=${limit}`, { headers: { 'x-insurer-organization-id': insurerOrganizationId } }),
+  insuranceAuditVerify: (insurerOrganizationId: string) => request('/api/insurance/audit/verify', { headers: { 'x-insurer-organization-id': insurerOrganizationId } }),
+
+  // Institutional governance and telecom integration lifecycle
+  institutionalDashboard: () => request('/api/institutional/dashboard'),
+  institutionalPartners: () => request('/api/institutional/partners'),
+  createInstitutionalPartner: (body: any) => request('/api/institutional/partners', { method: 'POST', body: JSON.stringify(body) }),
+  institutionalRequests: () => request('/api/institutional/requests'),
+  institutionalScopes: () => request('/api/institutional/scopes'),
+
+  // Legacy partner
   registerPartner: (body: any) => request('/api/partner/register', { method: 'POST', body: JSON.stringify(body) }),
   regenerateApiKey: (id: string) => request(`/api/partner/${id}/regenerate-key`, { method: 'POST', body: JSON.stringify({}) }),
   updateWebhook: (id: string, url: string) => request(`/api/partner/${id}/webhook`, { method: 'PATCH', body: JSON.stringify({ webhookUrl: url }) }),
   testWebhook: (id: string) => request(`/api/partner/${id}/webhook-test`, { method: 'POST', body: JSON.stringify({}) }),
 
   // Convenience REST helpers
-  get: (path: string) => request(path),
-  post: (path: string, body: any) => request(path, { method: 'POST', body: JSON.stringify(body) }),
-  put: (path: string, body: any) => request(path, { method: 'PUT', body: JSON.stringify(body) }),
+  get: (path: string, headers?: Record<string, string>) => request(path, { headers }),
+  post: (path: string, body: any, headers?: Record<string, string>) => request(path, { method: 'POST', body: JSON.stringify(body), headers }),
+  postWithHeaders: (path: string, body: any, headers: Record<string, string>) => request(path, { method: 'POST', body: JSON.stringify(body), headers }),
+  put: (path: string, body: any, headers?: Record<string, string>) => request(path, { method: 'PUT', body: JSON.stringify(body), headers }),
   patch: (path: string, body: any) => request(path, { method: 'PATCH', body: JSON.stringify(body) }),
+  patchWithHeaders: (path: string, body: any, headers: Record<string, string>) => request(path, { method: 'PATCH', body: JSON.stringify(body), headers }),
   del: (path: string) => request(path, { method: 'DELETE' }),
 };
 

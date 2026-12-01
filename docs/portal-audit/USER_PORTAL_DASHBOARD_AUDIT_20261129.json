@@ -1,0 +1,59 @@
+{
+  "audit": "SIMTRACE personal user portal and dashboard",
+  "date": "2026-11-29",
+  "foundation_sha256": "5f647810669acccb98af5f6298d9590f0d3f3293bfbe7cd8d05914c690bcbbba",
+  "personal_portal_static_audit": {
+    "passed": 19,
+    "failed": 0
+  },
+  "inherited_e2e_scripts": {
+    "total": 42,
+    "passed": 34,
+    "nonzero": 8,
+    "blocked": 0
+  },
+  "build_verification": {
+    "typecheck": "NOT_RUN_NO_NODE_MODULES",
+    "production_build": "NOT_RUN_NO_NODE_MODULES",
+    "unit_tests": "NOT_RUN_NO_NODE_MODULES",
+    "browser_tests": "NOT_RUN_NO_STAGING_ENVIRONMENT"
+  },
+  "known_release_blockers": [
+    "full approved personal dashboard redesign not implemented",
+    "Stage 1E authority sovereignty blockers remain",
+    "real server-backed MFA/WebAuthn integration not yet available"
+  ],
+  "production_data_changed": false,
+  "commands": {
+    "typecheck": {
+      "command": "npm run type-check",
+      "result": "FAILED_MISSING_DEPENDENCIES"
+    },
+    "build": {
+      "command": "npm run build",
+      "result": "BLOCKED_VITE_PERMISSION_DENIED"
+    },
+    "unit_tests": {
+      "command": "npm test -- --run",
+      "result": "BLOCKED_VITEST_PERMISSION_DENIED"
+    },
+    "focused_portal_audit": {
+      "command": "node scripts/e2e/personal-portal-dashboard-audit.mjs",
+      "result": "PASS_19_OF_19"
+    },
+    "prototype_route_audit": {
+      "command": "node scripts/e2e/unverified-prototype-route-audit.mjs",
+      "result": "PASS"
+    }
+  },
+  "failed_or_blocked_inherited_scripts": [
+    "scripts/e2e/law-enforcement-stage0-foundation-audit.mjs",
+    "scripts/e2e/law-enforcement-stage1-static-audit.mjs",
+    "scripts/e2e/live-staging-gate.mjs",
+    "scripts/e2e/phase4-investigation-static-audit.mjs",
+    "scripts/e2e/production-certification-preflight.mjs",
+    "scripts/e2e/stage1c-boundary-audit.mjs",
+    "scripts/e2e/stage1d-foundation-audit.mjs",
+    "scripts/e2e/stage1d-sovereignty-smoke.mjs"
+  ]
+}

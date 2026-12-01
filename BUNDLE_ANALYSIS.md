@@ -1,3 +1,5 @@
+> **Historical bundle report — 27 November 2026:** The referenced Next.js build output is not evidence for the current Vite SPA bundle. Re-run bundle analysis after root lockfile reconciliation.
+
 # Bundle Analysis Report
 
 **Date:** May 30, 2026

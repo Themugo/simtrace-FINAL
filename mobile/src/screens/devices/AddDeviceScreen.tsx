@@ -17,8 +17,7 @@ import { RootState } from '@store';
 import { z } from 'zod';
 
 const addDeviceSchema = z.object({
-  imei: z.string().min(15).max(17),
-  phoneNumber: z.string().min(10),
+  imei: z.string().regex(/^\d{15,17}$/, 'IMEI must contain 15–17 digits'),
   deviceName: z.string().min(1),
   deviceType: z.enum(['phone', 'tablet', 'laptop', 'other']),
   nickname: z.string().optional(),
@@ -30,7 +29,6 @@ export default function AddDeviceScreen() {
   const { loading } = useSelector((state: RootState) => state.devices);
 
   const [imei, setImei] = useState('');
-  const [phoneNumber, setPhoneNumber] = useState('');
   const [deviceName, setDeviceName] = useState('');
   const [deviceType, setDeviceType] = useState<'phone' | 'tablet' | 'laptop' | 'other'>('phone');
   const [nickname, setNickname] = useState('');
@@ -41,7 +39,6 @@ export default function AddDeviceScreen() {
     try {
       addDeviceSchema.parse({
         imei,
-        phoneNumber,
         deviceName,
         deviceType,
         nickname,
@@ -61,12 +58,11 @@ export default function AddDeviceScreen() {
     try {
       await dispatch(addDevice({
         imei,
-        phoneNumber,
         deviceName,
         deviceType,
         nickname,
       })).unwrap();
-      Alert.alert('Success', 'Device added successfully');
+      Alert.alert('Submitted', 'Device registered. Ownership verification is still pending.');
       navigation.goBack();
     } catch (error: any) {
       Alert.alert('Error', error.message || 'Failed to add device');
@@ -77,7 +73,7 @@ export default function AddDeviceScreen() {
     <ScrollView style={styles.container}>
       <View style={styles.content}>
         <Text style={styles.title}>Add New Device</Text>
-        <Text style={styles.subtitle}>Enter your device details to start tracking</Text>
+        <Text style={styles.subtitle}>Enter your device details. Ownership remains pending until verified.</Text>
 
         <View style={styles.form}>
           <Text style={styles.label}>IMEI Number *</Text>
@@ -90,16 +86,6 @@ export default function AddDeviceScreen() {
             maxLength={17}
           />
           {errors.imei && <Text style={styles.errorText}>{errors.imei}</Text>}
-
-          <Text style={styles.label}>Phone Number *</Text>
-          <TextInput
-            style={[styles.input, errors.phoneNumber && styles.inputError]}
-            placeholder="Enter phone number"
-            value={phoneNumber}
-            onChangeText={setPhoneNumber}
-            keyboardType="phone-pad"
-          />
-          {errors.phoneNumber && <Text style={styles.errorText}>{errors.phoneNumber}</Text>}
 
           <Text style={styles.label}>Device Name *</Text>
           <TextInput

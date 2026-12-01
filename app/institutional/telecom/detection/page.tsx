@@ -1,0 +1,2 @@
+import FederationWorkspace from '../../../../components/federation/FederationWorkspace';
+export default function Page(){return <FederationWorkspace title="Telecom Detection Operations" description="Reserved for independently approved operator identities, resources and authorized request handling. Safaricom, Airtel and Telkom remain separate; no live network adapter or production entitlement is asserted." mode="preview"/>}

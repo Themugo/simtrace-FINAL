@@ -6,6 +6,7 @@ export default defineConfig({
     environment: 'node',
     env: {
       JWT_SECRET: 'test-secret-key',
+      DEVICE_IDENTIFIER_HMAC_KEY: 'test-device-identifier-hmac-key-32chars-minimum',
       // Placeholder so module-level `process.env.MONGO_URI ? describe : describe.skip`
       // guards don't self-skip, and so server.ts's required-env-var startup check
       // doesn't process.exit(1) when integration tests import it. Each test's own

@@ -1,315 +1,426 @@
-"use client";
-import { useEffect, useState } from "react";
+ "use client";
+import { useEffect, useState, type FormEvent } from "react";
 import { useParams, useRouter } from "next/navigation";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { api } from "../../../lib/api";
 import { useAuth } from "../../../lib/auth";
-import { useToast } from "../../../components/ToastProvider";
 
-const LiveMap = dynamic(() => import("../../../components/LiveMap"), { ssr: false });
-
-const STATUS_COLOR: Record<string, string> = { active:"var(--emerald)", stolen:"var(--rose)", blacklisted:"var(--amber)", recovered:"var(--sky)" };
-
-interface RiskGaugeProps {
-  score: number;
-}
-
-function RiskGauge({ score }: RiskGaugeProps) {
-  const color = score >= 70 ? "var(--rose)" : score >= 35 ? "var(--amber)" : "var(--emerald)";
-  const label = score >= 70 ? "HIGH RISK" : score >= 35 ? "MEDIUM" : "LOW RISK";
-  const r = 28, circ = 2 * Math.PI * r;
-  const dash = circ - (score / 100) * circ;
-  return (
-    <div style={{ textAlign:"center" }}>
-      <svg width={80} height={80} viewBox="0 0 80 80">
-        <circle cx="40" cy="40" r={r} fill="none" stroke="var(--border)" strokeWidth="7"/>
-        <circle cx="40" cy="40" r={r} fill="none" stroke={color} strokeWidth="7"
-          strokeDasharray={circ} strokeDashoffset={dash} strokeLinecap="round"
-          transform="rotate(-90 40 40)" style={{ transition:"stroke-dashoffset 0.8s ease" }}/>
-        <text x="40" y="44" textAnchor="middle" fontSize="14" fontWeight="800" fill={color}>{score}</text>
-      </svg>
-      <div style={{ fontSize:"0.72rem", fontWeight:700, color, marginTop:2 }}>{label}</div>
-    </div>
-  );
-}
-
-interface Ping {
-  ts: string;
-  lat?: number;
-  lng?: number;
-  networkOp?: string;
-  simIccid?: string;
-  verified: boolean;
-}
-
-interface PingTimelineProps {
-  pings: Ping[];
-}
-
-function PingTimeline({ pings }: PingTimelineProps) {
-  if (!pings?.length) return <p className="text-muted" style={{ padding:"1rem 0" }}>No location pings recorded yet.</p>;
-  return (
-    <div style={{ overflowX:"auto" }}>
-      <table style={{ width:"100%", borderCollapse:"collapse", fontSize:"0.82rem" }}>
-        <thead>
-          <tr style={{ borderBottom:"1px solid var(--border)" }}>
-            {["Time","Location","Carrier","SIM ICCID","Verified"].map(h => (
-              <th key={h} style={{ textAlign:"left", padding:"0.5rem 0.75rem", color:"var(--muted)", fontWeight:600, fontSize:"0.72rem", textTransform:"uppercase", letterSpacing:"0.06em" }}>{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {pings.map((p,i) => (
-            <tr key={i} style={{ borderBottom:"1px solid var(--bg)", background: i%2===0 ? "transparent" : "var(--bg)33" }}>
-              <td style={{ padding:"0.55rem 0.75rem", color:"var(--text2)", whiteSpace:"nowrap" }}>{new Date(p.ts).toLocaleString("en-KE")}</td>
-              <td style={{ padding:"0.55rem 0.75rem", fontFamily:"var(--mono)", fontSize:"0.78rem", color:"var(--muted)" }}>{p.lat?.toFixed(5)}, {p.lng?.toFixed(5)}</td>
-              <td style={{ padding:"0.55rem 0.75rem", color:"var(--text2)" }}>{p.networkOp || "—"}</td>
-              <td style={{ padding:"0.55rem 0.75rem", fontFamily:"var(--mono)", fontSize:"0.76rem", color:"var(--dim)" }}>{p.simIccid || "—"}</td>
-              <td style={{ padding:"0.55rem 0.75rem" }}>
-                <span style={{ fontSize:"0.72rem", color: p.verified ? "var(--emerald)" : "var(--dim)" }}>
-                  {p.verified ? "✓ Signed" : "Unsigned"}
-                </span>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-interface Device {
+interface DeviceDetail {
   _id: string;
-  imei: string;
+  id: string;
+  isOwner?: boolean;
+  imei?: string;
+  imeiMasked?: string;
+  serialNumber?: string;
   make?: string;
   model?: string;
-  serialNumber?: string;
+  category?: string;
+  deviceName?: string;
+  nickname?: string;
   status: string;
-  lastSeen?: string;
-  riskScore?: number;
-  lastPings?: Ping[];
-  fingerprint?: Record<string, any>;
-  reports?: any[];
+  ownershipVerificationStatus?: string;
+  securityHold?: boolean;
+  ownershipVerificationMethod?: string;
+  ownershipVerifiedAt?: string;
+  verificationRequests?: Array<{ id: string; method: string; status: string; submittedAt: string; reviewedAt?: string; rejectionReason?: string }>;
+  ownershipHistory?: Array<{ action: string; method: string; occurredAt: string; note?: string }>;
+  pendingTransfer?: { status: string; initiatedAt?: string; transferType?: string; recipientActionRequired?: boolean; ownerConfirmationRequired?: boolean; awaitingOwnerConfirmation?: boolean } | null;
+  authorizedManagers?: Array<{ id: string; relationship: string; scopes: string[]; grantedAt: string; expiresAt?: string }>;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
-export default function DeviceDetailPage() {
-  const { id }     = useParams();
-  const router     = useRouter();
-  const { user, loading: authLoading } = useAuth();
-  const toast      = useToast();
-  const [device,   setDevice]   = useState<Device | null>(null);
-  const [loading,  setLoading]  = useState(true);
-  const [tab,      setTab]      = useState("overview");
-  const [locking,  setLocking]  = useState(false);
-  const [lockState,setLockState]= useState("idle"); // idle | locked
+const STATUS_COLOR: Record<string, string> = {
+  active: "var(--emerald)", pending_verification: "var(--amber)",
+  ownership_transfer_pending: "var(--amber)", suspended: "var(--rose)",
+  stolen: "var(--rose)", lost: "var(--rose)", recovered: "var(--sky)",
+  removed: "var(--muted)", revoked: "var(--muted)",
+};
 
-  useEffect(() => {
-    if (!authLoading && !user) { router.push("/login"); return; }
-    if (user) load();
-  }, [user, authLoading, id]);
+export default function DeviceDetailPage() {
+  const params = useParams();
+  const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
+  const id = String((params as any)?.id || "");
+  const [device, setDevice] = useState<DeviceDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [verificationMethod, setVerificationMethod] = useState("purchase_receipt");
+  const [evidenceReference, setEvidenceReference] = useState("");
+  const [recipientId, setRecipientId] = useState("");
+  const [transferType, setTransferType] = useState("gift");
+  const [transferTermsAccepted, setTransferTermsAccepted] = useState(false);
+  const [managerId, setManagerId] = useState("");
+  const [managerRelationship, setManagerRelationship] = useState("family");
+  const [organizationId, setOrganizationId] = useState("");
+  const [managerScopes, setManagerScopes] = useState(["view"]);
+  const [disputeReason, setDisputeReason] = useState("ownership_conflict");
+  const [disputeDescription, setDisputeDescription] = useState("");
+  const [myDisputes, setMyDisputes] = useState<Array<{ _id: string; reason: string; status: string; description: string; resolutionNote?: string; createdAt: string }>>([]);
 
   async function load() {
+    setLoading(true);
+    setError("");
     try {
-      const data = await api.deviceDetail(id as string);
-      setDevice(data);
-    } catch {
-      toast?.add("Device not found or access denied", "danger");
-      router.push("/devices");
-    } finally { setLoading(false); }
-  }
-
-  async function toggleLock() {
-    setLocking(true);
-    try {
-      if (lockState === "idle") {
-        await api.lockDevice(id as string);
-        setLockState("locked");
-        toast?.add("🔒 Lock command sent — device will lock within 60s", "warning", 8000);
-      } else {
-        await api.unlockDevice(id as string);
-        setLockState("idle");
-        toast?.add("🔓 Unlock command sent", "info");
-      }
+      const [result, disputes] = await Promise.all([
+        api.deviceDetail(id),
+        api.get("/api/devices/disputes/mine").catch(() => []),
+      ]);
+      setDevice(result);
+      setMyDisputes(Array.isArray(disputes) ? disputes.filter((item: any) => String(item.deviceId) === id) : []);
     } catch (err: any) {
-      toast?.add(err.message, "danger");
-    } finally { setLocking(false); }
+      setError(err?.message || "Unable to load this device.");
+      setDevice(null);
+    } finally {
+      setLoading(false);
+    }
   }
 
-  if (loading || authLoading) return (
-    <div style={{ padding:"3rem", textAlign:"center", color:"var(--muted)" }}>Loading device…</div>
-  );
-  if (!device) return null;
+  useEffect(() => {
+    if (!authLoading && !user) router.push("/login");
+    if (user && id) void load();
+  }, [user, authLoading, id]);
 
-  const tabs = ["overview","map","pings","reports"];
+  async function submitVerification(e: FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setError("");
+    try {
+      await api.post(`/api/devices/${id}/verification`, {
+        method: verificationMethod,
+        evidenceReference,
+      });
+      setEvidenceReference("");
+      await load();
+    } catch (err: any) {
+      setError(err?.message || "Could not submit verification.");
+    } finally { setSaving(false); }
+  }
+
+  async function requestTransfer(e: FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setError("");
+    try {
+      await api.post(`/api/devices/${id}/transfers`, {
+        toUserId: recipientId,
+        transferType,
+        termsAccepted: transferTermsAccepted,
+      });
+      setRecipientId("");
+      await load();
+    } catch (err: any) {
+      setError(err?.message || "Could not initiate transfer.");
+    } finally { setSaving(false); }
+  }
+
+  async function acceptTransfer() {
+    if (!confirm("Accept ownership of this device?")) return;
+    setSaving(true);
+    try { await api.post(`/api/devices/${id}/transfers/accept`, {}); await load(); }
+    catch (err: any) { setError(err?.message || "Could not accept transfer."); }
+    finally { setSaving(false); }
+  }
+
+  async function cancelTransfer() {
+    if (!confirm("Cancel the transfer request?")) return;
+    setSaving(true);
+    try { await api.post(`/api/devices/${id}/transfers/cancel`, {}); await load(); }
+    catch (err: any) { setError(err?.message || "Could not cancel transfer."); }
+    finally { setSaving(false); }
+  }
+
+  async function confirmTransfer() {
+    if (!confirm("Confirm that you initiated this ownership transfer?")) return;
+    setSaving(true);
+    try { await api.post(`/api/devices/${id}/transfers/confirm`, {}); await load(); }
+    catch (err: any) { setError(err?.message || "Could not confirm transfer."); }
+    finally { setSaving(false); }
+  }
+
+  async function declineTransfer() {
+    if (!confirm("Decline this device transfer?")) return;
+    setSaving(true);
+    try { await api.post(`/api/devices/${id}/transfers/decline`, {}); router.push("/devices"); }
+    catch (err: any) { setError(err?.message || "Could not decline transfer."); }
+    finally { setSaving(false); }
+  }
+
+  async function grantManager(e: FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      await api.post(`/api/devices/${id}/authorizations`, {
+        userId: managerId,
+        relationship: managerRelationship,
+        organizationId: managerRelationship === "organization" ? organizationId : undefined,
+        scopes: managerScopes,
+      });
+      setManagerId("");
+      await load();
+    } catch (err: any) { setError(err?.message || "Could not grant access."); }
+    finally { setSaving(false); }
+  }
+
+  async function revokeManager(authorizationId: string) {
+    if (!confirm("Revoke this device authorization?")) return;
+    setSaving(true);
+    try { await api.del(`/api/devices/${id}/authorizations/${authorizationId}`); await load(); }
+    catch (err: any) { setError(err?.message || "Could not revoke authorization."); }
+    finally { setSaving(false); }
+  }
+
+  async function submitDispute(e: FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setError("");
+    try {
+      await api.post(`/api/devices/${id}/disputes`, { reason: disputeReason, description: disputeDescription });
+      setDisputeDescription("");
+      await load();
+    } catch (err: any) { setError(err?.message || "Could not submit device dispute."); }
+    finally { setSaving(false); }
+  }
+
+  async function removeDevice() {
+    if (!confirm("Remove this device from your account? The ownership record will be retained for audit and conflict prevention.")) return;
+    setSaving(true);
+    try { await api.deleteDevice(id); router.push("/devices"); }
+    catch (err: any) { setError(err?.message || "Could not remove device."); }
+    finally { setSaving(false); }
+  }
+
+  if (loading || authLoading) return <div style={{ padding: "3rem", color: "var(--muted)" }}>Loading device…</div>;
+  if (!device) return (
+    <div className="card" style={{ maxWidth: 760, margin: "2rem auto" }}>
+      <h2>Device unavailable</h2>
+      <p className="text-muted">{error || "This device is not available to your account."}</p>
+      <Link href="/devices">← Back to my devices</Link>
+    </div>
+  );
+
+  const color = STATUS_COLOR[device.status] || "var(--muted)";
+  const isTransferPending = device.status === "ownership_transfer_pending";
+  const canTransfer = Boolean(device.isOwner && device.status === "active" && device.ownershipVerificationStatus === "verified" && !isTransferPending);
 
   return (
-    <div style={{ maxWidth:900, margin:"0 auto" }}>
-      {/* Back + header */}
-      <div style={{ marginBottom:"1.5rem" }}>
-        <Link href="/devices" style={{ color:"var(--muted)", fontSize:"0.85rem", display:"inline-flex", alignItems:"center", gap:"0.3rem", marginBottom:"0.75rem" }}>
-          ← My Devices
-        </Link>
-        <div style={{ display:"flex", alignItems:"flex-start", justifyContent:"space-between", flexWrap:"wrap", gap:"1rem" }}>
+    <div style={{ maxWidth: 900, margin: "0 auto", display: "flex", flexDirection: "column", gap: "1rem" }}>
+      <div>
+        <Link href="/devices" style={{ color: "var(--muted)", fontSize: "0.85rem" }}>← My Devices</Link>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "1rem", marginTop: "0.8rem" }}>
           <div>
-            <div style={{ display:"flex", alignItems:"center", gap:"0.75rem", marginBottom:"0.25rem" }}>
-              <h1 style={{ margin:0 }}>{device.make || "?"} {device.model || "Unknown"}</h1>
-              <span style={{ background: STATUS_COLOR[device.status]+"22", color: STATUS_COLOR[device.status], padding:"2px 10px", borderRadius:20, fontSize:"0.75rem", fontWeight:700, textTransform:"uppercase" }}>
-                {device.status}
-              </span>
-            </div>
-            <div style={{ fontFamily:"var(--mono)", color:"var(--muted)", fontSize:"0.88rem" }}>{device.imei}</div>
-            {device.lastSeen && (
-              <div style={{ color:"var(--dim)", fontSize:"0.78rem", marginTop:2 }}>
-                Last seen: {new Date(device.lastSeen).toLocaleString("en-KE")}
-              </div>
-            )}
+            <h1 style={{ margin: 0 }}>{device.deviceName || [device.make, device.model].filter(Boolean).join(" ") || "Registered device"}</h1>
+            <p className="text-muted" style={{ margin: "0.35rem 0" }}>{device.make || "Unknown manufacturer"} {device.model || ""} · {device.category || "device"}</p>
+            <p style={{ fontFamily: "var(--mono)", color: "var(--muted)", fontSize: "0.85rem" }}>IMEI {device.imeiMasked || device.imei || "••••"}</p>
           </div>
-
-          {/* Action buttons */}
-          <div style={{ display:"flex", gap:"0.6rem", flexWrap:"wrap" }}>
-            <Link href={`/report?imei=${device.imei}`}
-              style={{ background:"var(--rose)22", border:"1px solid var(--rose)44", color:"var(--rose)", borderRadius:9, padding:"7px 14px", fontSize:"0.85rem", fontWeight:600, textDecoration:"none" }}>
-              🚨 Report Stolen
-            </Link>
-            <button onClick={toggleLock} disabled={locking}
-              style={{ background: lockState==="locked" ? "var(--emerald)22" : "var(--surface)", border:`1px solid ${lockState==="locked"?"var(--emerald)":"var(--border)"}`, color: lockState==="locked" ? "var(--emerald)" : "var(--text2)", borderRadius:9, padding:"7px 14px", fontSize:"0.85rem", fontWeight:600, cursor:"pointer" }}>
-              {locking ? "⟳…" : lockState==="locked" ? "🔓 Unlock" : "🔒 Lock"}
-            </button>
-            <Link href={`/imei?q=${device.imei}`}
-              style={{ background:"var(--surface)", border:"1px solid var(--border)", color:"var(--text2)", borderRadius:9, padding:"7px 14px", fontSize:"0.85rem", fontWeight:600, textDecoration:"none" }}>
-              🔍 IMEI Check
-            </Link>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
+            {device.isOwner && device.ownershipVerificationStatus === "verified" && ["active", "recovered"].includes(device.status) && <Link href="/recovery" className="btn-ghost" style={{ textDecoration: "none" }}>Report lost / stolen</Link>}
+            <span style={{ background: `${color}22`, color, border: `1px solid ${color}55`, borderRadius: 20, padding: "4px 12px", fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase" }}>{device.status.replaceAll("_", " ")}</span>
           </div>
         </div>
       </div>
 
-      {/* Tab bar */}
-      <div style={{ display:"flex", gap:"0.25rem", marginBottom:"1.25rem", borderBottom:"1px solid var(--border)", paddingBottom:"0.5rem" }}>
-        {tabs.map(t => (
-          <button key={t} onClick={() => setTab(t)}
-            style={{ background:"transparent", border:"none", color: tab===t ? "var(--sky)" : "var(--muted)", fontWeight: tab===t ? 700 : 400, fontSize:"0.9rem", cursor:"pointer", padding:"4px 12px", borderBottom: tab===t ? "2px solid var(--sky)" : "2px solid transparent", textTransform:"capitalize" }}>
-            {t} {t==="reports" && device.reports?.length ? `(${device.reports.length})` : ""}
-          </button>
-        ))}
-      </div>
+      {error && <div className="card" style={{ borderColor: "var(--rose)", color: "var(--rose)" }}>{error}</div>}
+      {device.securityHold && <div className="card" role="alert" style={{ borderColor: "var(--rose)", background: "var(--rose)11" }}>
+        <strong style={{ color: "var(--rose)" }}>Device security hold active</strong>
+        <p className="text-muted">A dispute is under review. Ownership transfer and delegation changes are blocked until an authorized reviewer resolves it.</p>
+      </div>}
 
-      {/* Overview tab */}
-      {tab === "overview" && (
-        <div style={{ display:"grid", gridTemplateColumns:"200px 1fr", gap:"1.25rem", alignItems:"start" }}>
-          {/* Risk gauge */}
-          <div className="card" style={{ textAlign:"center" }}>
-            <div style={{ fontSize:"0.72rem", color:"var(--muted)", marginBottom:"0.75rem", textTransform:"uppercase", letterSpacing:"0.08em" }}>Risk Score</div>
-            <RiskGauge score={device.riskScore || 0} />
-            <div style={{ marginTop:"1rem", display:"flex", flexDirection:"column", gap:"0.4rem" }}>
-              {[
-                ["Status",    device.status,                    STATUS_COLOR[device.status]],
-                ["Make",      device.make || "—",               "var(--text2)"],
-                ["Model",     device.model || "—",              "var(--text2)"],
-                ["Serial",    device.serialNumber || "—",       "var(--dim)"],
-              ].map(([k,v,c]) => (
-                <div key={k} style={{ display:"flex", justifyContent:"space-between", fontSize:"0.78rem" }}>
-                  <span style={{ color:"var(--muted)" }}>{k}</span>
-                  <span style={{ color:c, fontWeight:500 }}>{v}</span>
-                </div>
-              ))}
+      {myDisputes.length > 0 && <section className="card">
+        <h2>Ownership and access dispute history</h2>
+        {myDisputes.map(dispute => <div key={dispute._id} style={{ padding: "0.7rem", background: "var(--bg)", borderRadius: 8, marginTop: "0.6rem" }}>
+          <strong>{dispute.reason.replaceAll("_", " ")} · {dispute.status.replaceAll("_", " ")}</strong>
+          <p className="text-muted" style={{ margin: "0.35rem 0", fontSize: "0.85rem" }}>{dispute.description}</p>
+          {dispute.resolutionNote && <p className="text-muted" style={{ margin: 0, fontSize: "0.8rem" }}>Resolution: {dispute.resolutionNote}</p>}
+        </div>)}
+      </section>}
+
+      {isTransferPending && (
+        <section className="card">
+          <h2>Ownership transfer pending</h2>
+          <p className="text-muted">Ownership does not change until the intended recipient accepts the transfer.</p>
+          {device.pendingTransfer?.recipientActionRequired ? (
+            <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
+              <button className="btn-primary" disabled={saving} onClick={acceptTransfer}>Accept transfer</button>
+              <button className="btn-ghost" disabled={saving} onClick={declineTransfer}>Decline transfer</button>
             </div>
-          </div>
-
-          {/* Recent activity */}
-          <div style={{ display:"flex", flexDirection:"column", gap:"0.85rem" }}>
-            {/* Last ping */}
-            {device.lastPings?.[0] && (
-              <div className="card">
-                <div style={{ fontSize:"0.72rem", color:"var(--muted)", marginBottom:"0.5rem", textTransform:"uppercase", letterSpacing:"0.06em" }}>Last Known Location</div>
-                <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:"0.5rem" }}>
-                  {[
-                    ["Coordinates", `${device.lastPings[0].lat?.toFixed(5)}, ${device.lastPings[0].lng?.toFixed(5)}`],
-                    ["Carrier",     device.lastPings[0].networkOp || "—"],
-                    ["Time",        new Date(device.lastPings[0].ts).toLocaleString("en-KE")],
-                  ].map(([k,v]) => (
-                    <div key={k} style={{ background:"var(--bg)", borderRadius:7, padding:"0.5rem 0.75rem" }}>
-                      <div style={{ fontSize:"0.68rem", color:"var(--muted)", marginBottom:2 }}>{k}</div>
-                      <div style={{ fontSize:"0.82rem", color:"var(--text2)", fontFamily: k==="Coordinates"?"var(--mono)":"inherit" }}>{v}</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Fingerprint */}
-            {device.fingerprint && Object.keys(device.fingerprint).some(k => device.fingerprint![k]) && (
-              <div className="card">
-                <div style={{ fontSize:"0.72rem", color:"var(--muted)", marginBottom:"0.75rem", textTransform:"uppercase", letterSpacing:"0.06em" }}>Device Fingerprint</div>
-                <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"0.4rem" }}>
-                  {Object.entries(device.fingerprint).filter(([,v])=>v).map(([k,v]) => (
-                    <div key={k} style={{ background:"var(--bg)", borderRadius:7, padding:"0.45rem 0.75rem" }}>
-                      <div style={{ fontSize:"0.65rem", color:"var(--muted)", textTransform:"capitalize" }}>{k.replace(/([A-Z])/g," $1")}</div>
-                      <div style={{ fontSize:"0.78rem", color:"var(--text2)", fontFamily:"var(--mono)", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{v}</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Alerts summary */}
-            <div className="card" style={{ display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-              <div>
-                <div style={{ fontSize:"0.72rem", color:"var(--muted)", marginBottom:4, textTransform:"uppercase", letterSpacing:"0.06em" }}>Open Alerts</div>
-                <div style={{ fontSize:"1.6rem", fontWeight:800, color:"var(--rose)" }}>
-                  {device.reports?.length || 0}
-                </div>
-              </div>
-              <Link href={`/alerts?imei=${device.imei}`} style={{ color:"var(--sky)", fontSize:"0.85rem" }}>
-                View alerts →
-              </Link>
+          ) : (
+            <div>
+              {device.pendingTransfer?.ownerConfirmationRequired
+                ? <button className="btn-primary" disabled={saving} onClick={confirmTransfer}>Confirm transfer</button>
+                : device.pendingTransfer?.awaitingOwnerConfirmation
+                  ? <p className="text-muted">Your acceptance is recorded; waiting for the current owner to confirm.</p>
+                  : <p className="text-muted">Waiting for the recipient to respond.</p>}
+              <button className="btn-ghost" disabled={saving} onClick={cancelTransfer}>Cancel transfer</button>
             </div>
-          </div>
-        </div>
+          )}
+        </section>
       )}
 
-      {/* Map tab */}
-      {tab === "map" && (
-        <LiveMap deviceImeis={[device.imei]} style={{ height:480 }} />
-      )}
-
-      {/* Pings tab */}
-      {tab === "pings" && (
-        <div className="card" style={{ padding:"0.75rem" }}>
-          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:"0.75rem", padding:"0 0.25rem" }}>
-            <h3>Location History ({device.lastPings?.length || 0} recent pings)</h3>
-            <Link href={`/imei?q=${device.imei}`} style={{ fontSize:"0.82rem", color:"var(--sky)" }}>Full IMEI report →</Link>
-          </div>
-          <PingTimeline pings={device.lastPings || []} />
-        </div>
-      )}
-
-      {/* Reports tab */}
-      {tab === "reports" && (
-        <div style={{ display:"flex", flexDirection:"column", gap:"0.6rem" }}>
-          {!device.reports?.length ? (
-            <div className="card" style={{ textAlign:"center", padding:"2.5rem" }}>
-              <div style={{ fontSize:"2rem", marginBottom:"0.6rem" }}>✅</div>
-              <h3>No theft reports</h3>
-              <p className="text-muted" style={{ marginTop:"0.35rem" }}>This device has no open theft reports.</p>
-            </div>
-          ) : device.reports.map((r: any) => (
-            <div key={r._id} className="card" style={{ borderLeft:`3px solid ${r.status==="open"?"var(--rose)":r.status==="investigating"?"var(--amber)":"var(--emerald)"}` }}>
-              <div style={{ display:"flex", justifyContent:"space-between", flexWrap:"wrap", gap:"0.5rem", marginBottom:"0.5rem" }}>
-                <span className={`badge badge-${r.status==="open"?"danger":r.status==="investigating"?"warn":"ok"}`}>
-                  {r.status}
-                </span>
-                <span style={{ fontSize:"0.75rem", color:"var(--dim)" }}>{new Date(r.createdAt).toLocaleDateString("en-KE")}</span>
-              </div>
-              {r.policeRef && <div style={{ fontSize:"0.82rem", color:"var(--muted)", marginBottom:4 }}>Police ref: <strong style={{ color:"var(--text2)" }}>{r.policeRef}</strong></div>}
-              <p style={{ fontSize:"0.88rem", color:"var(--text2)", margin:0 }}>{r.description}</p>
+      <section className="card">
+        <h2>Device and ownership status</h2>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: "0.9rem", marginTop: "1rem" }}>
+          {[
+            ["Device status", device.status.replaceAll("_", " ")],
+            ["Ownership verification", (device.ownershipVerificationStatus || "not_submitted").replaceAll("_", " ")],
+            ["Authorization state", device.securityHold ? "Disputed / restricted" : device.ownershipVerificationStatus === "verified" ? "Verified owner" : "Registration only — not verified"],
+            ["Verification method", device.ownershipVerificationMethod || "Not verified"],
+            ["Registered", device.createdAt ? new Date(device.createdAt).toLocaleDateString("en-KE") : "—"],
+            ["Verified on", device.ownershipVerifiedAt ? new Date(device.ownershipVerifiedAt).toLocaleDateString("en-KE") : "—"],
+            ["Serial number", device.serialNumber || "Not provided"],
+          ].map(([label, value]) => (
+            <div key={label} style={{ background: "var(--bg)", borderRadius: 9, padding: "0.8rem" }}>
+              <div style={{ fontSize: "0.7rem", color: "var(--muted)", textTransform: "uppercase" }}>{label}</div>
+              <div style={{ marginTop: 4, color: "var(--text2)", fontWeight: 600, textTransform: "capitalize" }}>{value}</div>
             </div>
           ))}
-          <Link href={`/report?imei=${device.imei}`} className="btn-primary" style={{ display:"inline-block", textAlign:"center", textDecoration:"none", padding:"0.7rem 1.5rem" }}>
-            + File New Report
-          </Link>
         </div>
-      )}
+      </section>
+
+      {device.isOwner && <section className="card">
+        <h2>Ownership verification</h2>
+        <p className="text-muted">Submitting a reference does not verify ownership. A reviewer must inspect the evidence and approve the request.</p>
+        <p style={{ fontSize: "0.8rem", color: "var(--amber)", margin: "0.6rem 0" }}>Secure evidence upload is not configured in this deployment. Only enter a private evidence reference issued by an approved upload workflow. Do not paste a public URL or personal document content.</p>
+        <form onSubmit={submitVerification} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: "0.75rem", alignItems: "end" }}>
+          <div>
+            <label className="label">Verification method</label>
+            <select value={verificationMethod} onChange={e => setVerificationMethod(e.target.value)}>
+              <option value="purchase_receipt">Purchase receipt</option>
+              <option value="manufacturer">Manufacturer confirmation</option>
+              <option value="carrier">Carrier confirmation</option>
+              <option value="organization_assignment">Organization assignment</option>
+              <option value="other">Other reviewed evidence</option>
+            </select>
+          </div>
+          <div>
+            <label className="label">Private evidence reference</label>
+            <input required minLength={6} maxLength={500} value={evidenceReference} onChange={e => setEvidenceReference(e.target.value)} placeholder="storage:receipt:reference-id" />
+          </div>
+          <button className="btn-primary" disabled={saving || !evidenceReference.trim()}>Submit for review</button>
+        </form>
+        <div style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+          {(device.verificationRequests || []).map(item => (
+            <div key={item.id} style={{ padding: "0.7rem", background: "var(--bg)", borderRadius: 8, display: "flex", justifyContent: "space-between", gap: "0.75rem", flexWrap: "wrap" }}>
+              <span>{item.method.replaceAll("_", " ")}</span>
+              <strong>{item.status.replaceAll("_", " ")}</strong>
+              <span className="text-muted">{new Date(item.submittedAt).toLocaleString("en-KE")}</span>
+            </div>
+          ))}
+        </div>
+      </section>}
+
+      <section className="card">
+        <h2>Report an ownership or access dispute</h2>
+        <p className="text-muted">A dispute places a security hold on sensitive device operations until an authorized reviewer resolves it. Submitting a report does not automatically change ownership.</p>
+        <form onSubmit={submitDispute} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: "0.75rem", alignItems: "end" }}>
+          <div>
+            <label className="label">Dispute reason</label>
+            <select value={disputeReason} onChange={e => setDisputeReason(e.target.value)}>
+              <option value="ownership_conflict">Ownership conflict</option>
+              <option value="unauthorized_access">Unauthorized access</option>
+              <option value="lost_or_stolen">Lost or stolen device</option>
+              <option value="incorrect_transfer">Incorrect transfer</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div style={{ gridColumn: "1 / -1" }}>
+            <label className="label">Explain the dispute</label>
+            <textarea required minLength={20} maxLength={2000} value={disputeDescription} onChange={e => setDisputeDescription(e.target.value)} rows={3} placeholder="Describe the issue and why the device needs review." />
+          </div>
+          <button className="btn-primary" disabled={saving || device.securityHold || !disputeDescription.trim()}>Submit dispute</button>
+        </form>
+      </section>
+
+      {device.isOwner && <section className="card">
+        <h2>Ownership transfer</h2>
+        <p className="text-muted">Only an active, verified owner can initiate a transfer. The recipient must accept before ownership changes.</p>
+        <form onSubmit={requestTransfer} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: "0.75rem", alignItems: "end" }}>
+          <div>
+            <label className="label">Recipient account ID</label>
+            <input required value={recipientId} onChange={e => setRecipientId(e.target.value)} placeholder="Existing account ID" />
+          </div>
+          <div>
+            <label className="label">Transfer type</label>
+            <select value={transferType} onChange={e => setTransferType(e.target.value)}>
+              <option value="gift">Gift</option>
+              <option value="sale">Sale</option>
+              <option value="inheritance">Inheritance</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", gridColumn: "1 / -1" }}>
+            <input type="checkbox" checked={transferTermsAccepted} onChange={e => setTransferTermsAccepted(e.target.checked)} />
+            <span className="text-muted" style={{ fontSize: "0.8rem" }}>I confirm I am authorized to transfer this device and understand ownership changes only after the recipient accepts.</span>
+          </div>
+          <button className="btn-primary" disabled={saving || !canTransfer || !transferTermsAccepted}>Request transfer</button>
+        </form>
+      </section>}
+
+      {device.isOwner && <section className="card">
+        <h2>Authorized managers</h2>
+        <p className="text-muted">Delegated access is separate from ownership and can be revoked at any time.</p>
+        <form onSubmit={grantManager} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: "0.75rem", alignItems: "end" }}>
+          <div>
+            <label className="label">Account ID</label>
+            <input required value={managerId} onChange={e => setManagerId(e.target.value)} placeholder="Existing account ID" />
+          </div>
+          <div>
+            <label className="label">Relationship</label>
+            <select value={managerRelationship} onChange={e => setManagerRelationship(e.target.value)}>
+              <option value="family">Family</option>
+              <option value="organization">Organization</option>
+              <option value="caregiver">Caregiver</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          {managerRelationship === "organization" && (
+            <div>
+              <label className="label">Organization ID</label>
+              <input required value={organizationId} onChange={e => setOrganizationId(e.target.value)} placeholder="Active organization ID" />
+            </div>
+          )}
+          <div>
+            <label className="label">Access scope</label>
+            <select value={managerScopes[0]} onChange={e => setManagerScopes([e.target.value])}>
+              <option value="view">View only</option>
+              <option value="manage">Manage device details</option>
+            </select>
+          </div>
+          <button className="btn-primary" disabled={saving}>Grant access</button>
+        </form>
+        <div style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+          {(device.authorizedManagers || []).map(manager => (
+            <div key={manager.id} style={{ background: "var(--bg)", borderRadius: 8, padding: "0.7rem", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
+              <span>{manager.relationship} · {manager.scopes.join(", ")}</span>
+              <button className="btn-ghost" disabled={saving} onClick={() => revokeManager(manager.id)}>Revoke</button>
+            </div>
+          ))}
+          {!device.authorizedManagers?.length && <p className="text-muted">No active delegated managers.</p>}
+        </div>
+      </section>}
+
+      <section className="card">
+        <h2>Ownership history</h2>
+        {(device.ownershipHistory || []).length ? (
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginTop: "0.75rem" }}>
+            {device.ownershipHistory!.map((entry, index) => (
+              <div key={`${entry.action}-${index}`} style={{ background: "var(--bg)", borderRadius: 8, padding: "0.7rem" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", gap: "0.75rem", flexWrap: "wrap" }}>
+                  <strong>{entry.action.replaceAll("_", " ")}</strong>
+                  <span className="text-muted">{new Date(entry.occurredAt).toLocaleString("en-KE")}</span>
+                </div>
+                <div className="text-muted" style={{ fontSize: "0.8rem" }}>{entry.method.replaceAll("_", " ")}</div>
+                {entry.note && <p className="text-muted">{entry.note}</p>}
+              </div>
+            ))}
+          </div>
+        ) : <p className="text-muted">No ownership changes recorded.</p>}
+      </section>
+
+      {device.isOwner && <div style={{ display: "flex", justifyContent: "flex-end" }}>
+        <button className="btn-ghost" disabled={saving || isTransferPending} onClick={removeDevice}>Remove device from my account</button>
+      </div>}
     </div>
   );
 }

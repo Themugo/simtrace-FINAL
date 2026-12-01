@@ -1,0 +1,2 @@
+import FederationWorkspace from '../../../components/federation/FederationWorkspace';
+export default function Page(){return <FederationWorkspace title="Global Network Oversight" description="Aggregate federation status is limited to registered records and explicit lifecycle states. This dashboard intentionally does not infer coverage, live location or production readiness from registration counts." endpoint="/api/federation/governance/summary" mode="admin"/>}

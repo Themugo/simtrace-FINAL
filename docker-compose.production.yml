@@ -1,0 +1,65 @@
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: simtrace-edge
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+    depends_on:
+      - frontend
+      - backend
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: simtrace-frontend
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: simtrace-backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      # Use the database-scoped account provisioned by mongo-init, never root.
+      MONGO_URI: mongodb://${MONGO_APP_USER:?MONGO_APP_USER is required}:${MONGO_APP_PASSWORD:?MONGO_APP_PASSWORD is required}@mongo:27017/simtrace?authSource=simtrace
+      POSTGRES_URL: ${POSTGRES_URL:?POSTGRES_URL with sslmode=require is required}
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      FRONTEND_URL: ${FRONTEND_URL:?FRONTEND_URL is required}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:?ALLOWED_ORIGINS is required}
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  mongo:
+    image: mongo:7
+    container_name: simtrace-mongo
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:?MONGO_ROOT_USER is required}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASS:?MONGO_ROOT_PASS is required}
+      MONGO_INITDB_DATABASE: simtrace
+      MONGO_APP_USER: ${MONGO_APP_USER:?MONGO_APP_USER is required}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?MONGO_APP_PASSWORD is required}
+    volumes:
+      - mongo_data:/data/db
+      - ./mongo-init/01-create-app-user.sh:/docker-entrypoint-initdb.d/01-create-app-user.sh:ro
+    healthcheck:
+      # Wait for the scoped application identity, not merely the mongod process.
+      test: ["CMD-SHELL", "mongosh --quiet --username \"$$MONGO_APP_USER\" --password \"$$MONGO_APP_PASSWORD\" --authenticationDatabase simtrace --eval \"db.getSiblingDB('simtrace').runCommand({ping:1}).ok\" | grep 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+
+volumes:
+  mongo_data:

@@ -1,266 +1,237 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
+
+import React, { FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import {
+  ArrowRight, Barcode, Building2, Camera, CheckCircle2, ChevronDown,
+  Globe2, Layers3, LockKeyhole, MapPin, Menu, Search, ShieldCheck,
+  Smartphone, Users, Video, X, AlertTriangle, ScanLine
+} from "lucide-react";
 import SimTraceLogo from "../components/SimTraceLogo";
-import { api } from "../lib/api";
+import { isValidImei } from "../lib/imei-validation";
+import { SiteConfigProvider, useSiteConfig } from "../components/SiteConfigContext";
+import { useAuth } from "../lib/auth";
+import "./homepage.css";
 
-interface Feature {
-  icon: string;
-  label: string;
-  desc: string;
-  color: string;
-  href: string;
+type BarcodeDetection = { rawValue?: string };
+type BarcodeDetectorInstance = { detect: (source: HTMLVideoElement) => Promise<BarcodeDetection[]> };
+type BarcodeDetectorConstructor = new (options?: { formats?: string[] }) => BarcodeDetectorInstance;
+
+declare global {
+  interface Window { BarcodeDetector?: BarcodeDetectorConstructor; }
 }
 
-interface Testimonial {
-  name: string;
-  role: string;
-  text: string;
-  avatar: string;
-}
-
-interface AnimatedCounterProps {
-  target: number;
-  suffix?: string;
-  duration?: number;
-}
-
-const FEATURES: Feature[] = [
-  { icon:"🛡️", label:"SIM Swap Detection",  desc:"Instant alert the moment a SIM card is swapped in any protected device.", color:"var(--sky)", href:"/alerts" },
-  { icon:"📡", label:"Live GPS Tracking",   desc:"Precise location every 30s. Works even on stolen devices.", color:"var(--emerald)", href:"/devices" },
-  { icon:"🔒", label:"Remote Lockdown",     desc:"One click to lock the screen of a stolen device remotely.", color:"var(--rose)", href:"/remote-lock" },
-  { icon:"📸", label:"Evidence Capture",    desc:"Silent front-camera capture and upload from the stolen device.", color:"var(--violet)", href:"/evidence" },
-  { icon:"👥", label:"Community Detection", desc:"Community members help spot stolen devices in their area.", color:"var(--amber)", href:"/community" },
-  { icon:"💰", label:"Fraud Protection",    desc:"AI stops IMEI cloning, carrier fraud and financial scams.", color:"var(--indigo)", href:"/imei" },
-  { icon:"🏛️", label:"Police Network",      desc:"File police reports and share recovery cases through law-enforcement workflows.", color:"var(--sky)", href:"/law-enforcement" },
+const quickActions = [
+  { title: "My Devices", detail: "Register, view and manage your devices", href: "/devices", icon: Smartphone, tone: "blue" },
+  { title: "Find a Device", detail: "Locate and secure a lost device", href: "/location", icon: MapPin, tone: "cyan" },
+  { title: "Report Loss or Theft", detail: "Create a verified report and start recovery", href: "/report", icon: AlertTriangle, tone: "red" },
+  { title: "Check Device", detail: "Review device identity and available records", href: "/imei", icon: Search, tone: "blue" },
+  { title: "People & Family", detail: "Manage trusted people and shared devices", href: "/guardian", icon: Users, tone: "blue" },
 ];
 
-const TESTIMONIALS: Testimonial[] = [
-  { name:"1. Register & protect", role:"Setup",        text:"Add your devices by IMEI. SimTrace watches for SIM swaps and location changes and alerts you the moment something looks wrong.", avatar:"1" },
-  { name:"2. Report & lock",      role:"If it's lost", text:"Report a device as lost or stolen, lock it remotely, and capture evidence from the device to support recovery.", avatar:"2" },
-  { name:"3. Locate & recover",   role:"Get it back",  text:"Track the device's last-known location and file a police report with the case details needed to help recover it.", avatar:"3" },
-];
+function HomePageContent() {
+  const { config } = useSiteConfig();
+  const { user } = useAuth();
+  const brand = config.brandName || "SIMTRACE";
+  const [imei, setImei] = useState("");
+  const [imeiError, setImeiError] = useState("");
+  const [mobileMenu, setMobileMenu] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [cameraError, setCameraError] = useState("");
+  const [cameraHint, setCameraHint] = useState("Align the device barcode inside the frame.");
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const animationRef = useRef<number | null>(null);
+  const detectorRef = useRef<BarcodeDetectorInstance | null>(null);
+  const scanningRef = useRef(false);
+  const cameraRequestRef = useRef(false);
 
-function AnimatedCounter({ target, suffix = "", duration = 2000 }: AnimatedCounterProps) {
-  const [val, setVal] = useState(0);
-  const ref = useRef<HTMLSpanElement>(null);
-  const started = useRef(false);
+  function submitImei(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const clean = imei.replace(/\D/g, "");
+    if (!isValidImei(clean)) {
+      setImeiError("Enter a valid 15-digit IMEI. The number must pass the IMEI checksum. Dial *#06# on your device to find it.");
+      return;
+    }
+    setImeiError("");
+    window.location.href = `/imei?q=${encodeURIComponent(clean)}`;
+  }
+
+  function stopCamera() {
+    cameraRequestRef.current = false;
+    scanningRef.current = false;
+    if (animationRef.current !== null) cancelAnimationFrame(animationRef.current);
+    animationRef.current = null;
+    streamRef.current?.getTracks().forEach(track => track.stop());
+    streamRef.current = null;
+    detectorRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
+  }
+
+  function closeCamera() {
+    stopCamera();
+    setCameraOpen(false);
+  }
+
+  async function openCamera() {
+    cameraRequestRef.current = true;
+    setCameraError("");
+    setCameraHint("Align the device barcode inside the frame.");
+    setCameraOpen(true);
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setCameraError("Camera access is not available in this browser or connection. Enter the IMEI manually instead.");
+      return;
+    }
+    const BarcodeDetectorApi = window.BarcodeDetector;
+    if (!BarcodeDetectorApi) {
+      setCameraError("This browser does not support built-in barcode detection. Use a supported mobile browser or enter the IMEI manually.");
+      return;
+    }
+    try {
+      const detector = new BarcodeDetectorApi({ formats: ["code_128", "code_39", "ean_13", "ean_8", "itf", "qr_code"] });
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+      if (!cameraRequestRef.current) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
+      streamRef.current = stream;
+      detectorRef.current = detector;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play();
+      }
+      scanningRef.current = true;
+      const scanFrame = async () => {
+        if (!scanningRef.current || !videoRef.current || !detectorRef.current) return;
+        try {
+          const detections = await detectorRef.current.detect(videoRef.current);
+          const candidate = detections.map(item => (item.rawValue || "").replace(/\D/g, "")).find(value => value.length === 15);
+          if (candidate) {
+            if (isValidImei(candidate)) {
+              setImei(candidate);
+              setImeiError("");
+              closeCamera();
+              return;
+            }
+            setCameraHint("Barcode found, but it is not a valid 15-digit IMEI. Keep scanning or enter it manually.");
+          }
+        } catch {
+          setCameraHint("Keep the barcode centred and hold the camera steady.");
+        }
+        if (scanningRef.current) animationRef.current = requestAnimationFrame(() => { void scanFrame(); });
+      };
+      animationRef.current = requestAnimationFrame(() => { void scanFrame(); });
+    } catch (error) {
+      const name = error instanceof DOMException ? error.name : "";
+      setCameraError(name === "NotAllowedError"
+        ? "Camera permission was denied. Allow camera access in your browser settings or enter the IMEI manually."
+        : "The camera could not be started. Check that it is available and not being used by another app.");
+      stopCamera();
+    }
+  }
+
+  useEffect(() => () => stopCamera(), []);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !started.current) {
-        started.current = true;
-        const start = Date.now();
-        const tick = () => {
-          const elapsed = Date.now() - start;
-          const progress = Math.min(elapsed / duration, 1);
-          const eased = 1 - Math.pow(1 - progress, 3);
-          setVal(Math.floor(eased * target));
-          if (progress < 1) requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
-      }
-    }, { threshold: 0.3 });
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, [target, duration]);
+    if (!cameraOpen) return;
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeCamera();
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [cameraOpen]);
 
-  return <span ref={ref}>{val.toLocaleString()}{suffix}</span>;
+  return (
+    <div className="st-home">
+      <header className="st-header">
+        <Link href="/" className="st-brand" aria-label="SIMTRACE home">
+          <span className="st-brand-symbol"><SimTraceLogo size={47} showText={false} /></span>
+          <span className="st-brand-copy"><strong>SIM<span>TRACE</span><sup>®</sup></strong><small>CONNECT · PROTECT · RECOVER</small></span>
+        </Link>
+        <span className="st-header-divider" aria-hidden="true" />
+        <nav className={`st-nav ${mobileMenu ? "is-open" : ""}`} aria-label="Main navigation">
+          <Link className="active" href="/"> <span className="nav-home-icon">⌂</span> Home</Link>
+          <Link href="/devices"><Smartphone size={17}/> My Devices</Link>
+          <Link href="/location"><MapPin size={18}/> Find Device</Link>
+          <Link href="/report"><AlertTriangle size={17}/> Report</Link>
+          <Link href="/imei"><ScanLine size={18}/> IMEI Scanner</Link>
+          <Link href="/imei"><Search size={17}/> Check Device</Link>
+        </nav>
+        <div className="st-header-actions">
+          <span className="st-global"><Globe2 size={18}/> Global <ChevronDown size={14}/></span>
+          {user ? <Link className="st-signin" href="/dashboard">Workspace</Link> : <Link className="st-signin" href="/login">Sign in</Link>}
+          <Link className="st-create" href={user ? "/dashboard" : "/register"}>{user ? "Open workspace" : "Create account"}</Link>
+        </div>
+        <button className="st-menu-toggle" onClick={() => setMobileMenu(value => !value)} aria-label="Toggle navigation" aria-expanded={mobileMenu}>{mobileMenu ? <X/> : <Menu/>}</button>
+      </header>
+
+      <main className="st-main">
+        <section className="st-hero">
+          <div className="st-hero-copy">
+            <div className="st-eyebrow"><span className="st-live-dot"/> GLOBAL DEVICE SECURITY SYSTEM</div>
+            <h1>Secure, Track and Protect<br/>Your <em>Mobile Devices</em></h1>
+            <p>A global system to register devices, scan IMEI, locate lost or stolen devices and coordinate authorised recovery.</p>
+            <div className="st-hero-actions">
+              <Link href={user ? "/devices" : "/register"} className="st-primary"><ShieldCheck size={20}/> Secure My Device <ArrowRight size={17}/></Link>
+              <Link href="/trust-center" className="st-secondary"><span className="st-play">▶</span> How It Works</Link>
+            </div>
+            <div className="st-hero-proof">
+              <span><LockKeyhole size={17}/> Device Protection</span><i/>
+              <span><Globe2 size={18}/> Global Coverage</span><i/>
+              <span><ShieldCheck size={18}/> Authorised Recovery</span>
+            </div>
+          </div>
+          <div className="st-hero-visual" aria-hidden="true">
+            <div className="st-globe"><div className="st-globe-grid"/><div className="st-globe-meridian"/><span className="st-pin pin-one"/><span className="st-pin pin-two"/><span className="st-pin pin-three"/><span className="st-pin pin-four"/><span className="st-orbit orbit-one"/><span className="st-orbit orbit-two"/></div>
+            <div className="st-phone"><div className="st-phone-camera"/><div className="st-phone-screen"><SimTraceLogo size={72} showText={false}/><b>SIMTRACE</b><small>CONNECT · PROTECT · RECOVER</small><span className="st-phone-line"/><span className="st-phone-line short"/></div></div>
+            <div className="st-visual-caption"><span className="st-caption-icon"><LockKeyhole size={18}/></span><span><b>One connected security system</b><small>Devices · Identity · Recovery</small></span></div>
+          </div>
+        </section>
+
+        <section className="st-scanner" aria-label="IMEI scanner">
+          <div className="st-scanner-intro"><span className="st-scanner-icon"><Barcode size={52}/></span><span><strong>IMEI Scanner</strong><small>Check a device against available SIMTRACE records.</small></span></div>
+          <form className="st-scanner-form" onSubmit={submitImei}>
+            <label className="st-imei-input"><Barcode size={22}/><input aria-label="Enter 15-digit IMEI" inputMode="numeric" autoComplete="off" maxLength={15} value={imei} onChange={event => { setImei(event.target.value.replace(/\D/g, "").slice(0, 17)); setImeiError(""); }} placeholder="Enter IMEI (e.g. 356938035643809)"/><span>15 digits</span></label>
+            <button type="submit" className="st-scan-button"><Search size={20}/> Scan IMEI</button>
+            <button type="button" className="st-camera-button" onClick={() => void openCamera()}><Camera size={20}/> Scan with Camera</button>
+          </form>
+          {imeiError && <p className="st-imei-error" role="alert">{imeiError}</p>}
+          <p className="st-scanner-note">IMEI format and checksum are validated first. Device-status results require sign-in and an available SIMTRACE record.</p>
+        </section>
+
+        <section className="st-quick-actions" aria-label="Quick access">
+          {quickActions.map(({ title, detail, href, icon: Icon, tone }) => <Link href={href} key={href} className="st-action-card">
+            <span className={`st-action-icon ${tone}`}><Icon size={37} strokeWidth={2.05}/></span><span className="st-action-copy"><strong>{title}</strong><small>{detail}</small></span><ArrowRight className="st-action-arrow" size={20}/>
+          </Link>)}
+        </section>
+
+        <section className="st-institution-row">
+          <Link href="/institutional" className="st-institution-item"><span className="st-institution-icon"><Building2 size={43}/></span><span><b>Organisation Access</b><small>Telecom, insurance and other authorised institutions</small></span><ArrowRight size={22}/></Link>
+          <div className="st-institution-divider"/>
+          <Link href="/recovery" className="st-institution-item"><span className="st-institution-icon shield"><ShieldCheck size={46}/></span><span><b>Authorised Recovery</b><small>Coordinated, secure and compliant device recovery</small></span><ArrowRight size={22}/></Link>
+        </section>
+
+        <section className="st-assurance-strip" aria-label="Platform principles">
+          <div><LockKeyhole/><span><b>Device Protection</b><small>Keep your devices secure</small></span></div>
+          <div><Globe2/><span><b>Global Coverage</b><small>Designed for use across countries</small></span></div>
+          <div><CheckCircle2/><span><b>Verified Processes</b><small>Evidence-led and audit-ready</small></span></div>
+          <div><Layers3/><span><b>Role-Based Access</b><small>For individuals and authorised organisations</small></span></div>
+        </section>
+      </main>
+      <footer className="st-footer"><span>© {new Date().getFullYear()} {brand} · Global Device Security System</span><span><Link href="/trust-center">Privacy & Trust</Link><Link href="/docs">Help</Link><Link href="/status">System Status</Link></span></footer>
+
+      {cameraOpen && <div className="st-camera-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) closeCamera(); }}>
+        <section className="st-camera-dialog" role="dialog" aria-modal="true" aria-labelledby="st-camera-title">
+          <div className="st-camera-heading"><div><span className="st-camera-heading-icon"><Video size={20}/></span><span><strong id="st-camera-title">Scan IMEI with camera</strong><small>Camera scanning happens on this device.</small></span></div><button type="button" onClick={closeCamera} aria-label="Close camera scanner"><X/></button></div>
+          <div className="st-camera-view"><video ref={videoRef} playsInline muted/><div className="st-scan-frame"><i/><i/><i/><i/></div>{cameraError && <div className="st-camera-message" role="alert">{cameraError}</div>}</div>
+          <p className="st-camera-hint" role="status">{cameraError || cameraHint}</p>
+          <div className="st-camera-actions"><button type="button" className="st-camera-cancel" onClick={closeCamera}>Cancel</button><button type="button" className="st-camera-manual" onClick={closeCamera}>Enter manually</button></div>
+        </section>
+      </div>}
+    </div>
+  );
 }
 
 export default function HomePage() {
-  const [imei,    setImei]    = useState("");
-  const [error,   setError]   = useState("");
-  const [stats,   setStats]   = useState<any>(null);
-  const [loading, setLoading] = useState(false);
-  const router = useRouter();
-
-  useEffect(() => {
-    api.get("/api/devices/public-stats").then(setStats).catch(() => {});
-  }, []);
-
-  function handleCheck(e: React.FormEvent) {
-    e.preventDefault();
-    const clean = imei.replace(/\D/g, "");
-    if (clean.length < 15 || clean.length > 17) {
-      setError("IMEI must be 15–17 digits. Dial *#06# on your phone to find it."); return;
-    }
-    setLoading(true);
-    router.push(`/imei?q=${clean}`);
-  }
-
-  return (
-    <div style={{ overflow: "hidden" }}>
-
-      {/* ── HERO ─────────────────────────────────────────────────────────── */}
-      <section style={{ textAlign: "center", padding: "4rem 1rem 3rem", position: "relative" }}>
-        {/* Glow orbs behind hero */}
-        <div style={{ position: "absolute", top: 0, left: "50%", transform: "translateX(-50%)", width: 600, height: 400, background: "radial-gradient(ellipse at center, rgba(56,189,248,0.08) 0%, transparent 70%)", pointerEvents: "none" }} />
-        <div style={{ position: "absolute", top: 100, left: "20%", width: 300, height: 300, background: "radial-gradient(ellipse at center, rgba(129,140,248,0.06) 0%, transparent 70%)", pointerEvents: "none" }} />
-
-        <div style={{ position: "relative" }}>
-          {/* Badge */}
-          <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", background: "rgba(56,189,248,0.08)", border: "1px solid rgba(56,189,248,0.2)", borderRadius: 20, padding: "4px 16px", marginBottom: "1.5rem", fontSize: "0.82rem", color: "var(--sky)" }}>
-            <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--emerald)", display: "inline-block", animation: "pulse 2s infinite" }} />
-            Live — {stats ? (stats.total ?? 0).toLocaleString() : "…"} devices protected
-          </div>
-
-          {/* Logo */}
-          <div style={{ display: "flex", justifyContent: "center", marginBottom: "1.5rem" }}>
-            <SimTraceLogo size={90} showText={false} />
-          </div>
-
-          {/* Wordmark */}
-          <h1 style={{ fontSize: "clamp(2.8rem,8vw,5rem)", fontWeight: 900, letterSpacing: "-0.02em", lineHeight: 1, marginBottom: "0.5rem" }}>
-            SIM<span style={{ background: "linear-gradient(135deg, var(--sky), var(--indigo))", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>TRACE</span>
-            <sup style={{ fontSize: "0.25em", color: "var(--dim)", verticalAlign: "super", WebkitTextFillColor: "var(--dim)" }}>™</sup>
-          </h1>
-          <div style={{ fontSize: "clamp(0.75rem,2vw,0.9rem)", letterSpacing: "0.3em", color: "var(--muted)", marginBottom: "1.25rem" }}>
-            CONNECT · PROTECT · RECOVER
-          </div>
-
-          <p style={{ fontSize: "clamp(1rem,2.5vw,1.2rem)", color: "var(--text2)", maxWidth: 540, margin: "0 auto 2.5rem", lineHeight: 1.7 }}>
-            The Global Smart Network That <strong style={{ color: "var(--text)", fontWeight: 700 }}>Fights Theft</strong>,
-            Protects People, and <strong style={{ color: "var(--sky)", fontWeight: 700 }}>Brings Devices Home.</strong>
-          </p>
-
-          {/* IMEI Quick Check */}
-          <form onSubmit={handleCheck} style={{ display: "flex", gap: "0.6rem", maxWidth: 520, margin: "0 auto 0.75rem", flexWrap: "wrap", justifyContent: "center" }}>
-            <div style={{ flex: 1, minWidth: 250, position: "relative" }}>
-              <input
-                value={imei}
-                onChange={e => { setImei(e.target.value); setError(""); }}
-                placeholder="Enter IMEI — dial *#06# to find it"
-                inputMode="numeric" maxLength={17}
-                style={{ paddingLeft: "2.75rem", fontSize: "1rem", height: 50, border: "1px solid var(--border2)", background: "var(--surface)" }}
-              />
-              <span style={{ position: "absolute", left: "0.9rem", top: "50%", transform: "translateY(-50%)", fontSize: "1.1rem" }}>🔍</span>
-            </div>
-            <button type="submit" disabled={loading} className="btn-primary" style={{ height: 50, padding: "0 1.75rem", fontSize: "0.95rem", whiteSpace: "nowrap" }}>
-              {loading ? "⟳" : "Check IMEI"}
-            </button>
-          </form>
-          {error && <p style={{ color: "var(--rose)", fontSize: "0.85rem", marginTop: "0.25rem" }}>{error}</p>}
-          <p style={{ color: "var(--dim)", fontSize: "0.78rem", marginTop: "0.5rem" }}>
-            Free · No account required · Results in under 1 second
-          </p>
-
-          {/* CTA buttons */}
-          <div style={{ display: "flex", gap: "0.75rem", justifyContent: "center", flexWrap: "wrap", marginTop: "2rem" }}>
-            <Link href="/register" className="btn-primary" style={{ padding: "0.75rem 2rem", fontSize: "0.95rem", textDecoration: "none" }}>
-              Get Started Free →
-            </Link>
-            <Link href="/pricing" style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", padding: "0.75rem 1.75rem", background: "var(--surface)", border: "1px solid var(--border2)", borderRadius: "var(--r)", color: "var(--text2)", fontWeight: 600, textDecoration: "none", fontSize: "0.95rem" }}>
-              View Pricing
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ── 7 FEATURE ICONS (matches brand image) ────────────────────────── */}
-      <section style={{ padding: "0 0 3rem" }}>
-        <div className="feature-icon-grid">
-          {FEATURES.map(f => (
-            <Link key={f.label} href={f.href} style={{ textDecoration: "none", textAlign: "center", padding: "1rem 0.4rem", borderRadius: "var(--r-lg)", transition: "background 0.2s" }}
-              onMouseOver={e => e.currentTarget.style.background = "var(--surface)"}
-              onMouseOut={e  => e.currentTarget.style.background = "transparent"}>
-              <div style={{ width: 52, height: 52, borderRadius: "50%", background: `${f.color}15`, border: `1px solid ${f.color}30`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.4rem", margin: "0 auto 0.6rem", boxShadow: `0 0 16px ${f.color}10` }}>
-                {f.icon}
-              </div>
-              <div style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--text2)", letterSpacing: "0.04em", textTransform: "uppercase", lineHeight: 1.3 }}>{f.label}</div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* ── ANIMATED STATS ───────────────────────────────────────────────── */}
-      <section className="stat-grid" style={{ marginBottom: "4rem" }}>
-        {[
-          [stats?.total ?? 0,           "",   "Devices Protected", "var(--sky)"],
-          [stats?.openReports ?? 0,     "",   "Active Cases",      "var(--rose)"],
-          [stats?.recovered ?? 0,       "",   "Devices Recovered", "var(--emerald)"],
-          [stats?.telecomPartners ?? 0, "+",  "Telecom Partners",  "var(--amber)"],
-        ].map(([n,s,l,c]) => (
-          <div key={l as string} style={{ background: "var(--bg2)", padding: "1.75rem 1.25rem", textAlign: "center" }}>
-            <div style={{ fontSize: "2rem", fontWeight: 900, color: c, marginBottom: 4 }}>
-              <AnimatedCounter target={n as number} suffix={s as string} />
-            </div>
-            <div style={{ color: "var(--muted)", fontSize: "0.8rem", fontWeight: 500 }}>{l as string}</div>
-          </div>
-        ))}
-      </section>
-
-      {/* ── FEATURE CARDS ────────────────────────────────────────────────── */}
-      <section style={{ marginBottom: "4rem" }}>
-        <div style={{ textAlign: "center", marginBottom: "2.5rem" }}>
-          <h2 style={{ fontSize: "clamp(1.5rem,4vw,2rem)", marginBottom: "0.5rem" }}>
-            Everything you need to <span className="grad-text">protect your devices</span>
-          </h2>
-          <p style={{ color: "var(--muted)", maxWidth: 520, margin: "0 auto" }}>
-            From SIM swap alerts to law enforcement integration — all in one platform.
-          </p>
-        </div>
-
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", gap: "1rem" }}>
-          {FEATURES.map(f => (
-            <Link key={f.label} href={f.href} className="card card-glow" style={{ display: "block", textDecoration: "none", borderLeft: `3px solid ${f.color}` }}>
-              <div style={{ display: "flex", alignItems: "flex-start", gap: "1rem" }}>
-                <div style={{ width: 44, height: 44, borderRadius: "var(--r)", background: `${f.color}15`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.3rem", flexShrink: 0 }}>
-                  {f.icon}
-                </div>
-                <div>
-                  <div style={{ fontWeight: 700, marginBottom: "0.35rem", color: "var(--text)" }}>{f.label}</div>
-                  <div style={{ color: "var(--muted)", fontSize: "0.85rem", lineHeight: 1.6 }}>{f.desc}</div>
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* ── TESTIMONIALS ─────────────────────────────────────────────────── */}
-      <section style={{ marginBottom: "4rem" }}>
-        <h2 style={{ textAlign: "center", fontSize: "clamp(1.3rem,3vw,1.8rem)", marginBottom: "0.5rem" }}>
-          How recovery works
-        </h2>
-        <p style={{ textAlign: "center", color: "var(--muted)", marginBottom: "2rem" }}>From setup to recovery — what SimTrace does at each stage</p>
-
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))", gap: "1rem" }}>
-          {TESTIMONIALS.map((t,i) => (
-            <div key={i} className="card" style={{ position: "relative" }}>
-              <p style={{ color: "var(--text2)", fontSize: "0.9rem", lineHeight: 1.7, marginBottom: "1rem" }}>{t.text}</p>
-              <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-                <div style={{ width: 36, height: 36, borderRadius: "50%", background: "linear-gradient(135deg,var(--sky-dim),var(--indigo-dim))", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: "0.82rem", color: "#fff", flexShrink: 0 }}>{t.avatar}</div>
-                <div>
-                  <div style={{ fontWeight: 600, fontSize: "0.88rem" }}>{t.name}</div>
-                  <div style={{ color: "var(--muted)", fontSize: "0.78rem" }}>{t.role}</div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ── CTA FOOTER ───────────────────────────────────────────────────── */}
-      <section style={{ background: "linear-gradient(135deg, rgba(56,189,248,0.06), rgba(129,140,248,0.06))", border: "1px solid rgba(56,189,248,0.15)", borderRadius: "var(--r-xl)", padding: "3rem 2rem", textAlign: "center", marginBottom: "2rem", position: "relative", overflow: "hidden" }}>
-        <div style={{ position: "absolute", top: -60, right: -60, width: 200, height: 200, background: "radial-gradient(circle, rgba(56,189,248,0.08) 0%, transparent 70%)", pointerEvents: "none" }} />
-        <SimTraceLogo size={52} showText={false} />
-        <h2 style={{ margin: "1.25rem 0 0.6rem", fontSize: "clamp(1.3rem,3vw,1.8rem)" }}>
-          Start protecting your devices today
-        </h2>
-        <p style={{ color: "var(--muted)", marginBottom: "2rem", maxWidth: 420, margin: "0 auto 2rem" }}>
-          Free plan includes 2 devices. No credit card required. Takes 60 seconds to set up.
-        </p>
-        <div style={{ display: "flex", gap: "0.75rem", justifyContent: "center", flexWrap: "wrap" }}>
-          <Link href="/register" className="btn-primary" style={{ padding: "0.85rem 2.25rem", fontSize: "1rem", textDecoration: "none" }}>
-            Create Free Account
-          </Link>
-          <Link href="/telecom-portal" style={{ display: "inline-flex", alignItems: "center", padding: "0.85rem 2rem", background: "transparent", border: "1px solid rgba(251,191,36,0.3)", borderRadius: "var(--r)", color: "var(--amber)", fontWeight: 600, textDecoration: "none", fontSize: "0.95rem" }}>
-            📶 Telecom Partners →
-          </Link>
-        </div>
-      </section>
-    </div>
-  );
+  return <SiteConfigProvider><HomePageContent /></SiteConfigProvider>;
 }

@@ -1,0 +1,42 @@
+{
+  "foundation_sha256": "48f44fd54298125e58795280aefcace614f0697064749c36f48a2d82bdf982b4",
+  "audit_runs": [
+    {
+      "name": "authority-data-plane-phase2",
+      "exit_code": 0,
+      "stdout": "PASS provider API does not import or mount Law Enforcement router\nPASS authority runtime uses dedicated authority data-plane connection\nPASS authority database enforces TLS and database-name verification\nPASS authority repositories are constructed from supplied authority models\nPASS authority registry does not import provider-global model modules\nPASS authority storage fails closed without authority adapter\nPASS KMS requires injected provider and test provider is explicitly test-only\nPASS authority runtime remains fail-closed pending full cutover\nPASS authority readiness evaluates all critical dependencies and adoption/release gates\nPASS authority API readiness is separate from process liveness\nPASS authority readiness never enables access while adapters are unconfigured\nPASS provider and authority apps are separately composed\nRESULT 12/12 passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "authority-readiness-behavior",
+      "exit_code": 0,
+      "stdout": "PASS unconfigured authority runtime remains blocked\nPASS complete dependency set plus formal adoption/release can satisfy readiness policy\nPASS missing production release approval blocks activation\nPASS single critical dependency failure blocks activation\nRESULT 4/4 passed\n",
+      "stderr": "(node:41812) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)\n"
+    },
+    {
+      "name": "law-enforcement-stage0",
+      "exit_code": 0,
+      "stdout": "PASS provider API excludes law-enforcement routes while authority shell remains fail-closed\nPASS hierarchy service exists for reuse\nPASS GovernanceUnit already models station hierarchy\nPASS officer identity model already exists\nPASS investigation case uses canonical opaque Device reference\nPASS investigation case uses opaque originating incident reference\nPASS hierarchy service is not yet mounted in law-enforcement routes\nPASS adoption service deliberately keeps operational access disabled\nPASS law-enforcement frontend uses unified non-operational workstation\nPASS police dashboard is a compatibility alias to unified workstation\nPASS no station-specific profile model currently exists\nPASS authority connection factory exists but full model cutover remains incomplete\nPASS provider/authority isolation test suite exists\nPASS Stage 0 audit report exists\nRESULT 14/14 passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "law-enforcement-stage1",
+      "exit_code": 0,
+      "stdout": "PASS dedicated authority Mongoose connection uses createConnection\nPASS authority connection enforces TLS\nPASS authority connection verifies expected database name\nPASS authority connection is separate from default Mongoose connection\nPASS provider runtime rejects authority-only credentials\nPASS authority runtime fails closed until model cutover\nPASS provider telemetry uses strict allowlist\nPASS provider startup invokes sovereignty guard\nPASS KMS interface has no provider-held fallback key\nPASS in-memory key provider explicitly test-only\nPASS authority evidence storage fails closed without adapter\nPASS authority object key blocks traversal\nPASS migration manifest generator is source-inventory only\nPASS architecture documents current unbound model limitation\nPASS data inventory records unmigrated models honestly\nPASS threat model includes malicious software supply-chain risk\nPASS provider deployment mode is default in env example\nPASS adoption release gate remains disabled\nPASS authority investigation case uses canonical opaque Device reference\nPASS no production migration is executed by manifest generator\nRESULT 20/20 passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "unified-workstation",
+      "exit_code": 0,
+      "stdout": "PASS one shared Law Enforcement workstation component exists\nPASS main Law Enforcement page uses the shared workstation\nPASS cases page is a section of the same workstation\nPASS police dashboard is a compatibility alias to the same workstation\nPASS field route is a compatibility alias into My Workspace\nPASS field UI no longer imports the mock mobile field service\nPASS shared workstation identifies non-operational release state\nPASS shared workstation contains the ten intended navigation sections\nPASS shared workstation does not contain fabricated operational IDs or coordinates\nPASS shared workstation does not claim cloud sync or fabricated hashes\nPASS legacy field mock service retired\nPASS legacy field mock-only test retired\nPASS provider API does not mount legacy Law Enforcement router\nPASS authority server continues to fail closed before operational listen\nPASS provider boundary still rejects premature authority runtime\nPASS implementation record documents non-operational scope and blockers\nPASS App route dispatcher maps /field to the compatibility page\nRESULT 17/17 passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "stage1e2-legacy-service-boundary",
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "services/law-enforcement/adoption.service.ts:4: forbidden legacy persistence dependency: import { GovernmentAdoption, GovernanceEvent, type AdoptionState } from \"../../models/lawEnforcementGovernance.model.js\";\nservices/law-enforcement/hierarchy.service.ts:1: forbidden legacy persistence dependency: import { GovernanceUnit, GovernmentAdoption, type GovernanceUnitType } from \"../../models/lawEnforcementGovernance.model.js\";\nservices/law-enforcement/officer-governance.service.ts:3: forbidden legacy persistence dependency: import { GovernmentAdoption, GovernanceUnit } from \"../../models/lawEnforcementGovernance.model.js\";\nservices/law-enforcement/officer-governance.service.ts:8: forbidden legacy persistence dependency: } from \"../../models/lawEnforcementOfficer.model.js\";\nservices/law-enforcement/officer-governance.service.ts:28: forbidden legacy persistence dependency: const session = await mongoose.startSession();\nservices/law-enforcement/officer-governance.service.ts:169: forbidden legacy persistence dependency: const session = await mongoose.startSession();\nservices/law-enforcement/investigation.service.ts:3: forbidden legacy persistence dependency: import { Device } from \"../../models/device.model.js\";\nservices/law-enforcement/investigation.service.ts:4: forbidden legacy persistence dependency: import { LostDeviceReport } from \"../../models/lostDeviceReport.model.js\";\nservices/law-enforcement/investigation.service.ts:7: forbidden legacy persistence dependency: import { PoliceInvestigationCase, PoliceInvestigationEvent, type InvestigationCaseStatus } from \"../../models/policeInvestigationCase.model.js\";\nservices/law-enforcement/investigation.service.ts:8: forbidden legacy persistence dependency: import { GovernmentOfficerIdentity, GovernmentOfficerAppointment, GovernmentOfficerAssignment, OfficerRoleGrant } from \"../../models/lawEnforcementOfficer.model.js\";\nservices/law-enforcement/investigation.service.ts:67: forbidden legacy persistence dependency: const session = await mongoose.startSession();\nservices/law-enforcement/investigation.service.ts:123: forbidden legacy persistence dependency: const session = await mongoose.startSession();\nservices/law-enforcement/investigation.service.ts:175: forbidden legacy persistence dependency: const session = await mongoose.startSession();\nservices/law-enforcement/investigation.service.ts:205: forbidden legacy persistence dependency: const session = await mongoose.startSession();\nStage 1E completion architecture guard FAILED: 14 legacy dependency occurrence(s) remain.\n"
+    }
+  ],
+  "interpretation": "Static/source checks only. Stage1E2 legacy persistence boundary remains a P0 failure with 14 forbidden references."
+}

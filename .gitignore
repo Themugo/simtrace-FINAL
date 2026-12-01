@@ -5,7 +5,12 @@ node_modules/
 .env
 .env.local
 .env.production
+.env.development
+.env.staging
 .env.*.local
+
+# credentials
+USER_CREDENTIALS.md
 
 # logs
 logs/
@@ -39,3 +44,10 @@ test-results/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Phase 8 local infrastructure secrets
+.env.phase8
+
+# Phase 9 local notification provider secrets
+.env.phase9
+dist-journey

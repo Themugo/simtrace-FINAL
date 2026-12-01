@@ -37,7 +37,7 @@ interface IUser {
   phoneVerified?: boolean;
   mustChangePassword?: boolean;
   tokenVersion?: number;
-  authProvider?: 'local' | 'google';
+  authProvider?: 'local' | 'google' | 'apple';
   providerId?: string;
   loginAttempts?: number;
   lockedUntil?: Date;
@@ -62,7 +62,7 @@ const userSchema = new mongoose.Schema<IUser>({
   emailVerified: { type: Boolean, default: false },
   phoneVerified: { type: Boolean, default: false },
   mustChangePassword: { type: Boolean, default: false },
-  authProvider: { type: String, enum: ['local', 'google'], default: 'local' },
+  authProvider: { type: String, enum: ['local', 'google', 'apple'], default: 'local' },
   providerId: { type: String, index: true, sparse: true },
   loginAttempts: { type: Number, default: 0 },
   lockedUntil: { type: Date },
@@ -79,53 +79,8 @@ userSchema.pre('validate', function (next) {
 });
 export const User = mongoose.model<IUser>('User', userSchema);
 
-// ── Device ────────────────────────────────────────────────────────────────────
-interface IDeviceFingerprint {
-  networkMac?: string;
-  bluetoothMac?: string;
-  screenRes?: string;
-  osVersion?: string;
-  buildId?: string;
-}
-
-interface IDevice {
-  imei: string;
-  serialNumber?: string;
-  make?: string;
-  model?: string;
-  owner?: mongoose.Types.ObjectId;
-  status: 'active' | 'stolen' | 'recovered' | 'blacklisted' | 'inactive';
-  locked?: boolean;
-  deviceKey?: string;
-  fingerprint?: IDeviceFingerprint;
-  lastSeen?: Date;
-  createdAt: Date;
-  updatedAt?: Date;
-}
-
-const deviceSchema = new mongoose.Schema<IDevice>({
-  imei: { type: String, required: true, unique: true, index: true },
-  serialNumber: { type: String },
-  make: { type: String },
-  model: { type: String },
-  owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
-  status: { type: String, enum: ['active', 'stolen', 'recovered', 'blacklisted', 'inactive'], default: 'active' },
-  locked: { type: Boolean, default: false },
-  updatedAt: { type: Date },
-  deviceKey: { type: String, index: true, sparse: true },
-  fingerprint: {
-    networkMac: String,
-    bluetoothMac: String,
-    screenRes: String,
-    osVersion: String,
-    buildId: String,
-  },
-  lastSeen: Date,
-  createdAt: { type: Date, default: Date.now },
-});
-deviceSchema.index({ owner: 1, status: 1 });
-deviceSchema.index({ status: 1 });
-export const Device = mongoose.model<IDevice>('Device', deviceSchema);
+// Canonical device model is owned by the modular backend model layer.
+export { Device } from '../src/models/device.model.js';
 
 // ── Location ping ─────────────────────────────────────────────────────────────
 interface IPing {
@@ -743,42 +698,10 @@ const notificationPreferencesSchema = new mongoose.Schema<INotificationPreferenc
 export const NotificationPreferences = mongoose.model<INotificationPreferences>('NotificationPreferences', notificationPreferencesSchema);
 
 // ── Audit Log ───────────────────────────────────────────────────────────────
-interface IAuditLog {
-  userId?: mongoose.Types.ObjectId;
-  action: string;
-  resource: string;
-  resourceId?: string;
-  method: string;
-  path: string;
-  ip?: string;
-  userAgent?: string;
-  statusCode?: number;
-  success: boolean;
-  errorMessage?: string;
-  metadata?: Record<string, any>;
-  timestamp: Date;
-}
-
-const auditLogSchema = new mongoose.Schema<IAuditLog>({
-  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
-  action: { type: String, required: true },
-  resource: { type: String, required: true },
-  resourceId: { type: String },
-  method: { type: String, required: true },
-  path: { type: String, required: true },
-  ip: { type: String },
-  userAgent: { type: String },
-  statusCode: { type: Number },
-  success: { type: Boolean, required: true },
-  errorMessage: { type: String },
-  metadata: { type: mongoose.Schema.Types.Mixed },
-  timestamp: { type: Date, default: Date.now, index: true },
-});
-auditLogSchema.index({ userId: 1, timestamp: -1 });
-auditLogSchema.index({ resource: 1, timestamp: -1 });
-auditLogSchema.index({ action: 1, timestamp: -1 });
-auditLogSchema.index({ timestamp: -1 }, { expireAfterSeconds: 365 * 24 * 60 * 60 }); // 1 year retention
-export const AuditLog = mongoose.model<IAuditLog>('AuditLog', auditLogSchema);
+// The canonical AuditLog schema lives in src/models/auditLog.model.ts (union of the
+// HTTP-audit and domain-audit shapes). Registering a second schema under the same model
+// name caused OverwriteModelError / runtime validation failures; re-export instead.
+export { AuditLog } from '../src/models/auditLog.model.js';
 
 // ── Law Enforcement Case ───────────────────────────────────────────────────────
 interface ILawEnforcementCase {
@@ -999,16 +922,7 @@ const deviceLockSchema = new mongoose.Schema({
 }, opts);
 export const DeviceLock = mongoose.models.DeviceLock || mongoose.model('DeviceLock', deviceLockSchema);
 
-const deviceTransferSchema = new mongoose.Schema({
-  transferId: { type: String, unique: true, index: true },
-  deviceId: { type: String, index: true },
-  userId: { type: String, index: true },          // current owner / initiator
-  toUserId: { type: String, index: true },         // recipient
-  status: { type: String, default: 'pending', index: true }, // pending | accepted | confirmed | cancelled | disputed | resolved
-  reason: String, disputeReason: String, resolution: String,
-  createdBy: String, updatedBy: String,
-}, opts);
-export const DeviceTransfer = mongoose.models.DeviceTransfer || mongoose.model('DeviceTransfer', deviceTransferSchema);
+export { DeviceTransfer } from '../src/models/deviceTransfer.model.js';
 
 // ── Law-enforcement / police cluster ─────────────────────────────────────────
 // NOTE: schemas marked [SENSITIVE] hold crime-report PII, evidence, or access

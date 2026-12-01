@@ -1,0 +1,3 @@
+# Officer Data Protection
+
+Personnel identifiers are HMAC-digested and selected out of ordinary queries; only last-four display is retained. Evidence is referenced by opaque ID and digest, not a public URL. Invitation tokens are high entropy and stored only as SHA-256 digests. Scoped lists are paginated and return a minimal projection. Do not log raw personnel identifiers, invitation tokens or evidence content. `OFFICER_IDENTIFIER_HMAC_KEY` must be a separately managed secret. Field-level encryption for legal names and evidence metadata, formal retention schedules, key rotation and external secure evidence storage remain deployment/policy work.

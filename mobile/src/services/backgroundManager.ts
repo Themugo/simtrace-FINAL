@@ -1,177 +1,114 @@
-// Background Services Manager
-// Coordinates all background services for the mobile app
-import {
-  startBackgroundLocationTracking,
-  stopBackgroundLocationTracking,
-  isBackgroundLocationRunning,
-} from './backgroundLocationTracking';
-import {
-  startBackgroundSIMDetection,
-  stopBackgroundSIMDetection,
-  isSIMDetectionRunning,
-} from './backgroundSIMDetection';
+// Background service coordinator. All location activity is explicit, consent-bound,
+// scope-bound and expiring. SIM polling and background camera capture are disabled.
+import locationTrackingService from "./locationTracking";
 import {
   startBackgroundEvidenceCapture,
   stopBackgroundEvidenceCapture,
   isEvidenceCaptureRunning,
-} from './backgroundEvidenceCapture';
-import {
-  activatePanicMode,
-  deactivatePanicMode,
-  isPanicModeActive,
-} from './backgroundPanicMode';
+} from "./backgroundEvidenceCapture";
+import { isPanicModeActive } from "./backgroundPanicMode";
 
 export interface BackgroundServicesConfig {
+  /** Legacy local device reference; never used as a carrier-location credential. */
   imei: string;
+  locationSession?: {
+    deviceId: string;
+    consentId: string;
+    expiresAt: string;
+    backgroundAllowed: boolean;
+  };
   enableLocationTracking?: boolean;
   enableSIMDetection?: boolean;
   enableEvidenceCapture?: boolean;
-  evidenceCaptureInterval?: number; // minutes
+  evidenceCaptureInterval?: number;
 }
 
 export class BackgroundServicesManager {
-  private imei: string | null = null;
-  private locationTrackingEnabled = false;
-  private simDetectionEnabled = false;
+  private deviceId: string | null = null;
   private evidenceCaptureEnabled = false;
 
-  // Initialize background services for a device
   async initialize(config: BackgroundServicesConfig): Promise<void> {
-    this.imei = config.imei;
+    this.deviceId = config.locationSession?.deviceId || null;
 
-    try {
-      // Start location tracking if enabled
-      if (config.enableLocationTracking !== false) {
-        await startBackgroundLocationTracking(config.imei);
-        this.locationTrackingEnabled = true;
+    if (config.enableLocationTracking === true) {
+      const session = config.locationSession;
+      if (!session?.deviceId || !session.consentId || !session.expiresAt || session.backgroundAllowed !== true) {
+        throw new Error("LOCATION_AUTHORIZATION_REQUIRED: background tracking is opt-in and requires a valid consent session");
       }
+      const started = await locationTrackingService.startTracking(
+        session.deviceId, session.consentId, session.expiresAt, true,
+      );
+      if (!started) throw new Error("BACKGROUND_LOCATION_PERMISSION_DENIED");
+    }
 
-      // Start SIM detection if enabled
-      if (config.enableSIMDetection !== false) {
-        await startBackgroundSIMDetection(config.imei);
-        this.simDetectionEnabled = true;
-      }
+    if (config.enableSIMDetection === true) {
+      throw new Error("SIM_DETECTION_UNAVAILABLE: no verified native SIM identity provider is installed");
+    }
 
-      // Start evidence capture if enabled
-      if (config.enableEvidenceCapture) {
-        await startBackgroundEvidenceCapture(
-          config.imei,
-          config.evidenceCaptureInterval || 30
-        );
-        this.evidenceCaptureEnabled = true;
-      }
-
-      console.log('Background services initialized for IMEI:', config.imei);
-    } catch (err) {
-      console.error('Error initializing background services:', err);
-      throw err;
+    if (config.enableEvidenceCapture === true) {
+      await startBackgroundEvidenceCapture(config.imei, config.evidenceCaptureInterval || 30);
+      this.evidenceCaptureEnabled = true;
     }
   }
 
-  // Stop all background services
   async stopAll(): Promise<void> {
-    try {
-      if (this.locationTrackingEnabled) {
-        await stopBackgroundLocationTracking();
-        this.locationTrackingEnabled = false;
-      }
-
-      if (this.simDetectionEnabled) {
-        await stopBackgroundSIMDetection();
-        this.simDetectionEnabled = false;
-      }
-
-      if (this.evidenceCaptureEnabled) {
-        await stopBackgroundEvidenceCapture();
-        this.evidenceCaptureEnabled = false;
-      }
-
-      console.log('All background services stopped');
-    } catch (err) {
-      console.error('Error stopping background services:', err);
-      throw err;
+    await locationTrackingService.stopTracking();
+    if (this.evidenceCaptureEnabled) {
+      await stopBackgroundEvidenceCapture();
+      this.evidenceCaptureEnabled = false;
     }
   }
 
-  // Update configuration
   async updateConfig(config: Partial<BackgroundServicesConfig>): Promise<void> {
-    if (!this.imei) {
-      throw new Error('Background services not initialized');
+    if (config.enableLocationTracking === true) {
+      const session = config.locationSession;
+      if (!session?.deviceId || !session.consentId || !session.expiresAt || session.backgroundAllowed !== true) {
+        throw new Error("LOCATION_AUTHORIZATION_REQUIRED: a current consent session is required");
+      }
+      const started = await locationTrackingService.startTracking(
+        session.deviceId, session.consentId, session.expiresAt, true,
+      );
+      if (!started) throw new Error("BACKGROUND_LOCATION_PERMISSION_DENIED");
+      this.deviceId = session.deviceId;
+    } else if (config.enableLocationTracking === false) {
+      await locationTrackingService.stopTracking();
     }
 
-    try {
-      // Location tracking
-      if (config.enableLocationTracking !== undefined) {
-        if (config.enableLocationTracking && !this.locationTrackingEnabled) {
-          await startBackgroundLocationTracking(this.imei);
-          this.locationTrackingEnabled = true;
-        } else if (!config.enableLocationTracking && this.locationTrackingEnabled) {
-          await stopBackgroundLocationTracking();
-          this.locationTrackingEnabled = false;
-        }
-      }
+    if (config.enableSIMDetection === true) {
+      throw new Error("SIM_DETECTION_UNAVAILABLE: no verified native SIM identity provider is installed");
+    }
 
-      // SIM detection
-      if (config.enableSIMDetection !== undefined) {
-        if (config.enableSIMDetection && !this.simDetectionEnabled) {
-          await startBackgroundSIMDetection(this.imei);
-          this.simDetectionEnabled = true;
-        } else if (!config.enableSIMDetection && this.simDetectionEnabled) {
-          await stopBackgroundSIMDetection();
-          this.simDetectionEnabled = false;
-        }
-      }
-
-      // Evidence capture
-      if (config.enableEvidenceCapture !== undefined) {
-        if (config.enableEvidenceCapture && !this.evidenceCaptureEnabled) {
-          await startBackgroundEvidenceCapture(
-            this.imei,
-            config.evidenceCaptureInterval || 30
-          );
-          this.evidenceCaptureEnabled = true;
-        } else if (!config.enableEvidenceCapture && this.evidenceCaptureEnabled) {
-          await stopBackgroundEvidenceCapture();
-          this.evidenceCaptureEnabled = false;
-        }
-      }
-
-      console.log('Background services configuration updated');
-    } catch (err) {
-      console.error('Error updating background services config:', err);
-      throw err;
+    if (config.enableEvidenceCapture === true) {
+      await startBackgroundEvidenceCapture(this.deviceId || config.imei || "", config.evidenceCaptureInterval || 30);
+      this.evidenceCaptureEnabled = true;
+    } else if (config.enableEvidenceCapture === false && this.evidenceCaptureEnabled) {
+      await stopBackgroundEvidenceCapture();
+      this.evidenceCaptureEnabled = false;
     }
   }
 
-  // Get status of all services
   async getStatus(): Promise<{
     locationTracking: boolean;
     simDetection: boolean;
     evidenceCapture: boolean;
     panicMode: boolean;
   }> {
+    const location = await locationTrackingService.getTrackingStatus();
     return {
-      locationTracking: await isBackgroundLocationRunning(),
-      simDetection: await isSIMDetectionRunning(),
+      locationTracking: location.isTracking,
+      simDetection: false,
       evidenceCapture: await isEvidenceCaptureRunning(),
       panicMode: isPanicModeActive(),
     };
   }
 
-  // Activate panic mode (overrides normal operation)
   async activatePanic(): Promise<void> {
-    if (!this.imei) {
-      throw new Error('Background services not initialized');
-    }
-
-    await activatePanicMode(this.imei);
+    throw new Error("PANIC_WORKFLOW_UNAVAILABLE: use the platform's verified emergency-contact procedure until the canonical workflow is mounted");
   }
 
-  // Deactivate panic mode
   async deactivatePanic(): Promise<void> {
-    await deactivatePanicMode();
+    throw new Error("PANIC_WORKFLOW_UNAVAILABLE: no panic session is active in this build");
   }
 }
 
-// Singleton instance
 export const backgroundServicesManager = new BackgroundServicesManager();

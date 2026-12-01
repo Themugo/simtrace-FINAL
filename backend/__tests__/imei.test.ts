@@ -95,88 +95,28 @@ describeMongo('IMEI Routes', () => {
   });
 
   describe('POST /api/imei/report-stolen', () => {
-    it('should report device as stolen with authentication', async () => {
+    it('disables the legacy IMEI upsert path and directs users to verified-owner recovery', async () => {
       const bcrypt = (await import('bcryptjs')).default;
       const { User } = await import('../db/index.js');
-      
       const passwordHash = await bcrypt.hash('password123', 12);
-      const user = await User.create({
-        name: 'Test User',
-        email: 'test@example.com',
-        passwordHash,
-      });
-
+      const user = await User.create({ name: 'Test User', email: 'phase4-legacy-report-test@example.com', passwordHash });
       const jwt = (await import('jsonwebtoken')).default;
-      const token = jwt.sign(
-        { id: user._id.toString(), email: user.email, role: user.role },
-        process.env.JWT_SECRET!,
-        { expiresIn: '7d' }
-      );
-
-      // First register the device
-      await request(app)
-        .post('/api/imei/register')
+      const token = jwt.sign({ id: user._id.toString(), email: user.email, role: user.role }, process.env.JWT_SECRET!, { expiresIn: '7d' });
+      const device = await Device.create({
+        imei: '356938035643809', owner: user._id, status: 'active',
+        ownershipVerificationStatus: 'verified', make: 'Samsung', model: 'Galaxy S21',
+      });
+      const response = await request(app).post('/api/imei/report-stolen')
         .set('Authorization', `Bearer ${token}`)
-        .send({
-          imei: '356938035643809',
-          brand: 'Samsung',
-          model: 'Galaxy S21',
-        });
-
-      // Report as stolen
-      const response = await request(app)
-        .post('/api/imei/report-stolen')
-        .set('Authorization', `Bearer ${token}`)
-        .send({
-          imei: '356938035643809',
-          location: { lat: -1.2921, lng: 36.8219 },
-          circumstances: 'Lost at airport',
-        });
-
-      expect(response.status).toBe(200);
-      expect(response.body.device).toHaveProperty('status', 'stolen');
+        .send({ imei: '356938035643809', description: 'Lost at airport' });
+      expect(response.status).toBe(410);
+      expect(response.body.code).toBe('LEGACY_REPORTING_DISABLED');
+      expect((await Device.findById(device._id))?.status).toBe('active');
     });
 
-    it('should reject stolen report without authentication', async () => {
-      const response = await request(app)
-        .post('/api/imei/report-stolen')
-        .send({
-          imei: '356938035643809',
-          location: { lat: -1.2921, lng: 36.8219 },
-          circumstances: 'Lost at airport',
-        });
-
+    it('still requires authentication before returning the legacy deprecation response', async () => {
+      const response = await request(app).post('/api/imei/report-stolen').send({ imei: '356938035643809' });
       expect(response.status).toBe(401);
-    });
-
-    it('should reject stolen report for unowned device', async () => {
-      const bcrypt = (await import('bcryptjs')).default;
-      const { User } = await import('../db/index.js');
-      
-      const passwordHash = await bcrypt.hash('password123', 12);
-      const user = await User.create({
-        name: 'Test User',
-        email: 'test@example.com',
-        passwordHash,
-      });
-
-      const jwt = (await import('jsonwebtoken')).default;
-      const token = jwt.sign(
-        { id: user._id.toString(), email: user.email, role: user.role },
-        process.env.JWT_SECRET!,
-        { expiresIn: '7d' }
-      );
-
-      const response = await request(app)
-        .post('/api/imei/report-stolen')
-        .set('Authorization', `Bearer ${token}`)
-        .send({
-          imei: '356938035643809',
-          location: { lat: -1.2921, lng: 36.8219 },
-          circumstances: 'Lost at airport',
-        });
-
-      expect(response.status).toBe(404);
     });
   });
 });

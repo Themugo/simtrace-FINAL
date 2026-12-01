@@ -1,0 +1,36 @@
+SIMTRACE INFRA-06 CERTIFICATION STATUS
+Date: 2026-09-17
+
+STATIC/PACKAGE VALIDATION
+- 9 required INFRA-06 control assets: PASS
+- Backend TypeScript transpilation: 70 files, 0 diagnostics
+- Active Mongoose references: 0
+- Active direct PostgreSQL query consumers outside db/repositories: 0
+- Migration correction asset: PASS
+- Railway healthcheck: /api/ready
+- Render manifest: canonical POSTGRES_URL + REDIS_URL and /api/ready
+
+LIVE STAGING CERTIFICATION
+STATUS: BLOCKED / NOT CERTIFIED
+
+Observed environment:
+- Node: 22.16.0 (project requires Node 22.x)
+- Root package-lock.json: missing
+- Backend package-lock.json: present
+- POSTGRES_URL/DATABASE_URL: not supplied
+- REDIS_URL: not supplied
+- STAGING_API_URL: not supplied
+
+Because these prerequisites are absent, no claim is made that PostgreSQL/Supabase,
+Redis, RLS, deployment, rollback, backup/restore, or production readiness passed.
+
+NEXT EXECUTION REQUIREMENTS
+1. Use Node 22.x.
+2. Commit the root package-lock.json.
+3. Provide an isolated staging PostgreSQL/Supabase connection.
+4. Provide isolated staging Redis.
+5. Deploy the INFRA-06 build to a staging API URL.
+6. Run scripts/infra06/staging-certify.mjs.
+7. Execute the two-organization RLS test with temporary staging identities.
+8. Execute backup/restore and deployment rollback tests.
+9. Record the resulting PASS/FAIL evidence before production approval.

@@ -1,0 +1,33 @@
+{
+  "executedAt": "2026-11-28",
+  "environment": {
+    "node": "v22.16.0",
+    "declaredNode": "20.x",
+    "dependencyInstall": "BLOCKED: npm ci --ignore-scripts --no-audit --no-fund timed out; no node_modules directory remained"
+  },
+  "attempts": [
+    {"name":"root unit tests","status":"BLOCKED","evidence":"vitest: not found"},
+    {"name":"root production build","status":"BLOCKED","evidence":"vite: not found"},
+    {"name":"backend commercial tests","status":"BLOCKED","evidence":"vitest: not found"},
+    {"name":"mobile tests","status":"BLOCKED","evidence":"jest: not found"},
+    {"name":"mobile lint","status":"BLOCKED","evidence":"eslint: not found"},
+    {"name":"root semantic typecheck","status":"BLOCKED","evidence":"Missing React, Node, Vitest and other installed type dependencies; command exited 2"},
+    {"name":"backend semantic typecheck","status":"BLOCKED","evidence":"Missing @types/node; command exited 2"},
+    {"name":"Playwright browser E2E","status":"BLOCKED","evidence":"The available global playwright command is not @playwright/test and reports unknown command test"},
+    {"name":"PostgreSQL runtime/migrations/RLS","status":"BLOCKED","evidence":"Docker, psql and pg_isready unavailable; POSTGRES_URL/DATABASE_URL absent"},
+    {"name":"MongoDB runtime/migrations","status":"BLOCKED","evidence":"mongod and mongosh unavailable; MONGO_URI/MONGODB_URI absent"},
+    {"name":"Redis runtime/worker tests","status":"BLOCKED","evidence":"redis-server unavailable; REDIS_URL absent"},
+    {"name":"Android build/device tests","status":"BLOCKED","evidence":"Android SDK, adb and emulator unavailable"},
+    {"name":"iOS build/device tests","status":"BLOCKED","evidence":"Xcode/macOS build environment unavailable"},
+    {"name":"Daraja sandbox","status":"BLOCKED","evidence":"Daraja credentials and merchant onboarding evidence absent"},
+    {"name":"Stripe sandbox","status":"BLOCKED","evidence":"STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET absent"},
+    {"name":"Bank sandbox","status":"BLOCKED","evidence":"No bank selected or credentials supplied"},
+    {"name":"Professional approvals","status":"PENDING","evidence":"No accountant, tax, legal/privacy, independent security or release-owner sign-off supplied"}
+  ],
+  "safety": {
+    "livePaymentsEnabled": false,
+    "productionDatabaseMutated": false,
+    "realProviderTransactionsAttempted": false,
+    "productionDeploymentAttempted": false
+  }
+}

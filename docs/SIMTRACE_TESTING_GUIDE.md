@@ -1,3 +1,5 @@
+> **Test guide notice — 27 November 2026:** This portal guide describes historical flows and seeded accounts. The active modular login currently fails closed pending persisted-user auth migration, and many legacy API routes are unmounted. Do not interpret this guide as proof that these workflows currently pass.
+
 # SimTrace — Portal-by-Portal Testing Guide & Logins
 
 > Dev/staging only. The seed creates admin/super-admin accounts — **never run it
@@ -176,7 +178,7 @@ explains both symptoms you saw:
 3. **Seed the live DB** with your chosen passwords (section 1) so the accounts
    exist and you can log in.
 4. If stats still look empty after redeploy, the frontend can't reach the API —
-   check `NEXT_PUBLIC_API_URL` and backend CORS.
+   check `VITE_API_URL` and backend CORS.
 
 > **Unverified marketing claims (recommend addressing before launch):** the
 > landing page hardcodes testimonials (James Mwangi, Sarah Ochieng, "Safaricom

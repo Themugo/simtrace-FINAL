@@ -60,75 +60,15 @@ export class InsuranceIntegrationService {
    * Initialize insurance providers
    */
   private initializeProviders(): void {
-    const providers: InsuranceProvider[] = [
-      {
-        providerId: 'aig',
-        name: 'AIG',
-        countryCode: 'US',
-        apiEndpoint: 'https://api.aig.com',
-        contactEmail: 'claims@aig.com',
-        contactPhone: '+1 800 225 5324',
-        supportedPolicies: ['theft', 'damage', 'loss', 'comprehensive'],
-        isActive: true,
-        averageClaimTime: 14,
-        successRate: 85
-      },
-      {
-        providerId: 'allianz',
-        name: 'Allianz',
-        countryCode: 'DE',
-        apiEndpoint: 'https://api.allianz.com',
-        contactEmail: 'claims@allianz.com',
-        contactPhone: '+49 89 3800 0',
-        supportedPolicies: ['theft', 'damage', 'loss', 'comprehensive'],
-        isActive: true,
-        averageClaimTime: 10,
-        successRate: 88
-      },
-      {
-        providerId: 'jubilee',
-        name: 'Jubilee Insurance',
-        countryCode: 'KE',
-        apiEndpoint: 'https://api.jubilee.co.ke',
-        contactEmail: 'claims@jubilee.co.ke',
-        contactPhone: '+254 20 328 6000',
-        supportedPolicies: ['theft', 'damage', 'comprehensive'],
-        isActive: true,
-        averageClaimTime: 7,
-        successRate: 80
-      },
-      {
-        providerId: 'santam',
-        name: 'Santam',
-        countryCode: 'ZA',
-        apiEndpoint: 'https://api.santam.co.za',
-        contactEmail: 'claims@santam.co.za',
-        contactPhone: '+27 21 409 9111',
-        supportedPolicies: ['theft', 'damage', 'loss', 'comprehensive'],
-        isActive: true,
-        averageClaimTime: 12,
-        successRate: 82
-      }
-    ];
-
-    for (const provider of providers) {
-      this.providers.set(provider.providerId, provider);
-    }
+    // Deliberately empty. A provider must not appear connected or active until
+    // legal approval, credentials, API scope and sandbox evidence are verified.
   }
 
   /**
    * Register new insurance provider
    */
-  registerProvider(provider: Omit<InsuranceProvider, 'providerId'>): InsuranceProvider {
-    const providerId = crypto.randomBytes(16).toString('hex');
-    
-    const newProvider: InsuranceProvider = {
-      ...provider,
-      providerId
-    };
-
-    this.providers.set(providerId, newProvider);
-    return newProvider;
+  registerProvider(_provider: Omit<InsuranceProvider, 'providerId'>): InsuranceProvider {
+    throw new Error('Insurer onboarding must use the governed institutional onboarding workflow; legacy provider registration is disabled');
   }
 
   /**
@@ -223,39 +163,8 @@ export class InsuranceIntegrationService {
   /**
    * Process claim (simulate provider processing)
    */
-  async processClaim(claimId: string): Promise<InsuranceClaim> {
-    const claim = this.claims.get(claimId);
-    
-    if (!claim) {
-      throw new Error('Claim not found');
-    }
-
-    const policy = this.policies.get(claim.policyId);
-    const provider = policy ? this.providers.get(policy.providerId) : null;
-
-    claim.status = 'in_review';
-    this.claims.set(claimId, claim);
-
-    // Simulate processing delay based on provider
-    const processingTime = provider ? provider.averageClaimTime * 86400000 : 1209600000; // Convert days to ms
-    await new Promise(resolve => setTimeout(resolve, Math.min(processingTime, 5000))); // Cap at 5s for demo
-
-    // Simulate approval based on provider success rate
-    const successRate = provider ? provider.successRate : 80;
-    const approved = Math.random() * 100 < successRate;
-
-    if (approved) {
-      claim.status = 'approved';
-      claim.approvedAmount = Math.min(claim.amount, policy ? policy.coverageAmount : claim.amount);
-      claim.processedDate = Date.now();
-    } else {
-      claim.status = 'rejected';
-      claim.processedDate = Date.now();
-    }
-
-    this.claims.set(claimId, claim);
-
-    return claim;
+  async processClaim(_claimId: string): Promise<InsuranceClaim> {
+    throw new Error('Automated claim processing is disabled; only an authorized insurer decision through a certified integration may change claim status');
   }
 
   /**
@@ -411,15 +320,7 @@ export class InsuranceIntegrationService {
   /**
    * Activate provider
    */
-  activateProvider(providerId: string): boolean {
-    const provider = this.providers.get(providerId);
-    
-    if (provider) {
-      provider.isActive = true;
-      this.providers.set(providerId, provider);
-      return true;
-    }
-
+  activateProvider(_providerId: string): boolean {
     return false;
   }
 

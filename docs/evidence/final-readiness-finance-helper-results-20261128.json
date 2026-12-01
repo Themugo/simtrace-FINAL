@@ -1,0 +1,22 @@
+[
+  {
+    "name": "KES multi-row",
+    "passed": true
+  },
+  {
+    "name": "USD isolation",
+    "passed": true
+  },
+  {
+    "name": "missing aggregate defaults to zero",
+    "passed": true
+  },
+  {
+    "name": "invalid count rejected",
+    "passed": true
+  },
+  {
+    "name": "negative count rejected",
+    "passed": true
+  }
+]

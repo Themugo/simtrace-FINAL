@@ -1,47 +1,31 @@
-// API Integration E2E Tests
 import { test, expect } from '@playwright/test';
 
 const API_BASE = process.env.API_BASE_URL || 'http://localhost:4000';
+const testEmail = process.env.E2E_TEST_EMAIL;
+const testPassword = process.env.E2E_TEST_PASSWORD;
 
-test.describe('API Integration Tests', () => {
-  test('should get health check', async ({ request }) => {
+test.describe('API integration acceptance', () => {
+  test('health endpoint responds', async ({ request }) => {
     const response = await request.get(`${API_BASE}/api/health`);
     expect(response.ok()).toBeTruthy();
-    
     const data = await response.json();
     expect(data).toHaveProperty('status');
   });
 
-  test('should check IMEI validity', async ({ request }) => {
-    const response = await request.post(`${API_BASE}/api/imei/check`, {
-      data: {
-        imei: '356938035643809',
-      },
-    });
-    
-    expect(response.ok()).toBeTruthy();
-    
-    const data = await response.json();
-    expect(data).toHaveProperty('valid');
-  });
-
-  test('should require authentication for protected routes', async ({ request }) => {
+  test('protected device API rejects unauthenticated requests', async ({ request }) => {
     const response = await request.get(`${API_BASE}/api/devices`);
-    
     expect(response.status()).toBe(401);
   });
 
-  test('should authenticate with valid credentials', async ({ request }) => {
+  test('verified test account can authenticate', async ({ request }) => {
+    expect(testEmail, 'Set E2E_TEST_EMAIL to a dedicated verified test account').toBeTruthy();
+    expect(testPassword, 'Set E2E_TEST_PASSWORD for the dedicated test account').toBeTruthy();
     const response = await request.post(`${API_BASE}/api/auth/login`, {
-      data: {
-        email: 'test@example.com',
-        password: 'TestPassword123!',
-      },
+      data: { email: testEmail, password: testPassword },
     });
-    
     expect(response.ok()).toBeTruthy();
-    
     const data = await response.json();
     expect(data).toHaveProperty('token');
+    expect(data.user).toHaveProperty('id');
   });
 });

@@ -15,18 +15,13 @@ const DeviceScanningScreen: React.FC = () => {
   const navigation = useNavigation();
   const [scanProgress, setScanProgress] = useState(0);
   const [currentScan, setCurrentScan] = useState('');
-  const [deviceInfo, setDeviceInfo] = useState<any>(null);
   const [isComplete, setIsComplete] = useState(false);
 
   const scanSteps = [
-    'Scanning IMEI number...',
-    'Scanning device serial number...',
-    'Reading device model and brand...',
-    'Detecting OS version...',
-    'Scanning MAC address...',
-    'Generating device DNA...',
-    'Reading storage information...',
-    'Finalizing scan...',
+    'Reading device details exposed by the operating system...',
+    'Reading operating-system version...',
+    'Reading supported device architecture...',
+    'Preparing device registration details...',
   ];
 
   useEffect(() => {
@@ -34,29 +29,17 @@ const DeviceScanningScreen: React.FC = () => {
   }, []);
 
   const startScanning = async () => {
-    for (let i = 0; i < scanSteps.length; i++) {
-      setCurrentScan(scanSteps[i]);
-      setScanProgress(((i + 1) / scanSteps.length) * 100);
-      
-      // Simulate scanning time
-      await new Promise(resolve => setTimeout(resolve, 800));
-    }
-
-    // Actually scan device
     try {
       const scanner = DeviceScanner.getInstance();
+      setCurrentScan(scanSteps[0]);
       const info = await scanner.scanDevice();
-      setDeviceInfo(info);
+      setScanProgress(100);
+      setCurrentScan('Device details ready');
       await scanner.saveDeviceInfo(info);
       setIsComplete(true);
-      
-      // Navigate to review screen after a short delay
-      setTimeout(() => {
-        navigation.navigate('DeviceReview' as never, { deviceInfo: info });
-      }, 1000);
+      navigation.navigate('DeviceReview' as never, { deviceInfo: info });
     } catch (error) {
-      console.error('Error scanning device:', error);
-      // Navigate to manual entry on error
+      console.error('Error reading supported device details:', error);
       navigation.navigate('ManualEntry' as never);
     }
   };
@@ -80,9 +63,9 @@ const DeviceScanningScreen: React.FC = () => {
           </View>
 
           {/* Title */}
-          <Text style={styles.title}>Scanning Your Device</Text>
+          <Text style={styles.title}>Preparing Device Details</Text>
           <Text style={styles.subtitle}>
-            We're collecting device identifiers for tracking
+            Only device details exposed by the operating system are read. IMEI, SIM identifiers, serial numbers and MAC addresses are not read automatically.
           </Text>
 
           {/* Progress */}

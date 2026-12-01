@@ -1,0 +1,44 @@
+{
+  "backend/src/routes": {
+    "files": 17,
+    "codeFiles": 17,
+    "sqlFiles": 0,
+    "pageTsx": 0
+  },
+  "backend/routes": {
+    "files": 77,
+    "codeFiles": 77,
+    "sqlFiles": 0,
+    "pageTsx": 0
+  },
+  "app": {
+    "files": 106,
+    "codeFiles": 105,
+    "sqlFiles": 0,
+    "pageTsx": 100
+  },
+  "mobile/src/screens": {
+    "files": 24,
+    "codeFiles": 24,
+    "sqlFiles": 0,
+    "pageTsx": 0
+  },
+  "backend/src/workers": {
+    "files": 4,
+    "codeFiles": 4,
+    "sqlFiles": 0,
+    "pageTsx": 0
+  },
+  "supabase/migrations": {
+    "files": 11,
+    "codeFiles": 0,
+    "sqlFiles": 11,
+    "pageTsx": 0
+  },
+  "migration": {
+    "files": 23,
+    "codeFiles": 22,
+    "sqlFiles": 0,
+    "pageTsx": 0
+  }
+}

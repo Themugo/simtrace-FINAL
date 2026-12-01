@@ -1,0 +1,9 @@
+FAIL | Node.js major version | Detected 22.16.0; required 22.x
+FAIL | Root package-lock.json | Required for reproducible web installs (npm ci).
+PASS | Backend package-lock.json | Backend lockfile must be committed.
+PASS | Canonical Vite entry | index.html must exist.
+PASS | Canonical web entry | src/main.tsx must exist.
+PASS | Canonical backend entry | backend/src/server.ts must exist.
+PASS | Production demo boundary | DEMO_MODE must not be enabled for production validation.
+
+5/7 environment checks passed.

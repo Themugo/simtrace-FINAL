@@ -6,6 +6,11 @@ const opts = { strict: false as const, timestamps: true };
 
 const insurancePolicySchema = new mongoose.Schema({
   user: { type: oid, ref: 'User', index: true },
+  insurerOrganizationId: { type: oid, index: true },
+  externalPolicyReference: { type: String, index: true, sparse: true },
+  issuerVerified: { type: Boolean, default: false, index: true },
+  issuerVerifiedAt: Date,
+  issuerVerifiedBy: { type: oid, ref: 'User' },
   policyNumber: { type: String, unique: true, sparse: true },
   provider: String, providerId: String, coverageType: String,
   devices: [Mixed], premium: Number, currency: String, deductible: Number,
@@ -16,6 +21,7 @@ export const InsurancePolicy = mongoose.models.InsurancePolicy || mongoose.model
 
 const insuranceClaimSchema = new mongoose.Schema({
   policy: { type: oid, ref: 'InsurancePolicy', index: true },
+  insurerOrganizationId: { type: oid, index: true },
   user: { type: oid, ref: 'User', index: true },
   device: { type: oid, ref: 'Device' },
   claimNumber: { type: String, unique: true, sparse: true },

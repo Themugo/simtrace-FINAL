@@ -1,0 +1,277 @@
+### business-workstation-static-audit.mjs
+exit=0
+"status": "PASS"
+    },
+    {
+      "name": "business dashboard uses canonical institutional API",
+      "status": "PASS"
+    },
+    {
+      "name": "organization creation uses existing institutional API",
+      "status": "PASS"
+    },
+    {
+      "name": "staff list uses organization-scoped endpoint",
+      "status": "PASS"
+    },
+    {
+      "name": "staff invitation uses existing route and acceptance warning",
+      "status": "PASS"
+    },
+    {
+      "name": "business inspection workflow is connected",
+      "status": "PASS"
+    },
+    {
+      "name": "personal IMEI endpoint is not reused",
+      "status": "PASS"
+    },
+    {
+      "name": "browser back and forward controls exist",
+      "status": "PASS"
+    },
+    {
+      "name": "deep link and popstate handling exist",
+      "status": "PASS"
+    },
+    {
+      "name": "login safely honors internal next path",
+      "status": "PASS"
+    },
+    {
+      "name": "source audit documentation exists",
+      "status": "PASS"
+    }
+  ]
+}
+
+
+### business-device-intelligence-static-audit.mjs
+exit=0
+ {
+      "name": "inspection list filters by organization",
+      "status": "PASS"
+    },
+    {
+      "name": "reports are organization scoped",
+      "status": "PASS"
+    },
+    {
+      "name": "cases are organization scoped and closure requires resolution",
+      "status": "PASS"
+    },
+    {
+      "name": "notification outbox reused for flagged devices",
+      "status": "PASS"
+    },
+    {
+      "name": "dashboard uses persisted inspection data",
+      "status": "PASS"
+    },
+    {
+      "name": "business UI creates inspections through business API",
+      "status": "PASS"
+    },
+    {
+      "name": "business UI verifies, reports and manages cases",
+      "status": "PASS"
+    },
+    {
+      "name": "business UI shows operational daily cap without claiming subscription",
+      "status": "PASS"
+    },
+    {
+      "name": "personal IMEI endpoint is not called by business UI",
+      "status": "PASS"
+    },
+    {
+      "name": "index migration exists",
+      "status": "PASS"
+    }
+  ]
+}
+
+
+### business-commercial-completion-static-audit.mjs
+exit=0
+ branch model is organization scoped",
+      "status": "PASS"
+    },
+    {
+      "name": "branch endpoints are present",
+      "status": "PASS"
+    },
+    {
+      "name": "branch scopes added to memberships",
+      "status": "PASS"
+    },
+    {
+      "name": "server PDF generation implemented",
+      "status": "PASS"
+    },
+    {
+      "name": "private PDF storage and hash",
+      "status": "PASS"
+    },
+    {
+      "name": "authenticated PDF download endpoint",
+      "status": "PASS"
+    },
+    {
+      "name": "external provider contract distinguishes unavailable",
+      "status": "PASS"
+    },
+    {
+      "name": "provider registry has no fabricated provider",
+      "status": "PASS"
+    },
+    {
+      "name": "existing notification acknowledgement is present",
+      "status": "PASS"
+    },
+    {
+      "name": "PostgreSQL migration includes usage ledger",
+      "status": "PASS"
+    },
+    {
+      "name": "Mongo migration includes commercial models",
+      "status": "PASS"
+    }
+  ]
+}
+
+
+### business-operations-extension-static-audit.mjs
+exit=0
+sactions reference organization customer
+PASS transaction amounts use integer minor units
+PASS inventory item model is canonical and organization scoped
+PASS stock movement ledger is idempotent
+PASS stock movements require a database transaction
+PASS negative stock is rejected atomically
+PASS branch-scoped inspection lists apply server scope
+PASS device history reuses canonical aggregation service
+PASS device history response declares external registry not checked
+PASS branch list restricts branch-scoped members
+PASS new operational models included in index migration
+PASS business customer UI connected
+PASS business transaction UI connected
+PASS inventory UI connected
+PASS branch UI connected
+PASS camera access is user initiated
+PASS barcode and QR capture use browser BarcodeDetector
+PASS manual fallback remains visible
+PASS scanner does not claim hardware IMEI access
+PASS customer quotation approval is not falsely marked implemented
+{"passed":23,"failed":0,"total":23,"status":"PASS"}
+
+
+### repairer-workstation-static-audit.mjs
+exit=0
+Repairer workstation static audit: 49/49 passed
+
+
+### institutional-static-audit.mjs
+exit=0
+eactivated",
+      "status": "PASS"
+    },
+    {
+      "name": "agreement reviewer cannot execute their own approval",
+      "status": "PASS"
+    },
+    {
+      "name": "private evidence references required",
+      "status": "PASS"
+    },
+    {
+      "name": "institutional portal uses live API client",
+      "status": "PASS"
+    },
+    {
+      "name": "governance console uses live API client",
+      "status": "PASS"
+    },
+    {
+      "name": "legacy partner and telecom portals route to canonical institutional portal",
+      "status": "PASS"
+    },
+    {
+      "name": "legacy telecom dashboard routes to canonical institutional portal",
+      "status": "PASS"
+    },
+    {
+      "name": "legacy partner mock registration is retired",
+      "status": "PASS"
+    },
+    {
+      "name": "SPA routes registered",
+      "status": "PASS"
+    },
+    {
+      "name": "non-destructive migration uses createIndexes",
+      "status": "PASS"
+    }
+  ],
+  "passed": 31,
+  "failed": 0,
+  "status": "PASS"
+}
+
+
+### platform-workspace-route-audit.mjs
+exit=0
+{
+  "checks": [
+    {
+      "name": "telecom compatibility route has a registered lazy page",
+      "status": "PASS"
+    },
+    {
+      "name": "unified workspace API client exists",
+      "status": "PASS"
+    },
+    {
+      "name": "platform integration router is mounted",
+      "status": "PASS"
+    },
+    {
+      "name": "workspace route requires authentication and organization context",
+      "status": "PASS"
+    },
+    {
+      "name": "workspace snapshot uses canonical backend service",
+      "status": "PASS"
+    }
+  ],
+  "passed": 5,
+  "failed": 0,
+  "status": "PASS"
+}
+
+
+### repairer-audit-report-extension-static-audit.mjs
+exit=0
+PASS repairer router is mounted under authenticated API
+PASS repairer audit feed reads shared AuditLog
+PASS audit feed filters organization ID
+PASS audit feed restricts non-elevated members to scoped repair jobs
+PASS audit feed is cursor-limited
+PASS repairer PDF generation uses persisted RepairJob
+PASS repairer PDF generation uses PDFKit
+PASS repairer PDF storage is private
+PASS repairer PDF storage path is constrained
+PASS report SHA-256 is persisted
+PASS report downloads re-authorize organization and branch scope
+PASS report generation and download are audited
+PASS report artifact is organization-scoped
+PASS staff quotation endpoint cannot claim remote customer channel
+PASS OCR dependency absence is not represented as completed
+PASS customer-originated approval remains explicitly incomplete
+{
+  "passed": 16,
+  "failed": 0,
+  "total": 16,
+  "status": "PASS"
+}
+

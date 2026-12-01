@@ -1,0 +1,34 @@
+name: SIMTRACE Frontend Checks (Reusable)
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  frontend-ci:
+    name: Frontend — typecheck, tests, security and Vite build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install frontend dependencies from lockfile
+        run: npm ci
+
+      - name: TypeScript validation
+        run: npm run type-check
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Production dependency security audit
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Build Vite SPA
+        run: npm run build

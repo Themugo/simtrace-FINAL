@@ -1,0 +1,2 @@
+import FederationWorkspace from '../../../components/federation/FederationWorkspace';
+export default function Page(){return <FederationWorkspace title="Law Enforcement Detection Operations" description="Authority-side detection operations remain isolated behind the separate Authority Data Plane. This page is a non-operational preview until authority authentication, repositories, evidence custody and release gates are certified." mode="preview"/>}

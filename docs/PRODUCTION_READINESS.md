@@ -1,3 +1,5 @@
+> **Historical scorecard notice — 27 November 2026:** The scores and claims below describe a different source snapshot and are not current certification. The present archive has an active modular router with 16 declarations, unresolved root dependency lock, and no executed build/test/deployment verification. See `docs/audit/SIMTRACE-MASTER-DEFECT-REGISTER.md`.
+
 # SimTrace — Production Readiness Scorecard
 
 **Short answer: not 100/100, and not yet ready to launch to the public.** The code

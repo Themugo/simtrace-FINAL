@@ -1,0 +1,115 @@
+{
+  "passed": 27,
+  "failed": 0,
+  "total": 27,
+  "checks": [
+    {
+      "name": "procurement reuses canonical inventory and stock movement models",
+      "status": "PASS"
+    },
+    {
+      "name": "supplier records are organization scoped",
+      "status": "PASS"
+    },
+    {
+      "name": "purchase orders persist branch and supplier references",
+      "status": "PASS"
+    },
+    {
+      "name": "purchase order totals use integer minor units",
+      "status": "PASS"
+    },
+    {
+      "name": "maker-checker prevents self-approval",
+      "status": "PASS"
+    },
+    {
+      "name": "goods receiving uses Mongo transaction",
+      "status": "PASS"
+    },
+    {
+      "name": "goods receipt has idempotency key",
+      "status": "PASS"
+    },
+    {
+      "name": "stock transfer has submit/approve/dispatch/receive lifecycle",
+      "status": "PASS"
+    },
+    {
+      "name": "stock transfer has idempotent creation and payload binding",
+      "status": "PASS"
+    },
+    {
+      "name": "purchase order receipt rejects altered idempotent replay",
+      "status": "PASS"
+    },
+    {
+      "name": "stock transfer is transaction-safe",
+      "status": "PASS"
+    },
+    {
+      "name": "in-transit quantities preserve stock accounting",
+      "status": "PASS"
+    },
+    {
+      "name": "stock movement ledger supports transfer movement types",
+      "status": "PASS"
+    },
+    {
+      "name": "procurement schemas are included in existing index migration",
+      "status": "PASS"
+    },
+    {
+      "name": "repairer audit feed reads shared AuditLog",
+      "status": "PASS"
+    },
+    {
+      "name": "repairer reports have authenticated scoped list and download",
+      "status": "PASS"
+    },
+    {
+      "name": "repairer report download verifies SHA-256 integrity",
+      "status": "PASS"
+    },
+    {
+      "name": "repairer UI consumes audit feed",
+      "status": "PASS"
+    },
+    {
+      "name": "repairer UI generates and downloads PDF reports",
+      "status": "PASS"
+    },
+    {
+      "name": "staff invitation permissions include procurement operations",
+      "status": "PASS"
+    },
+    {
+      "name": "staff acceptance is conditional and one-time",
+      "status": "PASS"
+    },
+    {
+      "name": "owner membership cannot be overwritten or demoted",
+      "status": "PASS"
+    },
+    {
+      "name": "business UI has procurement section",
+      "status": "PASS"
+    },
+    {
+      "name": "business UI displays supplier and purchase order records",
+      "status": "PASS"
+    },
+    {
+      "name": "customer-originated approval is not falsely represented",
+      "status": "PASS"
+    },
+    {
+      "name": "OCR is presented as experimental candidate recognition in repairer UI",
+      "status": "PASS"
+    },
+    {
+      "name": "Business inspection OCR remains local candidate with manual fallback",
+      "status": "PASS"
+    }
+  ]
+}
