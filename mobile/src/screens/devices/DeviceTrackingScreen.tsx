@@ -8,28 +8,31 @@ import {
   Alert,
   ActivityIndicator,
 } from 'react-native';
-import MapView, { Marker, Polyline } from 'react-native-maps';
+import MapView, { Marker, Polyline, Circle } from 'react-native-maps';
 import { locationTrackingService } from '../../services/locationTracking';
-import { deviceKeyStorageService } from '../../services/deviceKeyStorage';
-import { deviceService } from '../../api/devices';
+import apiClient from '../../api/client';
 
 interface DeviceTrackingScreenProps {
   route: {
     params: {
       deviceId: string;
-      imei: string;
-      deviceKey: string;
+      consentId?: string;
+      sessionExpiresAt?: string;
     };
   };
 }
 
 export default function DeviceTrackingScreen({ route }: DeviceTrackingScreenProps) {
-  const { deviceId, imei, deviceKey } = route.params;
+  const { deviceId, consentId, sessionExpiresAt } = route.params;
+  const [selectedConsentId, setSelectedConsentId] = useState(consentId || "");
+  const [consentExpiry, setConsentExpiry] = useState(sessionExpiresAt || "");
+  const [consentBackgroundAllowed, setConsentBackgroundAllowed] = useState(false);
   const [isTracking, setIsTracking] = useState(false);
   const [currentLocation, setCurrentLocation] = useState<{
     latitude: number;
     longitude: number;
   } | null>(null);
+  const [locationMeta, setLocationMeta] = useState<{ accuracyM: number; source: string; capturedAt: string; state: string; ageMs: number; quality: string; integrityStatus: string } | null>(null);
   const [locationHistory, setLocationHistory] = useState<Array<{
     latitude: number;
     longitude: number;
@@ -39,13 +42,12 @@ export default function DeviceTrackingScreen({ route }: DeviceTrackingScreenProp
   const [trackingStatus, setTrackingStatus] = useState<{
     isTracking: boolean;
     hasPermissions: boolean;
-    deviceKey: string | null;
-  }>({ isTracking: false, hasPermissions: false, deviceKey: null });
+    sessionId: string | null;
+  }>({ isTracking: false, hasPermissions: false, sessionId: null });
 
   useEffect(() => {
-    // Store device key securely
-    deviceKeyStorageService.storeDeviceKey(deviceKey);
-    
+    // Load an active, device-specific consent before offering collection.
+    loadActiveConsent();
     // Check initial tracking status
     checkTrackingStatus();
 
@@ -55,13 +57,29 @@ export default function DeviceTrackingScreen({ route }: DeviceTrackingScreenProp
     // Load location history
     loadLocationHistory();
 
-    return () => {
-      // Cleanup when component unmounts
-      if (isTracking) {
-        locationTrackingService.stopTracking();
-      }
-    };
+    return undefined;
   }, []);
+
+  const loadActiveConsent = async () => {
+    try {
+      const response = await apiClient.get("/location/consents");
+      const rows = response.data?.consents ?? [];
+      const valid = rows.filter((item: any) =>
+        String(item.deviceId) === String(deviceId) &&
+        item.status === "GRANTED" &&
+        new Date(item.expiresAt).getTime() > Date.now() &&
+        Array.isArray(item.scopes) && item.scopes.includes("updates")
+      );
+      const selected = valid.find((item: any) => String(item._id || item.id) === String(consentId)) || valid[0];
+      if (selected) {
+        setSelectedConsentId(String(selected._id || selected.id));
+        setConsentExpiry(new Date(selected.expiresAt).toISOString());
+        setConsentBackgroundAllowed(selected.scopes.includes("background"));
+      }
+    } catch {
+      // Tracking remains unavailable until an active consent can be verified.
+    }
+  };
 
   const checkTrackingStatus = async () => {
     const status = await locationTrackingService.getTrackingStatus();
@@ -72,30 +90,25 @@ export default function DeviceTrackingScreen({ route }: DeviceTrackingScreenProp
   const getInitialLocation = async () => {
     setLoading(true);
     try {
-      const location = await locationTrackingService.getCurrentLocation();
+      const response = await apiClient.get(`/location/devices/${deviceId}/current`);
+      const location = response.data?.location;
       if (location) {
-        setCurrentLocation({
-          latitude: location.coords.latitude,
-          longitude: location.coords.longitude,
-        });
-      }
-    } catch (error) {
-      console.error('Error getting initial location:', error);
-    } finally {
-      setLoading(false);
-    }
+        setCurrentLocation({ latitude: location.latitude, longitude: location.longitude });
+        setLocationMeta({ accuracyM: location.accuracyM, source: location.source, capturedAt: location.capturedAt, state: response.data.state, ageMs: response.data.ageMs, quality: location.quality, integrityStatus: location.integrityStatus });
+      } else setLocationMeta(null);
+    } catch {
+      // No authorized reading is a valid unavailable state.
+    } finally { setLoading(false); }
   };
 
   const loadLocationHistory = async () => {
     try {
-      const history = await deviceService.getDeviceLocation(deviceId);
-      if (history) {
-        setLocationHistory([{
-          latitude: history.latitude,
-          longitude: history.longitude,
-          timestamp: new Date(history.timestamp).getTime(),
-        }]);
-      }
+      const response = await apiClient.get(`/location/devices/${deviceId}/history`);
+      const history = response.data?.locations ?? [];
+      setLocationHistory(history.map((item: any) => ({
+        latitude: item.latitude, longitude: item.longitude,
+        timestamp: new Date(item.capturedAt).getTime(),
+      })));
     } catch (error) {
       console.error('Error loading location history:', error);
     }
@@ -105,14 +118,18 @@ export default function DeviceTrackingScreen({ route }: DeviceTrackingScreenProp
     if (isTracking) {
       // Stop tracking
       const success = await locationTrackingService.stopTracking();
-      if (success) {
-        setIsTracking(false);
-        Alert.alert('Tracking Stopped', 'Device tracking has been disabled');
-      }
+      setIsTracking(false);
+      Alert.alert('Tracking Stopped', success
+        ? 'Location collection has stopped and the server session was closed.'
+        : 'Location collection has stopped on this device. The server stop is queued until connectivity returns.');
     } else {
       // Start tracking
       setLoading(true);
-      const success = await locationTrackingService.startTracking(imei, deviceKey);
+      if (!consentId) {
+        Alert.alert('Consent Required', 'Create and approve a location-sharing consent before starting tracking.');
+        return;
+      }
+      const success = await locationTrackingService.startTracking(deviceId, consentId, sessionExpiresAt || new Date(Date.now() + 60 * 60 * 1000).toISOString(), !!backgroundAllowed);
       setLoading(false);
       
       if (success) {
@@ -130,26 +147,25 @@ export default function DeviceTrackingScreen({ route }: DeviceTrackingScreenProp
   const refreshLocation = async () => {
     setLoading(true);
     try {
-      const location = await locationTrackingService.getCurrentLocation();
+      const response = await apiClient.get(`/location/devices/${deviceId}/current`);
+      const location = response.data?.location;
       if (location) {
-        setCurrentLocation({
-          latitude: location.coords.latitude,
-          longitude: location.coords.longitude,
-        });
-        Alert.alert('Location Updated', 'Current location has been refreshed');
+        setCurrentLocation({ latitude: location.latitude, longitude: location.longitude });
+        setLocationMeta({ accuracyM: location.accuracyM, source: location.source, capturedAt: location.capturedAt, state: response.data.state, ageMs: response.data.ageMs, quality: location.quality, integrityStatus: location.integrityStatus });
+      } else {
+        setLocationMeta(null);
+        Alert.alert('Location Unavailable', 'No authorized location reading is available yet.');
       }
-    } catch (error) {
-      Alert.alert('Error', 'Failed to get current location');
-    } finally {
-      setLoading(false);
-    }
+    } catch {
+      Alert.alert('Location Unavailable', 'Unable to retrieve an authorized location reading.');
+    } finally { setLoading(false); }
   };
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>Device Tracking</Text>
-        <Text style={styles.subtitle}>IMEI: {imei}</Text>
+        <Text style={styles.subtitle}>Device: {deviceId}</Text>
       </View>
 
       {loading && (
@@ -170,11 +186,19 @@ export default function DeviceTrackingScreen({ route }: DeviceTrackingScreenProp
           }}
         >
           {currentLocation && (
-            <Marker
-              coordinate={currentLocation}
-              title="Current Location"
-              description="Device last known location"
-            />
+            <>
+              <Circle
+                center={currentLocation}
+                radius={Math.max(1, locationMeta?.accuracyM || 100)}
+                strokeWidth={1}
+                fillColor="rgba(14,165,233,0.12)"
+              />
+              <Marker
+                coordinate={currentLocation}
+                title={locationMeta?.state === 'LIVE' ? "Live Location" : "Last Known Location"}
+                description={locationMeta ? `Reported accuracy ±${Math.round(locationMeta.accuracyM)}m` : "Location reading"}
+              />
+            </>
           )}
           {locationHistory.length > 1 && (
             <Polyline
@@ -184,6 +208,15 @@ export default function DeviceTrackingScreen({ route }: DeviceTrackingScreenProp
             />
           )}
         </MapView>
+      )}
+
+      {locationMeta && (
+        <View style={styles.infoContainer}>
+          <Text style={styles.infoTitle}>{locationMeta.state === 'LIVE' ? 'Live location' : 'Last known location'}</Text>
+          <Text style={styles.infoText}>Reported accuracy: ±{Math.round(locationMeta.accuracyM)} m · Source: {locationMeta.source}</Text>
+          <Text style={styles.infoText}>Captured: {new Date(locationMeta.capturedAt).toLocaleString()} · Age: {Math.max(0, Math.round(locationMeta.ageMs / 1000))} seconds</Text>
+          <Text style={styles.infoText}>Quality: {locationMeta.quality} · Integrity: {locationMeta.integrityStatus}</Text>
+        </View>
       )}
 
       <View style={styles.statusContainer}>
@@ -214,7 +247,7 @@ export default function DeviceTrackingScreen({ route }: DeviceTrackingScreenProp
           disabled={loading}
         >
           <Text style={styles.buttonText}>
-            {isTracking ? 'Stop Tracking' : 'Start Tracking'}
+            {isTracking ? 'Stop Tracking' : 'Start Authorized Tracking'}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -228,6 +261,7 @@ export default function DeviceTrackingScreen({ route }: DeviceTrackingScreenProp
 
       <View style={styles.infoContainer}>
         <Text style={styles.infoTitle}>Tracking Information</Text>
+        <Text style={styles.infoText}>{selectedConsentId ? 'An active consent with location-update scope is available for this device.' : 'No active consent was found. Create permission in the Location Permissions area before starting tracking.'}</Text>
         <Text style={styles.infoText}>
           Location tracking uses GPS to continuously update device location.
           Enable tracking to monitor device movement in real-time.

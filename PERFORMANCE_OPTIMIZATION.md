@@ -1,3 +1,5 @@
+> **Historical implementation note — 27 November 2026:** Next.js optimization guidance below is not the active Vite build configuration. Do not assume these optimizations are currently enabled; use the current source audit and actual build profiling.
+
 # Performance Optimization Guide
 
 ## Completed Optimizations

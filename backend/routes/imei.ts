@@ -5,7 +5,6 @@ import jwt    from "jsonwebtoken";
 import { Device, TheftReport, Ping } from "../db/index.js";
 import { authenticate, requireAdmin } from "../middleware/auth.js";
 import { computeRiskScore } from "../services/intelligence.js";
-import { sendAlert } from "../services/notify.js";
 import { checkDeviceLimit } from "../services/billing.js";
 import { reconstructLocationPath, addTimelineEvent, } from "../forensics/module.js";
 import { predictFraud, predictTheft } from "../ml/pipeline.js";
@@ -71,38 +70,16 @@ router.post("/register", authenticate, async (req: AuthRequest, res: Response, n
   }
 });
 
-// POST /api/imei/report-stolen — report a device as stolen
-router.post("/report-stolen", authenticate, async (req: AuthRequest, res: Response, next: NextFunction) => {
-  try {
-    const schema = z.object({
-      imei:        z.string().min(15).max(17),
-      description: z.string().max(1000).optional(),
-      policeRef:   z.string().max(100).optional(),
-    });
-    const { imei, description, policeRef } = schema.parse(req.body);
-
-    // Mark device blacklisted
-    await Device.findOneAndUpdate({ imei }, { status: "stolen" }, { upsert: true });
-
-    // Create report
-    const report = await TheftReport.create({
-      imei, description, policeRef,
-      reportedBy: req.user!.id,
-    });
-
-    // Notify device owner and ops team
-    await sendAlert({
-      type:    "theft_report",
-      imei,
-      userId:  req.user!.id,
-      message: `Device ${imei} has been reported stolen. Case #${report._id}`,
-    });
-
-    res.status(201).json({ reportId: report._id, message: "Device reported stolen and blacklisted" });
-  } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
-    next(err);
-  }
+// Legacy stolen-report endpoint intentionally disabled.
+// It previously used upsert:true and could mark an arbitrary IMEI stolen
+// without proving persisted ownership. All owner-authorized reports now use
+// the canonical Phase 4 lifecycle at POST /api/recovery/reports.
+router.post("/report-stolen", authenticate, (_req: AuthRequest, res: Response) => {
+  return res.status(410).json({
+    error: "This legacy reporting endpoint is disabled.",
+    code: "LEGACY_REPORTING_DISABLED",
+    next: "/api/recovery/reports",
+  });
 });
 
 // GET /api/imei/my-reports — all theft reports for devices owned by current user

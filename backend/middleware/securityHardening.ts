@@ -9,6 +9,11 @@ import { Request, Response, NextFunction } from 'express';
 const redisClient = createClient({
   url: process.env.REDIS_URL || 'redis://localhost:6379',
 });
+let redisReady = false;
+redisClient.on('error', (error) => {
+  redisReady = false;
+  console.error('[Security Middleware] Redis client error:', error.message);
+});
 
 // IP-based rate limiting with Redis
 // Rate limiting uses express-rate-limit's default in-memory store. Notes:
@@ -60,6 +65,9 @@ export const ipThrottlingMiddleware = async (req: Request, res: Response, next: 
   const ip = req.ip || req.socket.remoteAddress;
   const key = `ip_throttle:${ip}`;
   
+  if (!redisReady || !redisClient.isReady) {
+    return res.status(503).json({ success: false, error: 'Rate-limit service unavailable; request rejected', code: 'RATE_LIMIT_SERVICE_UNAVAILABLE' });
+  }
   try {
     const requests = await redisClient.incr(key);
     
@@ -78,7 +86,7 @@ export const ipThrottlingMiddleware = async (req: Request, res: Response, next: 
     next();
   } catch (error) {
     console.error('[IP Throttling] Error:', error);
-    next(); // Fail open on error
+    return res.status(503).json({ success: false, error: 'Rate-limit service unavailable; request rejected', code: 'RATE_LIMIT_SERVICE_UNAVAILABLE' });
   }
 };
 
@@ -88,6 +96,9 @@ export const abuseDetectionMiddleware = async (req: Request, res: Response, next
   const userAgent = req.headers['user-agent'];
   const key = `abuse:${ip}:${userAgent}`;
   
+  if (!redisReady || !redisClient.isReady) {
+    return res.status(503).json({ success: false, error: 'Abuse-detection service unavailable; request rejected', code: 'ABUSE_DETECTION_UNAVAILABLE' });
+  }
   try {
     const suspiciousActivity = await redisClient.get(key);
     
@@ -110,31 +121,22 @@ export const abuseDetectionMiddleware = async (req: Request, res: Response, next
     next();
   } catch (error) {
     console.error('[Abuse Detection] Error:', error);
-    next(); // Fail open on error
+    return res.status(503).json({ success: false, error: 'Abuse-detection service unavailable; request rejected', code: 'ABUSE_DETECTION_UNAVAILABLE' });
   }
 };
 
 // CSRF protection for state-changing requests
 export const csrfProtectionMiddleware = (req: Request, res: Response, next: NextFunction) => {
-  const csrfToken = req.headers['x-csrf-token'];
-  
-  // Skip CSRF for GET requests
-  if (req.method === 'GET') {
-    return next();
-  }
-  
-  // Validate CSRF token for state-changing requests
-  if (!csrfToken) {
-    return res.status(403).json({
-      success: false,
-      error: 'CSRF token missing',
-      code: 'CSRF_TOKEN_MISSING',
-    });
-  }
-  
-  // In production, validate CSRF token against session
-  // For now, just check presence
-  next();
+  // This legacy module has no session-bound synchronizer-token verifier.
+  // Merely checking for a caller-supplied header is not CSRF protection.
+  // Reject unsafe methods if this middleware is ever mounted until a proper
+  // verifier is implemented and bound to the authenticated session.
+  if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
+  return res.status(503).json({
+    success: false,
+    error: 'CSRF verification is not configured; state-changing request rejected',
+    code: 'CSRF_VERIFICATION_UNAVAILABLE',
+  });
 };
 
 // Security headers enhancement
@@ -152,9 +154,13 @@ export const securityHeadersMiddleware = (_req: Request, res: Response, next: Ne
 // Initialize Redis client
 export async function initializeSecurityMiddleware() {
   try {
-    await redisClient.connect();
+    if (!redisClient.isOpen) await redisClient.connect();
+    redisReady = redisClient.isReady;
+    if (!redisReady) throw new Error('Redis client did not become ready');
     console.log('[Security Middleware] Redis connected successfully');
   } catch (error) {
+    redisReady = false;
     console.error('[Security Middleware] Failed to connect to Redis:', error);
+    throw error;
   }
 }

@@ -1,0 +1,17 @@
+# AI intelligence implementation gap register
+
+| Area | Baseline finding | Implemented in this phase | Remaining gap / acceptance gate |
+|---|---|---|---|
+| AI provider | Existing provider abstraction defaulted to Gemini but had no end-to-end provider governance | Default changed to deterministic rules engine; provider registry explicitly disables external transfer | Implement and certify an external adapter only after privacy/legal approval and credentials |
+| Execution lifecycle | Existing AI logs/reviews were not a single source-backed lifecycle | New `AIExecution` records source refs, capability, risk, validation, review and limitations | Run database migration and integration tests against a disposable MongoDB replica set |
+| Explainability | Existing alerts/recommendations lacked consistent evidence explanation | Structured observations, source refs, truth states, limitations and non-calibrated confidence label | Add richer contradictory-evidence and data-freshness contracts after source systems are canonicalised |
+| Validation | No central output validator | New validator checks source refs, empty/malformed observations and prohibited conclusive claims | Expand adversarial language coverage and structured schema validation |
+| Human review | Existing alert review updated alert state without immutable execution-level decision linkage | Separate review collection, requester/reviewer separation, output hash, notes and audit | Run concurrent review, replay and audit-integrity integration tests |
+| Incident/device | Legacy rules queried global Mongoose data | New organisation-scoped entity query followed by entity-bound event query | Current auth route does not issue organisation claims; enable only with signed organisation context and verified membership |
+| Location | Encrypted location records and consent exist | Metadata-only analysis requires active history consent; no coordinate decryption | Validate guardian/dependent recipient semantics with real account journeys |
+| Evidence | Evidence custody/scanning exists | Owner-only metadata summary; originals not opened or modified | Extend to investigator evidence only through explicit case assignment and evidence permission |
+| Family | Family membership/consent exists | Owner/guardian with safety permission can summarise check-in/report statuses | Validate family access scenarios and child safeguarding review with browser tests |
+| Institutional | Agreement, scope and request records exist | Request summary checks verified partner/member and active grant/agreement/purpose match | Institutional organisation reviewer queue needs a canonical partner-scoped review role and tested workflow |
+| UI | AI Centre used hard-coded fabricated alerts and recommendations | Replaced with API-backed dashboard, analysis form, explanation and review queue | Browser tests blocked by incomplete auth/dependencies in this environment |
+| Legacy APIs | Legacy AI endpoints were globally scoped | Retired `/api/ai/*` and `/api/intelligence/risk/*` with 410 response | Migrate any future consumers to governed API before removing compatibility responses |
+| Authentication | Modular `/api/auth/login` intentionally returns 503 pending persisted-account integration | Token claim parser already recognises optional `organizationId`; token generator accepts optional claim | Full authenticated browser testing and organisation-membership token issuance remain release blockers |

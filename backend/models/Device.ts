@@ -1,52 +1,5 @@
 import mongoose from 'mongoose';
-
-// ── Device ────────────────────────────────────────────────────────────────────
-interface IDeviceFingerprint {
-  networkMac?: string;
-  bluetoothMac?: string;
-  screenRes?: string;
-  osVersion?: string;
-  buildId?: string;
-}
-
-interface IDevice {
-  imei: string;
-  serialNumber?: string;
-  make?: string;
-  model?: string;
-  owner?: mongoose.Types.ObjectId;
-  status: 'active' | 'stolen' | 'recovered' | 'blacklisted' | 'inactive';
-  locked?: boolean;
-  deviceKey?: string;
-  fingerprint?: IDeviceFingerprint;
-  lastSeen?: Date;
-  createdAt: Date;
-  updatedAt?: Date;
-}
-
-const deviceSchema = new mongoose.Schema<IDevice>({
-  imei: { type: String, required: true, unique: true, index: true },
-  serialNumber: { type: String },
-  make: { type: String },
-  model: { type: String },
-  owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
-  status: { type: String, enum: ['active', 'stolen', 'recovered', 'blacklisted', 'inactive'], default: 'active' },
-  locked: { type: Boolean, default: false },
-  updatedAt: { type: Date },
-  deviceKey: { type: String, index: true, sparse: true },
-  fingerprint: {
-    networkMac: String,
-    bluetoothMac: String,
-    screenRes: String,
-    osVersion: String,
-    buildId: String,
-  },
-  lastSeen: Date,
-  createdAt: { type: Date, default: Date.now },
-});
-deviceSchema.index({ owner: 1, status: 1 });
-deviceSchema.index({ status: 1 });
-export const Device = mongoose.model<IDevice>('Device', deviceSchema);
+export { Device } from '../src/models/device.model.js';
 
 // ── Theft report ──────────────────────────────────────────────────────────────
 interface ITheftReport {

@@ -21,11 +21,20 @@
         "usesNonExemptEncryption": false
       },
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "SIMTrace needs your location to track your devices and provide accurate alerts.",
-        "NSLocationAlwaysAndWhenInUseUsageDescription": "SIMTrace needs your location to track your devices even when the app is in background.",
+        "NSLocationWhenInUseUsageDescription": "SIMTRACE uses this device's location only when you start an authorized location-sharing session, so it can be shown to the recipients you approve.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "SIMTRACE uses background location only when you explicitly enable background sharing, approve the operating-system permission, and have an active, time-limited tracking session.",
         "NSCameraUsageDescription": "SIMTrace needs camera access to scan QR codes for device pairing.",
         "NSFaceIDUsageDescription": "SIMTrace uses Face ID for secure authentication.",
-        "NSContactsUsageDescription": "SIMTrace needs access to verify your phone number for account creation."
+        "UIBackgroundModes": [
+          "location",
+          "remote-notification"
+        ]
+      },
+      "entitlements": {
+        "com.apple.developer.devicecheck.appattest-environment": "production",
+        "com.apple.developer.applesignin": [
+          "Default"
+        ]
       }
     },
     "android": {
@@ -43,28 +52,34 @@
         "VIBRATE",
         "RECEIVE_BOOT_COMPLETED",
         "SCHEDULE_EXACT_ALARM",
-        "READ_PHONE_STATE",
-        "READ_SMS",
-        "RECEIVE_SMS",
-        "READ_PHONE_NUMBERS"
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.VIBRATE"
       ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-router",
       "expo-local-authentication",
       "expo-secure-store",
       "expo-notifications",
-      "expo-location"
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "SIMTRACE uses location during an authorized location-sharing session.",
+          "locationAlwaysAndWhenInUsePermission": "Background sharing is used only when you explicitly enable it for an active session.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ]
     ],
-    "experiments": {
-      "typedRoutes": true
-    },
     "extra": {
-      "apiUrl": "http://localhost:3000/api",
-      "socketUrl": "http://localhost:3000"
+      "apiUrl": "http://localhost:4000/api",
+      "socketUrl": "http://localhost:4000",
+      "playIntegrityCloudProjectNumber": null
     }
   }
 }

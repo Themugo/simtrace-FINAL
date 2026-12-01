@@ -1,217 +1,47 @@
-// screens/telecom/TelecomDashboardScreen.tsx - Telecom dashboard screen
-import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { getTelecomStatistics, getNetworkActivity, triangulateDevice } from '../../api/telecom';
-import PremiumStatsCard from '../../components/PremiumStatsCard';
-import PremiumButton from '../../components/PremiumButton';
+import React, { useState } from 'react';
+import { View, Text, ScrollView, StyleSheet, Pressable } from 'react-native';
 
-interface TelecomStats {
-  totalSIMs: number;
-  activeSIMs: number;
-  reportedStolen: number;
-  successfulTriangulations: number;
-}
-
+type Tab = 'overview' | 'requests' | 'associations' | 'network' | 'integrations' | 'compliance';
+const tabs: { id: Tab; label: string }[] = [
+  { id: 'overview', label: 'Overview' }, { id: 'requests', label: 'Requests' },
+  { id: 'associations', label: 'SIM links' }, { id: 'network', label: 'Network' },
+  { id: 'integrations', label: 'Partners' }, { id: 'compliance', label: 'Compliance' },
+];
+const operators = [
+  { name: 'Safaricom Kenya', status: 'Entitlement unverified', color: '#A16C1D', detail: 'Daraja / M-PESA public APIs do not establish SIMTRACE subscriber or network-data entitlement.' },
+  { name: 'Airtel Kenya', status: 'Entitlement unverified', color: '#A16C1D', detail: 'Kenya-specific product scope and data permissions require direct confirmation.' },
+  { name: 'Telkom Kenya', status: 'Partner access unverified', color: '#A34848', detail: 'No verified public API documentation for this SIMTRACE use case is recorded.' },
+];
 export default function TelecomDashboardScreen() {
-  const [stats, setStats] = useState<TelecomStats | null>(null);
-  const [recentActivity, setRecentActivity] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    loadDashboardData();
-  }, []);
-
-  const loadDashboardData = async () => {
-    try {
-      const statsData = await getTelecomStatistics();
-      setStats(statsData);
-
-      // Load recent network activity
-      // const activityData = await getNetworkActivity(iccid);
-      // setRecentActivity(activityData.activities);
-    } catch (error) {
-      console.error('Error loading telecom dashboard:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleTriangulate = async (imei: string) => {
-    try {
-      const result = await triangulateDevice({ imei });
-      console.log('Triangulation result:', result);
-    } catch (error) {
-      console.error('Triangulation error:', error);
-    }
-  };
-
-  if (loading) {
-    return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#4F46E5" />
-      </View>
-    );
-  }
-
-  return (
-    <ScrollView style={styles.container}>
-      <LinearGradient
-        colors={['#059669', '#10B981']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.header}
-      >
-        <Text style={styles.headerTitle}>Telecom Dashboard</Text>
-        <Text style={styles.headerSubtitle}>Monitor SIM and network activity</Text>
-      </LinearGradient>
-
-      <View style={styles.statsContainer}>
-        <PremiumStatsCard
-          title="Total SIMs"
-          value={stats?.totalSIMs || 0}
-          trend="+15%"
-          icon="📱"
-          gradientColors={['#10B981', '#059669']}
-        />
-        <PremiumStatsCard
-          title="Active SIMs"
-          value={stats?.activeSIMs || 0}
-          trend="+8%"
-          icon="✅"
-          gradientColors={['#3B82F6', '#2563EB']}
-        />
-        <PremiumStatsCard
-          title="Reported Stolen"
-          value={stats?.reportedStolen || 0}
-          trend="-3%"
-          icon="⚠️"
-          gradientColors={['#EF4444', '#DC2626']}
-        />
-        <PremiumStatsCard
-          title="Triangulations"
-          value={stats?.successfulTriangulations || 0}
-          trend="+20%"
-          icon="📍"
-          gradientColors={['#8B5CF6', '#7C3AED']}
-        />
-      </View>
-
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Recent Network Activity</Text>
-        {recentActivity.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyText}>No recent activity</Text>
-          </View>
-        ) : (
-          recentActivity.map((activity) => (
-            <View key={activity._id} style={styles.activityCard}>
-              <Text style={styles.activityType}>{activity.activityType}</Text>
-              <Text style={styles.activityDestination}>{activity.destination || 'N/A'}</Text>
-              <Text style={styles.activityTimestamp}>{new Date(activity.timestamp).toLocaleString()}</Text>
-            </View>
-          ))
-        )}
-      </View>
-
-      <View style={styles.actionsContainer}>
-        <PremiumButton
-          title="Register SIM"
-          onPress={() => {}}
-          gradientColors={['#10B981', '#059669']}
-        />
-        <PremiumButton
-          title="Triangulate Device"
-          onPress={() => {}}
-          gradientColors={['#8B5CF6', '#7C3AED']}
-        />
-        <PremiumButton
-          title="View Cell Towers"
-          onPress={() => {}}
-          gradientColors={['#3B82F6', '#2563EB']}
-        />
-      </View>
+  const [tab, setTab] = useState<Tab>('overview');
+  const current = tabs.find(x => x.id === tab)?.label || 'Overview';
+  return <View style={styles.container}>
+    <View style={styles.header}>
+      <View style={styles.brandRow}><View style={styles.brandMark}><Text style={styles.brandGlyph}>⌁</Text></View><View><Text style={styles.brand}>SIMTRACE</Text><Text style={styles.kicker}>TELECOM OPERATIONS</Text></View></View>
+      <Text style={styles.headerTitle}>{current}</Text><Text style={styles.headerSubtitle}>Operator workspace · Preview mode</Text>
+      <View style={styles.previewPill}><View style={styles.dot}/><Text style={styles.previewText}>NO LIVE PROVIDER CONNECTION</Text></View>
+    </View>
+    <View style={styles.tabWrap}><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabList}>{tabs.map(x=><Pressable key={x.id} onPress={()=>setTab(x.id)} style={[styles.tab,tab===x.id&&styles.tabActive]}><Text style={[styles.tabText,tab===x.id&&styles.tabTextActive]}>{x.label}</Text></Pressable>)}</ScrollView></View>
+    <ScrollView contentContainerStyle={styles.content}>
+      {tab==='overview'&&<>
+        <View style={styles.warning}><Text style={styles.warningTitle}>Telecom integration not activated</Text><Text style={styles.warningText}>No operator has supplied verified SIMTRACE production credentials, approved data-sharing terms or a tested API entitlement. This mobile workspace displays readiness information only.</Text></View>
+        <View style={styles.metricGrid}>{[['Connected operators','0','No verified integrations'],['Recovery requests','—','No provider feed'],['SIM associations','—','No verified feed'],['Network observations','—','No authorized source']].map(([a,b,c])=><View key={a} style={styles.metric}><Text style={styles.metricLabel}>{a}</Text><Text style={styles.metricValue}>{b}</Text><Text style={styles.metricNote}>{c}</Text></View>)}</View>
+        <Panel title="Operator onboarding" subtitle="Each operator and API product requires separate approval.">{operators.map(o=><View key={o.name} style={styles.operator}><View style={styles.operatorHead}><Text style={styles.operatorName}>{o.name}</Text><Text style={[styles.operatorStatus,{color:o.color}]}>{o.status}</Text></View><Text style={styles.operatorDetail}>{o.detail}</Text></View>)}</Panel>
+        <Panel title="Operational activity" subtitle="Only verified operator events appear here."><Empty title="No verified activity" text="No sample events are shown. Signed events appear after an approved provider connection."/></Panel>
+      </>}
+      {tab==='requests'&&<><Title title="Recovery requests" subtitle="Case-scoped requests that have passed identity, case assignment and legal authorization checks."/><View style={styles.warning}><Text style={styles.warningTitle}>Request submission disabled</Text><Text style={styles.warningText}>A verified operator agreement, approved capability scope, sandbox and authorization workflow are required first.</Text></View><Panel title="Request queue"><Empty title="No live requests available" text="No verified telecom provider connection has been established. This does not imply that SIMTRACE has no recovery cases."/></Panel><Panel title="Required lifecycle"><Step n="01" text="SIMTRACE case and owner evidence verified"/><Step n="02" text="Purpose, legal basis and assignment approved"/><Step n="03" text="Operator-specific request scoped"/><Step n="04" text="Signed provider response verified"/><Step n="05" text="Case updated with source provenance"/></Panel></>}
+      {tab==='associations'&&<><Title title="SIM & device associations" subtitle="Effective-dated associations returned by approved operators."/><View style={styles.info}><Text style={styles.infoTitle}>SIM associations are time-bound</Text><Text style={styles.infoText}>A SIM/eSIM may move between devices. An association is not permanent ownership proof.</Text></View><Panel title="Association history"><Empty title="No operator-confirmed associations" text="Only show records with operator, protected SIM reference, device reference, effective interval, observation time, confidence and case authorization."/></Panel></>}
+      {tab==='network'&&<><Title title="Network intelligence" subtitle="Restricted operator evidence for an authorized case."/><View style={styles.warning}><Text style={styles.warningTitle}>No network source configured</Text><Text style={styles.warningText}>SIMTRACE does not independently access telecom signaling, subscriber databases or operator cell-site systems. No live location is available.</Text></View><Panel title="Potential approved evidence"><Step n="01" text="Serving cell / sector reference, if approved"/><Step n="02" text="Provider-estimated coverage area and uncertainty"/><Step n="03" text="Operator observation time and provenance"/><Step n="04" text="Effective-dated SIM/device association"/></Panel><Text style={styles.disclaimer}>A cell-sector estimate is not GPS. Subscriber identity, call records, SMS content, signaling data and precise location are not enabled in this preview.</Text></>}
+      {tab==='integrations'&&<><Title title="Operator integrations" subtitle="Track legal, technical and security onboarding independently."/>{operators.map(o=><Panel key={o.name} title={o.name}><Text style={[styles.operatorStatus,{color:o.color}]}>{o.status}</Text><Text style={styles.operatorDetail}>{o.detail}</Text>{['Agreement and data-sharing terms','Approved API product and scope','Sandbox credentials','Webhook verification','Sandbox test evidence','Written production approval'].map(x=><View key={x} style={styles.checkRow}><Text style={styles.checkText}>{x}</Text><Text style={styles.pending}>Pending</Text></View>)}</Panel>)}</>}
+      {tab==='compliance'&&<><Title title="Compliance & audit" subtitle="Every sensitive telecom action requires lawful purpose, verified scope and traceable authorization."/><Panel title="Mandatory controls">{['Verified organization and staff identity','Role and capability authorization','Case assignment and jurisdiction validation','Consent or documented legal authority','Data minimization and field masking','Access, export and request audit trail','Retention and incident response'].map((x,i)=><Step key={x} n={`0${i+1}`} text={x}/>)}</Panel><Panel title="Release status"><Text style={styles.operatorStatus}>Gate F · Blocked by external dependency</Text><Text style={styles.operatorDetail}>Technical readiness does not replace signed agreements, partner approval, legal review or production authorization.</Text></Panel></>}
+      <Text style={styles.footer}>SIMTRACE TRUSTED TELECOM FEDERATION · PREVIEW DATA ONLY</Text>
     </ScrollView>
-  );
+  </View>;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F9FAFB',
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  header: {
-    padding: 24,
-    paddingTop: 60,
-  },
-  headerTitle: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
-  },
-  headerSubtitle: {
-    fontSize: 16,
-    color: '#D1FAE5',
-    marginTop: 4,
-  },
-  statsContainer: {
-    padding: 16,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-  },
-  section: {
-    padding: 16,
-  },
-  sectionTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#1F2937',
-    marginBottom: 16,
-  },
-  activityCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  activityType: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#1F2937',
-  },
-  activityDestination: {
-    fontSize: 14,
-    color: '#6B7280',
-    marginTop: 4,
-  },
-  activityTimestamp: {
-    fontSize: 12,
-    color: '#9CA3AF',
-    marginTop: 4,
-  },
-  emptyState: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    padding: 32,
-    alignItems: 'center',
-  },
-  emptyText: {
-    fontSize: 16,
-    color: '#6B7280',
-  },
-  actionsContainer: {
-    padding: 16,
-    gap: 12,
-  },
+function Panel({title,subtitle,children}:{title:string;subtitle?:string;children:React.ReactNode}){return <View style={styles.panel}><Text style={styles.panelTitle}>{title}</Text>{subtitle&&<Text style={styles.panelSubtitle}>{subtitle}</Text>}{children}</View>}
+function Title({title,subtitle}:{title:string;subtitle:string}){return <View style={styles.titleBlock}><Text style={styles.pageTitle}>{title}</Text><Text style={styles.pageSubtitle}>{subtitle}</Text></View>}
+function Empty({title,text}:{title:string;text:string}){return <View style={styles.empty}><Text style={styles.emptyTitle}>{title}</Text><Text style={styles.emptyText}>{text}</Text></View>}
+function Step({n,text}:{n:string;text:string}){return <View style={styles.step}><Text style={styles.stepNo}>{n}</Text><Text style={styles.stepText}>{text}</Text></View>}
+const styles=StyleSheet.create({
+ container:{flex:1,backgroundColor:'#F3F6F8'},header:{paddingHorizontal:20,paddingTop:24,paddingBottom:20,backgroundColor:'#10243A'},brandRow:{flexDirection:'row',alignItems:'center',gap:10,marginBottom:22},brandMark:{width:34,height:34,borderRadius:10,backgroundColor:'#087F7A',alignItems:'center',justifyContent:'center'},brandGlyph:{fontSize:25,color:'#fff'},brand:{fontSize:15,fontWeight:'900',letterSpacing:1.2,color:'#fff'},kicker:{fontSize:8,color:'#AFC5D4',letterSpacing:1.5,marginTop:2},headerTitle:{fontSize:25,fontWeight:'800',color:'#fff'},headerSubtitle:{fontSize:12,color:'#B8CAD8',marginTop:3},previewPill:{alignSelf:'flex-start',flexDirection:'row',alignItems:'center',gap:7,backgroundColor:'#31465B',paddingHorizontal:10,paddingVertical:6,borderRadius:20,marginTop:13},dot:{width:6,height:6,borderRadius:5,backgroundColor:'#E2B35B'},previewText:{fontSize:8,fontWeight:'800',color:'#F4DDAE',letterSpacing:.5},tabWrap:{backgroundColor:'#fff',borderBottomWidth:1,borderBottomColor:'#E2E8EE'},tabList:{paddingHorizontal:12,paddingVertical:9,gap:7},tab:{paddingHorizontal:12,paddingVertical:8,borderRadius:8,backgroundColor:'#F3F6F8'},tabActive:{backgroundColor:'#E1F2EF'},tabText:{fontSize:10,fontWeight:'700',color:'#65788A'},tabTextActive:{color:'#087F7A'},content:{padding:15,paddingBottom:35},warning:{backgroundColor:'#FFF7E8',borderWidth:1,borderColor:'#F1DDB8',borderRadius:11,padding:14,marginBottom:14},warningTitle:{fontSize:12,fontWeight:'800',color:'#875D1B'},warningText:{fontSize:10,color:'#826C48',lineHeight:16,marginTop:5},metricGrid:{flexDirection:'row',flexWrap:'wrap',gap:9,marginBottom:14},metric:{width:'48%',flexGrow:1,backgroundColor:'#fff',borderWidth:1,borderColor:'#E2E8EE',borderRadius:10,padding:12},metricLabel:{fontSize:9,color:'#718294',fontWeight:'700'},metricValue:{fontSize:24,color:'#19354E',fontWeight:'900',marginTop:8},metricNote:{fontSize:9,color:'#8997A5',marginTop:2},panel:{backgroundColor:'#fff',borderWidth:1,borderColor:'#E2E8EE',borderRadius:11,padding:14,marginBottom:13},panelTitle:{fontSize:13,fontWeight:'800',color:'#1B354C'},panelSubtitle:{fontSize:10,color:'#8794A2',marginTop:3,marginBottom:9},operator:{borderTopWidth:1,borderTopColor:'#EDF1F4',paddingVertical:12},operatorHead:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap'},operatorName:{fontSize:11,fontWeight:'800',color:'#30495F'},operatorStatus:{fontSize:9,fontWeight:'800',color:'#A16C1D',marginTop:5},operatorDetail:{fontSize:10,color:'#7D8B99',lineHeight:15,marginTop:5},empty:{alignItems:'center',paddingVertical:21,paddingHorizontal:7},emptyTitle:{fontSize:11,fontWeight:'800',color:'#506579'},emptyText:{fontSize:10,color:'#8794A2',lineHeight:15,textAlign:'center',marginTop:5},titleBlock:{marginBottom:14},pageTitle:{fontSize:22,fontWeight:'900',color:'#18344D'},pageSubtitle:{fontSize:11,color:'#758596',lineHeight:17,marginTop:5},info:{backgroundColor:'#EAF4F5',borderColor:'#D6E8E8',borderWidth:1,borderRadius:10,padding:13,marginBottom:13},infoTitle:{fontSize:12,fontWeight:'800',color:'#275563'},infoText:{fontSize:10,color:'#567681',lineHeight:16,marginTop:5},step:{flexDirection:'row',alignItems:'center',gap:11,paddingVertical:10,borderTopWidth:1,borderTopColor:'#EDF1F4'},stepNo:{fontSize:10,fontWeight:'900',color:'#078B82'},stepText:{flex:1,fontSize:10,color:'#53697D',lineHeight:15},disclaimer:{fontSize:10,color:'#7A8794',lineHeight:16,marginBottom:15},checkRow:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',paddingVertical:9,borderTopWidth:1,borderTopColor:'#EDF1F4'},checkText:{fontSize:10,color:'#5B7083',flex:1},pending:{fontSize:9,color:'#8997A5',fontWeight:'800'},footer:{fontSize:8,color:'#8B99A7',letterSpacing:1,textAlign:'center',marginTop:5}
 });

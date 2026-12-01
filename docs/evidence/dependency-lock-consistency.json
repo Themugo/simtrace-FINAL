@@ -1,0 +1,236 @@
+{
+  "status": "BLOCKED",
+  "workspaces": [
+    {
+      "workspace": ".",
+      "manifestName": "simtrace-frontend",
+      "manifestVersion": "1.0.0",
+      "mismatchCount": 29,
+      "mismatches": [
+        {
+          "section": "dependencies",
+          "name": "@google/genai",
+          "manifest": "^2.4.0",
+          "lock": null
+        },
+        {
+          "section": "dependencies",
+          "name": "@stripe/stripe-js",
+          "manifest": "^9.12.1",
+          "lock": "^4.10.0"
+        },
+        {
+          "section": "dependencies",
+          "name": "d3",
+          "manifest": "^7.9.0",
+          "lock": null
+        },
+        {
+          "section": "dependencies",
+          "name": "dotenv",
+          "manifest": "^17.2.3",
+          "lock": null
+        },
+        {
+          "section": "dependencies",
+          "name": "express",
+          "manifest": "^4.21.2",
+          "lock": null
+        },
+        {
+          "section": "dependencies",
+          "name": "lucide-react",
+          "manifest": "^0.546.0",
+          "lock": null
+        },
+        {
+          "section": "dependencies",
+          "name": "motion",
+          "manifest": "^12.23.24",
+          "lock": null
+        },
+        {
+          "section": "dependencies",
+          "name": "react",
+          "manifest": "^19.0.1",
+          "lock": "^18.3.1"
+        },
+        {
+          "section": "dependencies",
+          "name": "react-dom",
+          "manifest": "^19.0.1",
+          "lock": "^18.3.1"
+        },
+        {
+          "section": "dependencies",
+          "name": "react-leaflet",
+          "manifest": "^5.0.0",
+          "lock": "^4.2.1"
+        },
+        {
+          "section": "dependencies",
+          "name": "socket.io-client",
+          "manifest": "^4.8.3",
+          "lock": "^4.8.1"
+        },
+        {
+          "section": "devDependencies",
+          "name": "@tailwindcss/vite",
+          "manifest": "^4.1.14",
+          "lock": null
+        },
+        {
+          "section": "devDependencies",
+          "name": "@testing-library/jest-dom",
+          "manifest": "^7.0.0",
+          "lock": "^6.5.0"
+        },
+        {
+          "section": "devDependencies",
+          "name": "@testing-library/react",
+          "manifest": "^16.3.2",
+          "lock": "^16.0.0"
+        },
+        {
+          "section": "devDependencies",
+          "name": "@types/d3",
+          "manifest": "^7.4.3",
+          "lock": null
+        },
+        {
+          "section": "devDependencies",
+          "name": "@types/express",
+          "manifest": "^4.17.21",
+          "lock": null
+        },
+        {
+          "section": "devDependencies",
+          "name": "@types/leaflet",
+          "manifest": "^1.9.21",
+          "lock": "^1.9.14"
+        },
+        {
+          "section": "devDependencies",
+          "name": "@types/node",
+          "manifest": "^22.14.0",
+          "lock": "^22.0.0"
+        },
+        {
+          "section": "devDependencies",
+          "name": "@types/react",
+          "manifest": "^19.0.0",
+          "lock": "^18.3.0"
+        },
+        {
+          "section": "devDependencies",
+          "name": "@types/react-dom",
+          "manifest": "^19.0.0",
+          "lock": "^18.3.0"
+        },
+        {
+          "section": "devDependencies",
+          "name": "@vitejs/plugin-react",
+          "manifest": "^5.0.4",
+          "lock": "^4.3.4"
+        },
+        {
+          "section": "devDependencies",
+          "name": "autoprefixer",
+          "manifest": "^10.4.21",
+          "lock": null
+        },
+        {
+          "section": "devDependencies",
+          "name": "esbuild",
+          "manifest": "^0.25.0",
+          "lock": null
+        },
+        {
+          "section": "devDependencies",
+          "name": "jsdom",
+          "manifest": "^30.0.1",
+          "lock": "^25.0.0"
+        },
+        {
+          "section": "devDependencies",
+          "name": "tailwindcss",
+          "manifest": "^4.1.14",
+          "lock": null
+        },
+        {
+          "section": "devDependencies",
+          "name": "tsx",
+          "manifest": "^4.21.0",
+          "lock": null
+        },
+        {
+          "section": "devDependencies",
+          "name": "typescript",
+          "manifest": "~5.8.2",
+          "lock": "^5.7.0"
+        },
+        {
+          "section": "devDependencies",
+          "name": "vite",
+          "manifest": "^6.2.3",
+          "lock": null
+        },
+        {
+          "section": "devDependencies",
+          "name": "vitest",
+          "manifest": "^4.1.10",
+          "lock": "^4.1.7"
+        }
+      ],
+      "lockfilePresent": true
+    },
+    {
+      "workspace": "backend",
+      "manifestName": "simtrace-backend",
+      "manifestVersion": "1.0.0",
+      "mismatchCount": 2,
+      "mismatches": [
+        {
+          "section": "dependencies",
+          "name": "pg",
+          "manifest": "^8.13.1",
+          "lock": null
+        },
+        {
+          "section": "devDependencies",
+          "name": "@types/pg",
+          "manifest": "^8.11.10",
+          "lock": null
+        }
+      ],
+      "lockfilePresent": true
+    },
+    {
+      "workspace": "mobile",
+      "manifestName": "simtrace-mobile",
+      "manifestVersion": "1.0.0",
+      "mismatchCount": 3,
+      "mismatches": [
+        {
+          "section": "dependencies",
+          "name": "expo-document-picker",
+          "manifest": "~12.0.2",
+          "lock": null
+        },
+        {
+          "section": "dependencies",
+          "name": "expo-file-system",
+          "manifest": "~16.0.9",
+          "lock": null
+        },
+        {
+          "section": "dependencies",
+          "name": "expo-sharing",
+          "manifest": "~11.10.0",
+          "lock": null
+        }
+      ],
+      "lockfilePresent": true
+    }
+  ]
+}

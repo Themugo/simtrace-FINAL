@@ -1,408 +1,140 @@
-// screens/dashboard/DashboardScreen.tsx - Main dashboard screen with device tracking
-import React, { useEffect, useState, useRef } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Alert,
-  RefreshControl,
-  SafeAreaView,
-  StatusBar,
-  Animated,
-} from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useDispatch, useSelector } from 'react-redux';
-import { useNavigation } from '@react-navigation/native';
-import { fetchDevices, selectDevice } from '@store/slices/deviceSlice';
-import { RootState } from '@store';
-import { Device } from '@api/devices';
-import { deviceService } from '@api/devices';
-import MapView, { Marker, Circle } from 'react-native-maps';
-import PremiumButton from '../../components/PremiumButton';
-import PremiumStatsCard from '../../components/PremiumStatsCard';
-import PremiumDeviceCard from '../../components/PremiumDeviceCard';
-import { colors, gradients, spacing, borderRadius, typography } from '../../theme/colors';
+import React,{useCallback,useEffect,useMemo,useRef,useState} from "react";
+import {View,Text,StyleSheet,ScrollView,TouchableOpacity,Alert,RefreshControl,SafeAreaView,StatusBar,Animated} from "react-native";
+import {LinearGradient} from "expo-linear-gradient";
+import MapView,{Marker,Region} from "react-native-maps";
+import {useDispatch,useSelector} from "react-redux";
+import {useNavigation} from "@react-navigation/native";
+import {fetchDevices,selectDevice,updateDeviceLocation} from "../../store/slices/deviceSlice";
+import {RootState} from "../../store";
+import {Device} from "../../api/devices";
+import deviceService from "../../api/devices";
+import NotificationService from "../../services/notificationService";
 
-export default function DashboardScreen() {
-  const dispatch = useDispatch();
-  const navigation = useNavigation();
-  const { devices, selectedDevice, loading } = useSelector((state: RootState) => state.devices);
-  const { user } = useSelector((state: RootState) => state.auth);
+export default function DashboardScreen(){
+  const dispatch=useDispatch<any>();
+  const navigation=useNavigation<any>();
+  const {devices,loading}=useSelector((state:RootState)=>state.devices);
+  const {user}=useSelector((state:RootState)=>state.auth);
+  const [refreshing,setRefreshing]=useState(false);
+  const [pushEnabled,setPushEnabled]=useState(false);
+  const fade=useRef(new Animated.Value(0)).current;
+  const locations=useMemo(()=>devices.filter(d=>d.lastLocation),[devices]);
+  const firstLocation=locations[0]?.lastLocation;
+  const mapRegion:Region=firstLocation?{
+    latitude:firstLocation.latitude,longitude:firstLocation.longitude,
+    latitudeDelta:0.08,longitudeDelta:0.08,
+  }:{latitude:0,longitude:0,latitudeDelta:140,longitudeDelta:140};
 
-  const [refreshing, setRefreshing] = useState(false);
-  const [mapRegion, setMapRegion] = useState({
-    latitude: -1.2921,
-    longitude: 36.8219,
-    latitudeDelta: 0.0922,
-    longitudeDelta: 0.0421,
-  });
-  const fadeAnim = useRef(new Animated.Value(0)).current;
+  useEffect(()=>{Animated.timing(fade,{toValue:1,duration:450,useNativeDriver:true}).start();},[fade]);
 
-  useEffect(() => {
-    Animated.timing(fadeAnim, {
-      toValue: 1,
-      duration: 800,
-      useNativeDriver: true,
-    }).start();
-  }, []);
+  const loadDevices=useCallback(async()=>{
+    const loaded:Device[]=await dispatch(fetchDevices()).unwrap();
+    await Promise.all(loaded.filter(d=>d.ownershipVerificationStatus==="verified"&&!["removed","revoked","suspended","blacklisted"].includes(d.status)).map(async device=>{
+      try{
+        const result=await deviceService.getLastKnownLocation(device.id);
+        if(result.location) dispatch(updateDeviceLocation({deviceId:device.id,location:result.location}));
+      }catch{/* No consented or recorded location is a normal empty state. */}
+    }));
+  },[dispatch]);
 
-  useEffect(() => {
-    loadDevices();
-  }, []);
+  useEffect(()=>{loadDevices().catch(()=>Alert.alert("Unable to load","Could not load your SIMTRACE devices."));},[loadDevices]);
+  const onRefresh=async()=>{setRefreshing(true);try{await loadDevices();}catch{Alert.alert("Refresh failed","Please try again.");}finally{setRefreshing(false);}};
 
-  const loadDevices = async () => {
-    try {
-      await dispatch(fetchDevices()).unwrap();
-    } catch {
-      Alert.alert('Error', 'Failed to load devices');
-    }
+  const openDevice=(device:Device)=>{dispatch(selectDevice(device));navigation.navigate("DeviceDetails",{deviceId:device.id});};
+  const enablePush=async()=>{
+    try{
+      const result=await NotificationService.initialize();
+      if(result.registered){setPushEnabled(true);Alert.alert("Notifications enabled","This device is registered for SIMTRACE push notifications.");}
+      else Alert.alert("Notifications not enabled",result.reason==="EXPO_EAS_PROJECT_ID_NOT_CONFIGURED"?"The EAS project ID has not been configured in the mobile build.":"Notification permission was not granted.");
+    }catch{Alert.alert("Registration failed","Push notification registration could not be completed.");}
   };
 
-  const onRefresh = async () => {
-    setRefreshing(true);
-    await loadDevices();
-    setRefreshing(false);
-  };
+  const active=devices.filter(d=>d.status==="active").length;
+  const lost=devices.filter(d=>d.status==="lost").length;
+  const recovered=devices.filter(d=>d.status==="recovered").length;
 
-  const handleDevicePress = (device: Device) => {
-    dispatch(selectDevice(device));
-    navigation.navigate('DeviceDetails' as never);
-  };
+  return <SafeAreaView style={styles.safe}>
+    <StatusBar barStyle="light-content"/>
+    <LinearGradient colors={["#071C35","#102B4A","#123D59"]} style={styles.gradient}>
+      <Animated.View style={[styles.content,{opacity:fade}]}>
+        <ScrollView refreshControl={<RefreshControl refreshing={refreshing||loading} onRefresh={onRefresh} tintColor="#5DE0C1"/>}>
+          <View style={styles.header}>
+            <View>
+              <Text style={styles.welcome}>Welcome, {user?.name||"User"}</Text>
+              <Text style={styles.subtitle}>Your devices, family and safety controls</Text>
+            </View>
+            <Text style={styles.brand}>SIMTRACE</Text>
+          </View>
 
-  const handleAddDevice = () => {
-    navigation.navigate('AddDevice' as never);
-  };
+          <View style={styles.stats}>
+            <View style={styles.stat}><Text style={styles.statNumber}>{active}</Text><Text style={styles.statLabel}>Active</Text></View>
+            <View style={[styles.stat,styles.warn]}><Text style={styles.statNumber}>{lost}</Text><Text style={styles.statLabel}>Lost reports</Text></View>
+            <View style={[styles.stat,styles.good]}><Text style={styles.statNumber}>{recovered}</Text><Text style={styles.statLabel}>Recovered</Text></View>
+          </View>
 
-  const handlePanicMode = () => {
-    Alert.alert(
-      'Panic Mode',
-      'Are you sure you want to activate panic mode for all devices?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Activate', style: 'destructive', onPress: () => activatePanicMode() },
-      ]
-    );
-  };
-
-  const activatePanicMode = async () => {
-    try {
-      // Report all active devices as stolen
-      const activeDevices = devices.filter(d => d.status === 'active');
-      
-      for (const device of activeDevices) {
-        await deviceService.reportTheft(device.id, {
-          description: 'Panic mode activated - device reported as stolen',
-        });
-      }
-      
-      // Refresh devices to update status
-      await loadDevices();
-      
-      Alert.alert('Success', `Panic mode activated for ${activeDevices.length} device(s)`);
-    } catch {
-      Alert.alert('Error', 'Failed to activate panic mode. Please try again.');
-    }
-  };
-
-  const activeDevices = devices.filter(d => d.status === 'active');
-  const stolenDevices = devices.filter(d => d.status === 'stolen');
-  const recoveredDevices = devices.filter(d => d.status === 'recovered');
-
-  return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="light-content" />
-      <LinearGradient
-        colors={gradients.dark}
-        style={styles.gradient}
-      >
-        <Animated.View style={[styles.content, { opacity: fadeAnim }]}>
-          <ScrollView
-            style={styles.scrollView}
-            refreshControl={
-              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary.main} />
-            }
-          >
-            {/* Header */}
-            <View style={styles.header}>
-              <View>
-                <Text style={styles.welcome}>Welcome, {user?.name || 'User'}</Text>
-                <Text style={styles.subtitle}>Track and protect your devices</Text>
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Authorized device locations</Text>
+            {locations.length>0?(
+              <View style={styles.mapWrap}>
+                <MapView style={styles.map} region={mapRegion}>
+                  {locations.map(device=><Marker key={device.id}
+                    coordinate={{latitude:device.lastLocation!.latitude,longitude:device.lastLocation!.longitude}}
+                    title={device.nickname||device.deviceName}
+                    description={`Captured ${new Date(device.lastLocation!.capturedAt).toLocaleString()}`}
+                    onPress={()=>openDevice(device)}/>)}
+                </MapView>
               </View>
-              <TouchableOpacity style={styles.profileButton}>
-                <Text style={styles.profileIcon}>👤</Text>
-              </TouchableOpacity>
+            ):<View style={styles.emptyMap}><Text style={styles.emptyTitle}>No location data available</Text><Text style={styles.emptyText}>Locations appear only after verified ownership, explicit consent and an authorized collection session. SIMTRACE does not infer or fabricate device locations.</Text></View>}
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Quick access</Text>
+            <View style={styles.actions}>
+              <Action title="+ Add device" onPress={()=>navigation.navigate("AddDevice")}/>
+              <Action title="Family safety" onPress={()=>navigation.navigate("FamilySafety")}/>
+              <Action title="Institutions" onPress={()=>navigation.navigate("Institutional")}/>
+              <Action title="AI Centre" onPress={()=>navigation.navigate("AIIntelligence")}/>
+              <Action title="Billing" onPress={()=>navigation.navigate("Billing")}/>
+              <Action title="Notifications" onPress={()=>navigation.navigate("Notifications")}/>
+              <Action title={pushEnabled?"Push enabled":"Enable notifications"} onPress={enablePush}/>
             </View>
-
-        {/* Stats Cards */}
-        <View style={styles.statsContainer}>
-          <View style={styles.statCard}>
-            <Text style={styles.statNumber}>{activeDevices.length}</Text>
-            <Text style={styles.statLabel}>Active</Text>
           </View>
-          <View style={[styles.statCard, styles.statCardWarning]}>
-            <Text style={styles.statNumber}>{stolenDevices.length}</Text>
-            <Text style={styles.statLabel}>Stolen</Text>
-          </View>
-          <View style={[styles.statCard, styles.statCardSuccess]}>
-            <Text style={styles.statNumber}>{recoveredDevices.length}</Text>
-            <Text style={styles.statLabel}>Recovered</Text>
-          </View>
-        </View>
 
-        {/* Map View */}
-        <View style={styles.mapContainer}>
-          <MapView
-            style={styles.map}
-            region={mapRegion}
-            onRegionChangeComplete={setMapRegion}
-          >
-            {devices.map((device) => {
-              if (device.lastLocation) {
-                return (
-                  <Marker
-                    key={device.id}
-                    coordinate={{
-                      latitude: device.lastLocation.latitude,
-                      longitude: device.lastLocation.longitude,
-                    }}
-                    title={device.nickname || device.deviceName}
-                    description={`Status: ${device.status}`}
-                    onPress={() => handleDevicePress(device)}
-                  />
-                );
-              }
-              return null;
-            })}
-          </MapView>
-        </View>
-
-        {/* Quick Actions */}
-        <View style={styles.actionsContainer}>
-          <TouchableOpacity style={styles.actionButton} onPress={handleAddDevice}>
-            <Text style={styles.actionButtonText}>+ Add Device</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.actionButton, styles.panicButton]}
-            onPress={handlePanicMode}
-          >
-            <Text style={styles.actionButtonText}>🚨 Panic Mode</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Device List */}
-        <View style={styles.devicesSection}>
-          <Text style={styles.sectionTitle}>Your Devices</Text>
-          {devices.length === 0 ? (
-            <View style={styles.emptyState}>
-              <Text style={styles.emptyText}>No devices added yet</Text>
-              <TouchableOpacity onPress={handleAddDevice}>
-                <Text style={styles.emptyLink}>Add your first device</Text>
-              </TouchableOpacity>
-            </View>
-          ) : (
-            devices.map((device) => (
-              <TouchableOpacity
-                key={device.id}
-                style={styles.deviceCard}
-                onPress={() => handleDevicePress(device)}
-              >
-                <View style={styles.deviceInfo}>
-                  <Text style={styles.deviceName}>
-                    {device.nickname || device.deviceName}
-                  </Text>
-                  <Text style={styles.deviceType}>{device.deviceType}</Text>
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Your devices</Text>
+            {devices.length===0?<View style={styles.empty}><Text style={styles.emptyTitle}>No devices registered</Text><Text style={styles.emptyText}>Register a device and complete ownership verification to unlock eligible workflows.</Text><Action title="Register first device" onPress={()=>navigation.navigate("AddDevice")}/></View>:
+              devices.map(device=><TouchableOpacity key={device.id} style={styles.deviceCard} onPress={()=>openDevice(device)}>
+                <View style={{flex:1}}>
+                  <Text style={styles.deviceName}>{device.nickname||device.deviceName}</Text>
+                  <Text style={styles.deviceSub}>{device.make||""} {device.model||""} · {device.deviceType}</Text>
+                  <Text style={styles.deviceSub}>Ownership: {device.ownershipVerificationStatus||"unknown"}</Text>
                 </View>
-                <View style={styles.deviceStatus}>
-                  <View
-                    style={[
-                      styles.statusDot,
-                      device.status === 'active' && styles.statusActive,
-                      device.status === 'stolen' && styles.statusStolen,
-                      device.status === 'recovered' && styles.statusRecovered,
-                    ]}
-                  />
-                  <Text style={styles.statusText}>{device.status}</Text>
-                </View>
-              </TouchableOpacity>
-            ))
-          )}
-        </View>
-          </ScrollView>
-        </Animated.View>
-      </LinearGradient>
-    </SafeAreaView>
-  );
+                <View style={styles.statusPill}><Text style={styles.statusText}>{device.status}</Text></View>
+              </TouchableOpacity>)}
+          </View>
+        </ScrollView>
+      </Animated.View>
+    </LinearGradient>
+  </SafeAreaView>;
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f5f5f5',
-  },
-  header: {
-    backgroundColor: '#007AFF',
-    padding: 24,
-    paddingTop: 60,
-  },
-  welcome: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#fff',
-  },
-  subtitle: {
-    fontSize: 14,
-    color: 'rgba(255, 255, 255, 0.8)',
-    marginTop: 4,
-  },
-  content: {
-    flex: 1,
-    padding: 16,
-  },
-  statsContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 16,
-  },
-  statCard: {
-    flex: 1,
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 16,
-    alignItems: 'center',
-    marginHorizontal: 4,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  statCardWarning: {
-    backgroundColor: '#FFF3CD',
-  },
-  statCardSuccess: {
-    backgroundColor: '#D4EDDA',
-  },
-  statNumber: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#333',
-  },
-  statLabel: {
-    fontSize: 12,
-    color: '#666',
-    marginTop: 4,
-  },
-  mapContainer: {
-    height: 300,
-    borderRadius: 12,
-    overflow: 'hidden',
-    marginBottom: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  map: {
-    width: '100%',
-    height: '100%',
-  },
-  actionsContainer: {
-    flexDirection: 'row',
-    marginBottom: 16,
-  },
-  actionButton: {
-    flex: 1,
-    backgroundColor: '#007AFF',
-    borderRadius: 12,
-    padding: 16,
-    alignItems: 'center',
-    marginHorizontal: 4,
-  },
-  panicButton: {
-    backgroundColor: '#FF3B30',
-  },
-  actionButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  devicesSection: {
-    marginBottom: 16,
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 12,
-  },
-  emptyState: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 32,
-    alignItems: 'center',
-  },
-  emptyText: {
-    fontSize: 16,
-    color: '#999',
-    marginBottom: 8,
-  },
-  emptyLink: {
-    fontSize: 16,
-    color: '#007AFF',
-    fontWeight: '600',
-  },
-  deviceCard: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  deviceInfo: {
-    flex: 1,
-  },
-  deviceName: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
-  },
-  deviceType: {
-    fontSize: 14,
-    color: '#666',
-    marginTop: 4,
-  },
-  deviceStatus: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  statusDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    marginRight: 8,
-  },
-  statusActive: {
-    backgroundColor: '#34C759',
-  },
-  statusStolen: {
-    backgroundColor: '#FF3B30',
-  },
-  statusRecovered: {
-    backgroundColor: '#007AFF',
-  },
-  statusText: {
-    fontSize: 12,
-    color: '#666',
-    textTransform: 'capitalize',
-  },
+function Action({title,onPress}:{title:string;onPress:()=>void}){
+  return <TouchableOpacity style={styles.action} onPress={onPress} accessibilityRole="button" accessibilityLabel={title}><Text style={styles.actionText}>{title}</Text></TouchableOpacity>;
+}
+
+const styles=StyleSheet.create({
+  safe:{flex:1,backgroundColor:"#071C35"},gradient:{flex:1},content:{flex:1,padding:16},
+  header:{paddingTop:18,paddingBottom:20,flexDirection:"row",justifyContent:"space-between",alignItems:"center"},
+  welcome:{fontSize:23,fontWeight:"800",color:"#FFFFFF"},subtitle:{fontSize:13,color:"#BDD0E2",marginTop:5},brand:{fontSize:13,fontWeight:"900",letterSpacing:2,color:"#5DE0C1"},
+  stats:{flexDirection:"row",gap:8,marginBottom:18},stat:{flex:1,backgroundColor:"#FFFFFF",borderRadius:13,padding:14,alignItems:"center"},
+  warn:{backgroundColor:"#FFF3D8"},good:{backgroundColor:"#DDF7EE"},statNumber:{fontSize:24,fontWeight:"800",color:"#10243A"},statLabel:{fontSize:11,color:"#52657A",marginTop:4},
+  section:{marginBottom:20},sectionTitle:{fontSize:17,fontWeight:"800",color:"#FFFFFF",marginBottom:10},
+  mapWrap:{height:230,borderRadius:14,overflow:"hidden"},map:{width:"100%",height:"100%"},
+  emptyMap:{backgroundColor:"#123452",borderRadius:14,padding:18},empty:{backgroundColor:"#123452",borderRadius:14,padding:18,alignItems:"flex-start"},
+  emptyTitle:{fontSize:15,fontWeight:"800",color:"#FFFFFF"},emptyText:{fontSize:12,color:"#B8CADB",lineHeight:18,marginTop:6},
+  actions:{flexDirection:"row",flexWrap:"wrap",gap:8},action:{backgroundColor:"#FFFFFF",paddingVertical:12,paddingHorizontal:14,borderRadius:10,minWidth:"47%",alignItems:"center"},
+  actionText:{fontSize:13,fontWeight:"700",color:"#10243A"},
+  deviceCard:{backgroundColor:"#FFFFFF",borderRadius:13,padding:15,marginBottom:9,flexDirection:"row",alignItems:"center"},
+  deviceName:{fontSize:15,fontWeight:"800",color:"#10243A"},deviceSub:{fontSize:11,color:"#60748A",marginTop:3},
+  statusPill:{backgroundColor:"#E4F6F1",paddingVertical:6,paddingHorizontal:9,borderRadius:20},statusText:{fontSize:11,fontWeight:"700",color:"#176B5C"},
 });

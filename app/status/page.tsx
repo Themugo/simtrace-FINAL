@@ -68,7 +68,7 @@ export default function StatusPage() {
 
   async function checkAll() {
     setChecking(true);
-    const BASE = process.env.NEXT_PUBLIC_API_URL || "https://api.simtrace.site";
+    const BASE = process.env.NEXT_PUBLIC_API_URL || (typeof window !== "undefined" ? window.location.origin : "");
     const results: Statuses = {};
     await Promise.all(SERVICES.map(async svc => {
       const start = Date.now();

@@ -1,5 +1,5 @@
 # SimTrace local development stack
-# ⚠️  DO NOT put real secrets here — use .env file or Railway/Vercel secret injection
+# ⚠️  DO NOT put real secrets here — use .env file or Render/Vercel secret injection
 # Copy .env.example to .env and fill in values before running
 
 services:
@@ -20,19 +20,6 @@ services:
       timeout: 5s
       retries: 5
 
-  redis:
-    image: redis:7-alpine
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:6379:6379"
-    volumes:
-      - redis_data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
   backend:
     build: ./backend
     restart: unless-stopped
@@ -44,12 +31,10 @@ services:
     environment:
       # Compose reads from .env file automatically
       MONGO_URI: mongodb://${MONGO_ROOT_USER:-simtrace}:${MONGO_ROOT_PASS}@mongo:27017/simtrace?authSource=admin
-      REDIS_URL: redis://redis:6379
-      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required — generate with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"}
+      JWT_SECRET: "${JWT_SECRET:?JWT_SECRET is required}"
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000}
       PORT: 4000
       NODE_ENV: ${NODE_ENV:-development}
-      TRACK_REQUIRE_AUTH: ${TRACK_REQUIRE_AUTH:-false}
       # Africa's Talking SMS
       AT_API_KEY: ${AT_API_KEY:-}
       AT_USERNAME: ${AT_USERNAME:-sandbox}
@@ -58,7 +43,7 @@ services:
       SENDGRID_API_KEY: ${SENDGRID_API_KEY:-}
       FROM_EMAIL: ${FROM_EMAIL:-alerts@simtrace.site}
       # Anthropic
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?ANTHROPIC_API_KEY is required}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       # M-Pesa
       MPESA_CONSUMER_KEY: ${MPESA_CONSUMER_KEY:-}
       MPESA_CONSUMER_SECRET: ${MPESA_CONSUMER_SECRET:-}
@@ -70,9 +55,6 @@ services:
       # Stripe
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
-      # Sentry
-      SENTRY_DSN: ${SENTRY_DSN:-}
 
 volumes:
   mongo_data:
-  redis_data:

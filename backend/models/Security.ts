@@ -19,17 +19,8 @@ const deviceLockSchema = new mongoose.Schema({
 }, opts);
 export const DeviceLock = mongoose.models.DeviceLock || mongoose.model('DeviceLock', deviceLockSchema);
 
-// ── Device Transfer ──────────────────────────────────────────────────────────
-const deviceTransferSchema = new mongoose.Schema({
-  transferId: { type: String, unique: true, index: true },
-  deviceId: { type: String, index: true },
-  userId: { type: String, index: true },
-  toUserId: { type: String, index: true },
-  status: { type: String, default: 'pending', index: true },
-  reason: String, disputeReason: String, resolution: String,
-  createdBy: String, updatedBy: String,
-}, opts);
-export const DeviceTransfer = mongoose.models.DeviceTransfer || mongoose.model('DeviceTransfer', deviceTransferSchema);
+// Canonical DeviceTransfer model is owned by the modular backend.
+export { DeviceTransfer } from "../src/models/deviceTransfer.model.js";
 
 // ── Guardian ─────────────────────────────────────────────────────────────────
 const guardianSchema = new mongoose.Schema({

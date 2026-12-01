@@ -1,53 +1,64 @@
-// App.tsx - Main app entry point
-import React from 'react';
-import { StatusBar } from 'expo-status-bar';
-import { Provider } from 'react-redux';
-import { NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { store } from './src/store';
-import LoginScreen from './src/screens/auth/LoginScreen';
-import DashboardScreen from './src/screens/dashboard/DashboardScreen';
-// Legal screens
-import TermsScreen from './src/screens/legal/TermsScreen';
-import PrivacyPolicyScreen from './src/screens/legal/PrivacyPolicyScreen';
-// Onboarding screens
-import OnboardingWelcomeScreen from './src/screens/onboarding/OnboardingWelcomeScreen';
-import PermissionRequestScreen from './src/screens/onboarding/PermissionRequestScreen';
-import PhoneVerificationScreen from './src/screens/onboarding/PhoneVerificationScreen';
-import DeviceScanningScreen from './src/screens/onboarding/DeviceScanningScreen';
-import DeviceReviewScreen from './src/screens/onboarding/DeviceReviewScreen';
-import AccountCreationScreen from './src/screens/onboarding/AccountCreationScreen';
+import React,{useEffect} from "react";
+import {Provider} from "react-redux";
+import {NavigationContainer,useNavigationContainerRef} from "@react-navigation/native";
+import {createStackNavigator} from "@react-navigation/stack";
+import {StatusBar} from "react-native";
+import {store} from "./src/store";
+import LoginScreen from "./src/screens/auth/LoginScreen";
+import DashboardScreen from "./src/screens/dashboard/DashboardScreen";
+import AddDeviceScreen from "./src/screens/devices/AddDeviceScreen";
+import DeviceDetailsScreen from "./src/screens/devices/DeviceDetailsScreen";
+import ReportTheftScreen from "./src/screens/devices/ReportTheftScreen";
+import BillingScreen from "./src/screens/billing/BillingScreen";
+import FamilySafetyScreen from "./src/screens/family/FamilySafetyScreen";
+import InstitutionalScreen from "./src/screens/institutional/InstitutionalScreen";
+import InsuranceDashboardScreen from "./src/screens/insurance/InsuranceDashboardScreen";
+import AIIntelligenceScreen from "./src/screens/ai/AIIntelligenceScreen";
+import EvidenceScreen from "./src/screens/evidence/EvidenceScreen";
+import LocationScreen from "./src/screens/location/LocationScreen";
+import NotificationsScreen from "./src/screens/notifications/NotificationsScreen";
+import DeviceEnrollmentScreen from "./src/screens/onboarding/DeviceEnrollmentScreen";
+import NotificationService from "./src/services/notificationService";
 
-const Stack = createNativeStackNavigator();
-
-export default function App() {
-  return (
-    <Provider store={store}>
-      <NavigationContainer>
-        <StatusBar style="auto" />
-        <Stack.Navigator
-          initialRouteName="Terms"
-          screenOptions={{
-            headerShown: false,
-            animation: 'slide_from_right',
-          }}
-        >
-          <Stack.Screen 
-            name="Terms" 
-            component={TermsScreen}
-            options={{ animation: 'fade' }}
-          />
-          <Stack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} />
-          <Stack.Screen name="OnboardingWelcome" component={OnboardingWelcomeScreen} />
-          <Stack.Screen name="PermissionRequest" component={PermissionRequestScreen} />
-          <Stack.Screen name="PhoneVerification" component={PhoneVerificationScreen} />
-          <Stack.Screen name="DeviceScanning" component={DeviceScanningScreen} />
-          <Stack.Screen name="DeviceReview" component={DeviceReviewScreen} />
-          <Stack.Screen name="AccountCreation" component={AccountCreationScreen} />
-          <Stack.Screen name="Login" component={LoginScreen} />
-          <Stack.Screen name="Dashboard" component={DashboardScreen} />
-        </Stack.Navigator>
-      </NavigationContainer>
-    </Provider>
-  );
+const Stack=createStackNavigator();
+function RootNavigator(){
+  const navigationRef=useNavigationContainerRef<any>();
+  useEffect(()=>{
+    const subscription=NotificationService.addNotificationResponseListener((response:any)=>{
+      if(!navigationRef.isReady())return;
+      const data=response.notification.request.content.data||{};
+      const resourceUrl=String(data.resourceUrl||"");
+      if(resourceUrl==="/profile") navigationRef.navigate("Billing");
+      else if(resourceUrl==="/family-safety") navigationRef.navigate("FamilySafety");
+      else if(resourceUrl==="/institutional") navigationRef.navigate("Institutional");
+      else if(resourceUrl==="/alerts") navigationRef.navigate("Notifications");
+      else navigationRef.navigate("Notifications");
+    });
+    return ()=>subscription.remove();
+  },[navigationRef]);
+  return <NavigationContainer ref={navigationRef}>
+    <StatusBar barStyle="dark-content" backgroundColor="#F4F7FA"/>
+    <Stack.Navigator initialRouteName="Login" screenOptions={{
+      headerStyle:{backgroundColor:"#071C35"},headerTintColor:"#FFFFFF",
+      headerTitleStyle:{fontWeight:"800"},cardStyle:{backgroundColor:"#F4F7FA"},
+    }}>
+      <Stack.Screen name="Login" component={LoginScreen} options={{headerShown:false}}/>
+      <Stack.Screen name="Dashboard" component={DashboardScreen} options={{headerShown:false}}/>
+      <Stack.Screen name="AddDevice" component={AddDeviceScreen} options={{title:"Register device"}}/>
+      <Stack.Screen name="DeviceDetails" component={DeviceDetailsScreen} options={{title:"Device details"}}/>
+      <Stack.Screen name="ReportLostDevice" component={ReportTheftScreen} options={{title:"Lost-device report"}}/>
+      <Stack.Screen name="Evidence" component={EvidenceScreen} options={{title:"Private evidence"}}/>
+      <Stack.Screen name="Location" component={LocationScreen} options={{title:"Location consent"}}/>
+      <Stack.Screen name="FamilySafety" component={FamilySafetyScreen} options={{title:"Family safety"}}/>
+      <Stack.Screen name="Institutional" component={InstitutionalScreen} options={{title:"Institutional access"}}/>
+      <Stack.Screen name="InsuranceOperations" component={InsuranceDashboardScreen} options={{title:"Insurance operations"}}/>
+      <Stack.Screen name="AIIntelligence" component={AIIntelligenceScreen} options={{title:"AI & intelligence"}}/>
+      <Stack.Screen name="Billing" component={BillingScreen} options={{title:"Billing & subscription"}}/>
+      <Stack.Screen name="Notifications" component={NotificationsScreen} options={{title:"Notifications"}}/>
+      <Stack.Screen name="DeviceEnrollment" component={DeviceEnrollmentScreen} options={{title:"Device enrollment"}}/>
+    </Stack.Navigator>
+  </NavigationContainer>;
+}
+export default function App(){
+  return <Provider store={store}><RootNavigator/></Provider>;
 }

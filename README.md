@@ -2,7 +2,9 @@
 
 > Connect. Protect. Recover.
 
-## 🚀 Production Status
+> **Current audit notice — 27 November 2026:** Historical readiness percentages, feature-completion claims and deployment statuses in this README are not current certification evidence. The source archive has been re-audited. The authoritative findings and open release gates are in [`docs/architecture/ARCHITECTURE-DECISION-RECORD-001.md`](docs/architecture/ARCHITECTURE-DECISION-RECORD-001.md), [`docs/audit/SIMTRACE-MASTER-DEFECT-REGISTER.md`](docs/audit/SIMTRACE-MASTER-DEFECT-REGISTER.md), and [`docs/roadmap/PHASE-0-CLOSURE-PLAN.md`](docs/roadmap/PHASE-0-CLOSURE-PLAN.md). The active web build is Vite/React; the active API runtime is the modular Express app under `backend/src/`. Phase 0 remains open and this archive is **not certified production-ready**.
+
+## 🚀 Production Status (Historical / Unverified)
 
 **Current Production Readiness: ~98%**
 
@@ -133,8 +135,8 @@ AT_USERNAME=simtrace
 2. Add environment variables:
 
 ```
-NEXT_PUBLIC_API_URL=https://api.simtrace.site
-NEXT_PUBLIC_SOCKET_URL=https://api.simtrace.site
+VITE_API_URL=https://api.simtrace.site
+VITE_SOCKET_URL=https://api.simtrace.site
 ```
 
 3. Deploy
@@ -210,7 +212,7 @@ Content-Type: application/json
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | /health | public | Health check |
+| GET | /api/health | public | Health/readiness check |
 | POST | /api/auth/register | public | Register user |
 | POST | /api/auth/login | public | Login → JWT |
 | GET | /api/auth/me | JWT | Current user |
@@ -317,8 +319,16 @@ stripe trigger payment_intent.succeeded
 | `MPESA_PASSKEY` | M-Pesa | Daraja passkey |
 | `STRIPE_SECRET_KEY` | Stripe | `sk_live_...` or `sk_test_...` |
 | `STRIPE_WEBHOOK_SECRET` | Stripe | `whsec_...` from CLI |
-| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe | `pk_live_...` (frontend) |
+| `VITE_STRIPE_PUBLISHABLE_KEY` | Stripe | `pk_live_...` (frontend) |
 | `SENDGRID_API_KEY` | Email | SendGrid API key |
 | `FROM_EMAIL` | Email | Verified sender address |
 | `AT_API_KEY` | SMS | Africa's Talking key |
 | `AT_USERNAME` | SMS | `sandbox` or your username |
+
+## Phase 9 — Alerts and Notifications
+
+Phase 9 adds a durable MongoDB notification outbox and worker, persistent in-app inbox APIs, per-user channel preferences, acknowledgement, one-level escalation, dead-letter recovery, and optional Brevo email / Africa's Talking SMS adapters. The notification worker starts with the modular backend after the MongoDB connection is established.
+
+See `docs/audit/PHASE-9-ARCHITECTURE.md`, `PHASE-9-DELIVERY-RELIABILITY.md`, `PHASE-9-PROVIDER-ONBOARDING.md`, and `PHASE-9-PRODUCTION-READINESS.md` for architecture, operational limits and certification status.
+
+From `backend/`, run `npm run migrate:phase9-notifications` after backing up the target MongoDB database. Copy the Phase 9 provider variable entries from `.env.phase9.example` into `backend/.env` (or inject them through the deployment secret manager); the backend loads its `.env` at startup. In-app notifications require no external messaging credentials. Email requires `BREVO_API_KEY` and `NOTIFICATION_EMAIL_FROM`; SMS requires `AT_USERNAME` and `AT_API_KEY` (and optionally `AT_SENDER_ID`). Provider acceptance is not proof of recipient delivery. Push delivery and provider receipt webhooks are not implemented in Phase 9.

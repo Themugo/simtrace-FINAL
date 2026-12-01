@@ -1,0 +1,123 @@
+# Authenticated local integration stack. This is a single-node MongoDB replica set:
+# transaction-capable, but NOT high-availability or failover certification.
+name: simtrace-phase8
+services:
+  mongo-keyfile-init:
+    image: alpine:3.20
+    volumes:
+      - phase8_mongo_keyfile:/keyfile-volume
+    entrypoint: ["/bin/sh", "-ec"]
+    command: >
+      if [ ! -s /keyfile-volume/mongo-keyfile ]; then
+        umask 077;
+        dd if=/dev/urandom bs=756 count=1 2>/dev/null | base64 > /keyfile-volume/mongo-keyfile;
+        chown 999:999 /keyfile-volume/mongo-keyfile;
+        chmod 400 /keyfile-volume/mongo-keyfile;
+      fi;
+      test "$(stat -c %a /keyfile-volume/mongo-keyfile)" = "400";
+    restart: "no"
+
+  mongo:
+    image: mongo:7.0.16
+    restart: unless-stopped
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all", "--auth", "--keyFile", "/run/secrets/mongo-keyfile"]
+    depends_on:
+      mongo-keyfile-init: { condition: service_completed_successfully }
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:?Copy .env.phase8.example to .env.phase8 and configure MONGO_ROOT_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Configure MONGO_ROOT_PASSWORD}
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - phase8_mongo_data:/data/db
+      - phase8_mongo_keyfile:/run/secrets:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --username \"$$MONGO_INITDB_ROOT_USERNAME\" --password \"$$MONGO_INITDB_ROOT_PASSWORD\" --authenticationDatabase admin --eval 'db.adminCommand({ping:1}).ok' | grep 1"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+
+  mongo-rs-init:
+    image: mongo:7.0.16
+    depends_on:
+      mongo: { condition: service_healthy }
+    environment:
+      MONGO_ROOT_USER: ${MONGO_ROOT_USER:?}
+      MONGO_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?}
+    volumes:
+      - ./infra/phase8/mongo-init-replica-set.sh:/scripts/init-rs.sh:ro
+    entrypoint: ["/bin/sh", "/scripts/init-rs.sh"]
+    restart: "no"
+
+  mongo-app-user-init:
+    image: mongo:7.0.16
+    depends_on:
+      mongo-rs-init: { condition: service_completed_successfully }
+    environment:
+      MONGO_ROOT_USER: ${MONGO_ROOT_USER:?}
+      MONGO_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?}
+      MONGO_APP_USER: ${MONGO_APP_USER:?Configure MONGO_APP_USER}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?Configure MONGO_APP_PASSWORD}
+    volumes:
+      - ./infra/phase8/mongo-init-app-user.sh:/scripts/create-app-user.sh:ro
+    entrypoint: ["/bin/sh", "/scripts/create-app-user.sh"]
+    restart: "no"
+
+  minio:
+    image: minio/minio:RELEASE.2025-02-07T23-21-09Z
+    restart: unless-stopped
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Configure MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Configure MINIO_ROOT_PASSWORD}
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - phase8_minio_data:/data
+    # Readiness is established by minio-init using the real MinIO Client.
+
+  minio-init:
+    image: minio/mc:RELEASE.2025-02-08T19-14-21Z
+    depends_on:
+      minio: { condition: service_started }
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?}
+      MINIO_APP_USER: ${MINIO_APP_USER:?Configure MINIO_APP_USER}
+      MINIO_APP_PASSWORD: ${MINIO_APP_PASSWORD:?Configure MINIO_APP_PASSWORD}
+    volumes:
+      - ./infra/phase8/minio-evidence-policy.json:/config/evidence-policy.json:ro
+      - ./infra/phase8/evidence-cors.xml:/config/evidence-cors.xml:ro
+    entrypoint: ["/bin/sh", "-ec"]
+    command: >
+      until mc alias set simtrace http://minio:9000 "$${MINIO_ROOT_USER}" "$${MINIO_ROOT_PASSWORD}"; do sleep 2; done;
+      mc alias set simtrace http://minio:9000 "$${MINIO_ROOT_USER}" "$${MINIO_ROOT_PASSWORD}";
+      mc mb --ignore-existing "simtrace/simtrace-evidence";
+      mc anonymous set none "simtrace/simtrace-evidence";
+      if ! mc admin policy info simtrace simtrace-evidence-rw >/dev/null 2>&1; then mc admin policy create simtrace simtrace-evidence-rw /config/evidence-policy.json; fi;
+      if ! mc admin user info simtrace "$${MINIO_APP_USER}" >/dev/null 2>&1; then mc admin user add simtrace "$${MINIO_APP_USER}" "$${MINIO_APP_PASSWORD}"; fi;
+      mc admin policy attach simtrace simtrace-evidence-rw --user "$${MINIO_APP_USER}";
+      mc cors set "simtrace/simtrace-evidence" /config/evidence-cors.xml;
+      mc stat "simtrace/simtrace-evidence";
+    restart: "no"
+
+  clamav:
+    image: clamav/clamav:1.4
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3310:3310"
+    volumes:
+      - phase8_clamav_data:/var/lib/clamav
+    healthcheck:
+      test: ["CMD-SHELL", "clamdscan --ping 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 30
+      start_period: 120s
+
+volumes:
+  phase8_mongo_data:
+  phase8_mongo_keyfile:
+  phase8_minio_data:
+  phase8_clamav_data:

@@ -1,5 +1,9 @@
 # SimTrace — Complete Engagement Delivery (4-Day Summary)
 
+> **Historical delivery note (27 November 2026):** This document describes an earlier delivery snapshot. Do not treat its completion claims as current certification. The current source-of-truth audit is `docs/architecture/ARCHITECTURE-DECISION-RECORD-001.md` and `docs/audit/SIMTRACE-MASTER-DEFECT-REGISTER.md`. **Do not execute the historical `rm` commands below:** the current archive still contains these legacy model files, and Phase 0 has not approved their deletion. They require schema/consumer migration review first.
+
+
+
 This package contains every file changed or added across the full engagement:
 security audit and hardening, the white-label access-control remediation,
 orphaned-feature wiring, and the TypeScript workspace/strictness overhaul.
@@ -77,3 +81,10 @@ Then review with `git status` / `git diff` before committing, as always.
 - Mobile app navigator gap — most screens are built but never registered in `App.tsx`'s navigation stack; a real product-completion item, not a code defect.
 
 Full detail on the original security audit findings is in `SimTrace_Audit_Report.docx`, delivered earlier in this engagement.
+
+
+## Phase 4 — Lost-Device Reporting and Recovery
+
+The Phase 4 implementation adds the owner-authorized reporting and recovery lifecycle. See `docs/audit/PHASE-4-IMPLEMENTATION-REPORT.md`, `PHASE-4-TEST-REPORT.md`, `PHASE-4-SECURITY-VERIFICATION.md`, `PHASE-4-RECOVERY-LIFECYCLE.md` and `PHASE-4-PERMISSION-MATRIX.md`.
+
+**Certification remains blocked.** The backend/frontend dependencies are not installed in this runtime, runtime tests and production builds have not been executed, and private evidence, malware scanning and handset-control providers remain unconfigured. The API explicitly does not claim remote handset lock, location or wipe.

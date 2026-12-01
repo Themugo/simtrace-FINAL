@@ -115,10 +115,12 @@ function getTimezoneOffset(timezone: string): number {
 // ─────────────────────────────────────────────────────────────
 export async function sendSMS(phone: string | undefined, text: string): Promise<void> {
   try {
-    if (!process.env.AT_API_KEY || !phone) return;
+    if (!process.env.AT_API_KEY || !process.env.AT_USERNAME || !phone) {
+      throw new Error("SMS provider is not configured");
+    }
 
     const body = new URLSearchParams({
-      username: process.env.AT_USERNAME || "sandbox",
+      username: process.env.AT_USERNAME,
       to: phone,
       message: text,
       from: process.env.AT_SENDER_ID || "SimTrace",
@@ -136,13 +138,15 @@ export async function sendSMS(phone: string | undefined, text: string): Promise<
 
     const json = await res.json();
 
-    if (!res.ok) {
-      log.error({ status: res.status, response: json }, "[SMS] Failed");
-    } else {
-      log.info({ phone }, "[SMS] Sent");
-    }
+    if (!res.ok) throw new Error(`SMS provider rejected the request (${res.status})`);
+    const recipients = json?.SMSMessageData?.Recipients;
+    if (!Array.isArray(recipients) || recipients.length === 0) throw new Error("SMS provider returned no recipient status");
+    const accepted = recipients.some((recipient: any) => [100, 101, 102].includes(Number(recipient.statusCode)));
+    if (!accepted) throw new Error("SMS provider did not accept the recipient");
+    log.info({ status: "provider_accepted" }, "SMS submitted to provider");
   } catch (err) {
-    log.error({ err }, "sendSMS error");
+    log.error({ error: err instanceof Error ? err.message : "unknown" }, "SMS submission failed");
+    throw err;
   }
 }
 
@@ -151,7 +155,9 @@ export async function sendSMS(phone: string | undefined, text: string): Promise<
 // ─────────────────────────────────────────────────────────────
 export async function sendEmail(to: string | undefined, subject: string, body: string): Promise<void> {
   try {
-    if (!process.env.SENDGRID_API_KEY || !to) return;
+    if (!process.env.SENDGRID_API_KEY || !to) {
+      throw new Error("Email provider is not configured");
+    }
 
     const html = buildAlertEmail(subject, body);
 
@@ -175,13 +181,11 @@ export async function sendEmail(to: string | undefined, subject: string, body: s
       }),
     });
 
-    if (!res.ok) {
-      log.error({ to, status: res.status }, "[Email] Failed");
-    } else {
-      log.info({ to }, "[Email] Sent");
-    }
+    if (!res.ok) throw new Error(`Email provider rejected the request (${res.status})`);
+    log.info({ status: "provider_accepted" }, "Email submitted to provider");
   } catch (err) {
-    log.error({ err }, "sendEmail error");
+    log.error({ error: err instanceof Error ? err.message : "unknown" }, "Email submission failed");
+    throw err;
   }
 }
 

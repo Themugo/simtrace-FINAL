@@ -40,21 +40,17 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       auth: { token },
     });
 
-    socket.on('alert', (alert: any) => {
-      const labels: Record<string, string> = {
-        blacklist_ping: '🚨 Blacklisted device detected',
-        sim_swap: '🔄 SIM swap detected',
-        location_jump: '⚡ Impossible location jump',
-        fraud_pattern: '🕵️ Fraud pattern detected',
-        theft_report: '📋 Theft report filed',
-      };
-      const msg = labels[alert.type] || '🔔 New security alert';
-      add(`${msg} — IMEI ${alert.imei}`, 'danger', 8000);
+    socket.on('notification', (notification: any) => {
+      if (notification?.title && notification?.message) add(`${notification.title}: ${notification.message}`, notification.priority === 'critical' ? 'danger' : 'info', 8000);
     });
 
-    socket.on('location_update', (data: any) => {
-      if (data.status === 'stolen' || data.status === 'blacklisted') {
-        add(`📡 Stolen device active — IMEI ${data.imei}`, 'warning', 6000);
+    socket.on('realtime_event', (event: any) => {
+      const data = event?.payload || {};
+      if (event?.eventType === 'INTELLIGENCE_ALERT_CREATED') {
+        add(`Security intelligence alert: ${String(data.alertType || 'risk event')} · ${String(data.entityId || 'entity')}`, event.severity === 'critical' ? 'danger' : 'warning', 8000);
+      }
+      if (event?.eventType === 'DEVICE_LOCATION_UPDATED' && (data.status === 'stolen' || data.status === 'blacklisted')) {
+        add(`Authorized device location event: ${String(data.imei || 'device')} · ${String(data.status)}`, 'warning', 6000);
       }
     });
 

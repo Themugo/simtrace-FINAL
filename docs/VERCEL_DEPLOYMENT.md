@@ -1,12 +1,15 @@
 # Vercel Deployment Guide
 
+> **Current configuration notice (27 November 2026):** This repository's active frontend is Vite/React, not Next.js. Use the Vite framework preset, `npm run build`, and `dist` output. The root npm lockfile is currently inconsistent, so do not deploy until `package-lock.json` has been regenerated and a clean `npm ci` + build passes.
+
+
 This guide walks through deploying the SimTrace frontend to Vercel.
 
 ## Prerequisites
 
 - Vercel account (sign up at https://vercel.com)
 - Git repository with the SimTrace frontend code
-- Backend API URL (from Railway deployment)
+- Backend API URL (from Render deployment)
 
 ## Step 1: Create a Vercel Account
 
@@ -30,11 +33,11 @@ This guide walks through deploying the SimTrace frontend to Vercel.
 
 ## Step 3: Configure Build Settings
 
-Vercel will automatically detect the Next.js project. Verify the build settings:
+Vercel must use the Vite frontend configured in `vercel.json`. Verify the build settings:
 
 ### Framework Preset
 ```
-Next.js
+Vite
 ```
 
 ### Root Directory
@@ -49,13 +52,15 @@ npm run build
 
 ### Output Directory
 ```
-.next
+dist
 ```
 
 ### Install Command
 ```bash
-npm install
+npm ci
 ```
+
+The root lockfile must be regenerated from `package.json` before this install command can be certified.
 
 ## Step 4: Configure Environment Variables
 
@@ -63,16 +68,13 @@ Navigate to your project settings and add the following environment variables:
 
 ### API Configuration
 ```bash
-NEXT_PUBLIC_API_URL=https://your-backend.railway.app
+VITE_API_URL=https://simtrace-backend.onrender.com
+VITE_SOCKET_URL=https://simtrace-backend.onrender.com
+VITE_STRIPE_PUBLISHABLE_KEY=pk_live_replace_me
+VITE_VAPID_PUBLIC_KEY=replace_with_public_vapid_key
 ```
 
-### Optional Variables
-```bash
-NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN=<your-mapbox-token>
-NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=<your-google-maps-key>
-```
-
-**Note:** Variables prefixed with `NEXT_PUBLIC_` are exposed to the browser. Never put secrets in these variables.
+**Note:** These Vite-prefixed variables are exposed to the browser. Never put server secrets in them.
 
 ## Step 5: Deploy the Application
 
@@ -101,21 +103,21 @@ NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=<your-google-maps-key>
 1. Navigate to your project settings
 2. Click "Domains"
 3. Click "Add Domain"
-4. Enter your custom domain (e.g., `app.simtrace.com`)
+4. Enter your custom domain (e.g., `simtrace.site`)
 5. Click "Add"
 
 ### Configure DNS
 
 Vercel will provide DNS records to add:
 
-**For root domain (simtrace.com):**
+**For root domain (simtrace.site):**
 ```
 Type: A
 Name: @
 Value: 76.76.21.21
 ```
 
-**For subdomain (app.simtrace.com):**
+**For subdomain (simtrace.site):**
 ```
 Type: CNAME
 Name: app

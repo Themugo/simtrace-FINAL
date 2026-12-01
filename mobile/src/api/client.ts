@@ -4,7 +4,12 @@ import Constants from 'expo-constants';
 import * as SecureStore from 'expo-secure-store';
 import { offlineModeService } from '../services/offlineMode';
 
-const API_URL = Constants.expoConfig?.extra?.apiUrl || 'http://localhost:3000/api';
+const API_URL = Constants.expoConfig?.extra?.apiUrl || 'http://localhost:4000/api';
+
+// Financial and authorization-sensitive requests must never be served from stale
+// cache or queued for automatic replay while offline. The backend remains authoritative.
+const isSensitiveEndpoint = (url: string = '') =>
+  /\/(commercial|payments?|refunds?|checkout|billing|auth|sessions?|family-safety|devices?|location|tracking|institutional|evidence|ai-intelligence|recovery|alerts?|notifications?|consents?)(\/|\?|$)/i.test(url);
 
 class ApiClient {
   private client: AxiosInstance;
@@ -15,6 +20,7 @@ class ApiClient {
       timeout: 30000,
       headers: {
         'Content-Type': 'application/json',
+        'X-Client-Platform': 'mobile',
       },
     });
 
@@ -44,7 +50,7 @@ class ApiClient {
     this.client.interceptors.response.use(
       (response) => {
         // Cache GET requests for offline access
-        if (response.config.method?.toUpperCase() === 'GET') {
+        if (response.config.method?.toUpperCase() === 'GET' && !isSensitiveEndpoint(response.config.url)) {
           const cacheKey = response.config.url || '';
           offlineModeService.cacheData(cacheKey, response.data);
         }
@@ -64,7 +70,7 @@ class ApiClient {
           const endpoint = error.config.url || '';
 
           // For GET requests, try to return cached data
-          if (method === 'GET') {
+          if (method === 'GET' && !isSensitiveEndpoint(endpoint)) {
             const cachedData = await offlineModeService.getCachedData(endpoint);
             if (cachedData) {
               console.log(`Returning cached data for: ${endpoint}`);
@@ -73,7 +79,7 @@ class ApiClient {
           }
 
           // Queue non-GET requests for later sync
-          if (method !== 'GET') {
+          if (method !== 'GET' && !isSensitiveEndpoint(endpoint)) {
             console.log(`Queueing offline request: ${method} ${endpoint}`);
             await offlineModeService.queueRequest(method, endpoint, error.config.data);
           }
@@ -88,8 +94,8 @@ class ApiClient {
     return this.client;
   }
 
-  public setAuthToken(token: string) {
-    SecureStore.setItemAsync('authToken', token);
+  public async setAuthToken(token: string): Promise<void> {
+    await SecureStore.setItemAsync('authToken', token);
   }
 
   public async clearAuthToken() {
@@ -102,10 +108,11 @@ class ApiClient {
       const response = await this.client.get(url);
       return response.data;
     } catch (error) {
-      // If offline, return cached data
-      const cachedData = await offlineModeService.getCachedData(url);
-      if (cachedData) {
-        return cachedData;
+      // Never return cached data for authorization, location, evidence, family,
+      // institutional, AI or financial workflows. These require fresh server state.
+      if (!isSensitiveEndpoint(url)) {
+        const cachedData = await offlineModeService.getCachedData(url);
+        if (cachedData) return cachedData;
       }
       throw error;
     }

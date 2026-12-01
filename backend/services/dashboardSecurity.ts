@@ -2,12 +2,16 @@
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import { sendSMS, sendEmail } from "./notify.js";
+import { sendTwilioSms, twilioConfigured } from "./twilio.js";
 
 // Keyed, deterministic hash for single-use verification secrets so they can be
 // matched via findOne while never stored in plaintext (enforcement pass).
-const SECRET_HASH_KEY = process.env.SECRET_HASH_KEY || process.env.JWT_SECRET || "simtrace-dev-secret-hash";
 function hashSecret(value: string): string {
-  return crypto.createHmac("sha256", SECRET_HASH_KEY).update(String(value)).digest("hex");
+  const secret = process.env.SECRET_HASH_KEY;
+  if (!secret || Buffer.byteLength(secret, "utf8") < 32) {
+    throw new Error("SECRET_HASH_KEY must be configured with at least 32 bytes before security secrets can be stored or verified");
+  }
+  return crypto.createHmac("sha256", secret).update(String(value)).digest("hex");
 }
 import {
   OfficialEmail,
@@ -128,11 +132,15 @@ export async function createOfficialEmail(data: DashboardInput) {
     updatedBy: data.createdBy,
   });
 
-  // Deliver the verification token to the official email (SendGrid). Dev fallback
-  // logs it only when SENDGRID_API_KEY is unset, so local testing still works.
-  await sendEmail(String(data.officialEmail), "SimTrace — verify your official email",
-    `Your SimTrace official-email verification token is: ${verificationToken}\nIf you did not request this, ignore this message.`);
-  if (process.env.NODE_ENV !== "production" && !process.env.SENDGRID_API_KEY) console.log(`[dev] OfficialEmail ${data.officialEmail} verification token: ${verificationToken}`);
+  // No development fallback may disclose verification tokens. If delivery fails,
+  // remove the pending record so the caller cannot mistake it for a usable invite.
+  try {
+    await sendEmail(String(data.officialEmail), "SIMTRACE — verify your official email",
+      `Your SIMTRACE official-email verification token is: ${verificationToken}\nIf you did not request this, ignore this message.`);
+  } catch {
+    await OfficialEmail.deleteOne({ _id: officialEmail._id });
+    throw new Error("Official email verification could not be submitted to the email provider");
+  }
 
   return officialEmail;
 }
@@ -199,6 +207,10 @@ export async function createSecurityOtp(data: DashboardInput) {
   const otpId = `otp_${crypto.randomBytes(16).toString("hex")}`;
   const otpNumber = generateOtpNumber();
 
+  const canSendSms = Boolean(data.phoneNumber && ((process.env.AT_API_KEY && process.env.AT_USERNAME) || twilioConfigured()));
+  const canSendEmail = Boolean(data.officialEmail && process.env.SENDGRID_API_KEY);
+  if (!canSendSms && !canSendEmail) throw new Error("No configured verification delivery channel is available");
+
   const securityOtp = await SecurityOtp.create({
     ...data,
     otpId,
@@ -207,12 +219,20 @@ export async function createSecurityOtp(data: DashboardInput) {
     updatedBy: data.createdBy,
   });
 
-  // Deliver the OTP over the holder's secure channels (SMS + official email).
-  const otpMsg = `SimTrace security OTP: ${otpNumber}. Do not share this code.`;
-  if (data.phoneNumber)   await sendSMS(String(data.phoneNumber), otpMsg);
-  if (data.officialEmail) await sendEmail(String(data.officialEmail), "SimTrace — security OTP", otpMsg);
-  if (process.env.NODE_ENV !== "production" && !process.env.AT_API_KEY && !process.env.SENDGRID_API_KEY) console.log(`[dev] Security OTP for ${data.holderName}: ${otpNumber}`);
+  const otpMsg = `SIMTRACE security verification code: ${otpNumber}. Do not share this code.`;
+  const deliveries: Promise<unknown>[] = [];
+  if (canSendSms) {
+    deliveries.push(process.env.AT_API_KEY && process.env.AT_USERNAME
+      ? sendSMS(String(data.phoneNumber), otpMsg)
+      : sendTwilioSms(String(data.phoneNumber), otpMsg).then((accepted) => { if (!accepted) throw new Error("SMS provider rejected the message"); }));
+  }
+  if (canSendEmail) deliveries.push(sendEmail(String(data.officialEmail), "SIMTRACE — security verification", otpMsg));
 
+  const deliveryResults = await Promise.allSettled(deliveries);
+  if (!deliveryResults.some((result) => result.status === "fulfilled")) {
+    await SecurityOtp.deleteOne({ _id: securityOtp._id });
+    throw new Error("Security verification could not be submitted to a configured provider");
+  }
   return securityOtp;
 }
 
@@ -265,10 +285,9 @@ export async function reportLostOtp(otpId: string, reportedBy: string) {
   );
   if (!otp) throw new Error("Security OTP not found");
   
-  // TODO: Notify security team about lost OTP
-  console.warn(`[DashboardSecurity] Lost OTP notification not implemented — OTP ${otpId} lost by ${reportedBy}`);
-  
-  return otp;
+  // This records the loss event only. No security-team notification provider is
+  // connected here, so the response explicitly reports that notification is pending.
+  return { ...otp.toObject(), notificationState: "not_configured" };
 }
 
 function generateOtpNumber(): string {
@@ -279,7 +298,7 @@ function generateOtpNumber(): string {
 // ── Password Reset Workflow ─────────────────────────────────────────────────────────
 export async function initiatePasswordReset(data: DashboardInput) {
   const requestId = `pr_${crypto.randomBytes(16).toString("hex")}`;
-  const verificationCode = crypto.randomBytes(6).toString("hex").toUpperCase();
+  const verificationCode = crypto.randomInt(100000, 1000000).toString();
   const verificationExpiresAt = new Date(Date.now() + 30 * 60 * 1000); // 30 minutes
 
   // Verify requester has official email or OTP
@@ -302,15 +321,18 @@ export async function initiatePasswordReset(data: DashboardInput) {
     updatedBy: data.requesterId,
   });
 
-  // Deliver the password-reset code to the requester's email (SendGrid).
-  if (requesterEmail) {
-    await sendEmail(requesterEmail, "SimTrace — password reset code",
-      `Your SimTrace password-reset verification code is: ${verificationCode}\nIf you did not request this, contact your administrator.`);
-    if (process.env.NODE_ENV !== "production" && !process.env.SENDGRID_API_KEY) console.log(`[dev] Password-reset code: ${verificationCode}`);
+  // Deliver the password-reset code only to the verified official email address.
+  if (!requesterEmail?.officialEmail || !process.env.SENDGRID_API_KEY) {
+    await PasswordResetRequest.updateOne({ requestId }, { $set: { status: "delivery_failed" } });
+    throw new Error("A configured official email channel is required for password reset");
   }
-
-  // TODO: Send notification via official channels
-  console.warn(`[DashboardSecurity] Official notification not sent for password reset ${requestId}`);
+  try {
+    await sendEmail(requesterEmail.officialEmail, "SIMTRACE — password reset code",
+      `Your SIMTRACE password-reset verification code is: ${verificationCode}\nIf you did not request this, contact your administrator.`);
+  } catch {
+    await PasswordResetRequest.updateOne({ requestId }, { $set: { status: "delivery_failed" } });
+    throw new Error("Password-reset code could not be submitted to the email provider");
+  }
   getIO().to(`user:${data.userId}`).emit("password_reset_initiated", {
     requestId,
     requesterId: data.requesterId,

@@ -1,0 +1,38 @@
+[
+  {
+    "name": "valid exact facts",
+    "passed": true
+  },
+  {
+    "name": "missing callback receipt rejected",
+    "passed": true
+  },
+  {
+    "name": "missing original receipt rejected",
+    "passed": true
+  },
+  {
+    "name": "mismatched receipt rejected",
+    "passed": true
+  },
+  {
+    "name": "missing amount rejected",
+    "passed": true
+  },
+  {
+    "name": "fractional KES rejected",
+    "passed": true
+  },
+  {
+    "name": "amount mismatch rejected",
+    "passed": true
+  },
+  {
+    "name": "non-success result rejected",
+    "passed": true
+  },
+  {
+    "name": "fractional minor-unit amount rejected",
+    "passed": true
+  }
+]

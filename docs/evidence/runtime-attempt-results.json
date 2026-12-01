@@ -1,0 +1,82 @@
+[
+  {
+    "task": "root npm ci --offline --ignore-scripts",
+    "status": "BLOCKED",
+    "reason": "ENOTCACHED: @google/genai metadata/package not in offline cache; root manifest/lock mismatch."
+  },
+  {
+    "task": "backend npm ci --offline --ignore-scripts",
+    "status": "BLOCKED",
+    "reason": "ENOTCACHED: @types/pg not in offline cache; backend manifest/lock mismatch."
+  },
+  {
+    "task": "root npm test",
+    "status": "BLOCKED",
+    "reason": "vitest executable unavailable."
+  },
+  {
+    "task": "backend npm test",
+    "status": "BLOCKED",
+    "reason": "vitest executable unavailable."
+  },
+  {
+    "task": "root npm run build",
+    "status": "BLOCKED",
+    "reason": "vite executable unavailable."
+  },
+  {
+    "task": "backend npm run build",
+    "status": "BLOCKED",
+    "reason": "TypeScript build blocked by missing @types/node."
+  },
+  {
+    "task": "root tsc --noEmit",
+    "status": "BLOCKED",
+    "reason": "Missing React/Next/Node/Vitest and other dependency type declarations; full semantic typecheck not possible."
+  },
+  {
+    "task": "backend tsc --noEmit",
+    "status": "BLOCKED",
+    "reason": "Missing @types/node; dependencies not installed."
+  },
+  {
+    "task": "npm audit --offline root/backend",
+    "status": "PARTIAL",
+    "reason": "Both returned 0 advisories against cached lock data, but lockfiles do not fully represent manifests; not authoritative full SCA."
+  },
+  {
+    "task": "database runtime migrations/RLS/tenant tests",
+    "status": "BLOCKED",
+    "reason": "No Docker, PostgreSQL, MongoDB or Redis service."
+  },
+  {
+    "task": "browser E2E",
+    "status": "BLOCKED",
+    "reason": "Node Playwright runner/browser binaries unavailable."
+  },
+  {
+    "task": "Android/iOS builds and device tests",
+    "status": "BLOCKED",
+    "reason": "No Android SDK/ADB, Xcode/macOS or physical devices."
+  },
+  {
+    "task": "k6 load/stress/soak tests",
+    "status": "BLOCKED",
+    "reason": "k6 executable and isolated staging target/token unavailable."
+  },
+  {
+    "task": "independent penetration test/DAST",
+    "status": "NOT_PERFORMED",
+    "reason": "No independent assessor engagement or authorized staging target supplied."
+  },
+  {
+    "task": "provider sandbox tests",
+    "status": "BLOCKED",
+    "reason": "No Daraja/Stripe credentials or bank sandbox access."
+  },
+  {
+    "task": "professional legal/privacy/tax/accounting approval",
+    "status": "PENDING",
+    "reason": "No signed external professional approvals supplied."
+  }
+]

@@ -1,3 +1,5 @@
+> **Architecture notice — 27 November 2026:** Treat provider-specific instructions below as historical unless they match the current Vite + modular Express/Mongoose deployment configuration in `docs/architecture/ARCHITECTURE-DECISION-RECORD-001.md`. Redis and durable queue adapters are not implemented in the active backend despite the infrastructure variables.
+
 # Infrastructure Setup Guide
 
 This guide provides step-by-step instructions for setting up the production infrastructure for SimTrace.
@@ -258,9 +260,9 @@ SENTRY_PROJECT=your-project
 
 1. Go to Vercel Dashboard → Your Project → Settings → Environment Variables
 2. Add frontend-specific variables:
-   - `NEXT_PUBLIC_API_URL`
-   - `NEXT_PUBLIC_SOCKET_URL`
-   - `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`
+   - `VITE_API_URL`
+   - `VITE_SOCKET_URL`
+   - `VITE_STRIPE_PUBLISHABLE_KEY`
    - `NEXT_PUBLIC_SENTRY_DSN`
    - `SENTRY_ORG`
    - `SENTRY_PROJECT`

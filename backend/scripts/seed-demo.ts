@@ -1,6 +1,7 @@
 // scripts/seed-demo.ts — Run once: node scripts/seed-demo.ts
 // Creates a fully operational demo environment for SimTrace
 import mongoose from "mongoose";
+import { Device } from "../src/models/device.model.js";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import dotenv from "dotenv";
@@ -44,7 +45,6 @@ await mongoose.connect(MONGO_URI);
 console.log("Connected to MongoDB");
 
 const User         = mongoose.model("User",         mongoose.models.User?.schema         || new mongoose.Schema({ name:String, email:{type:String,unique:true}, passwordHash:String, role:String, phone:String, apiKey:String, createdAt:{type:Date,default:Date.now} }));
-const Device       = mongoose.model("Device",       mongoose.models.Device?.schema       || new mongoose.Schema({ imei:{type:String,unique:true}, make:String, model:String, owner:mongoose.Schema.Types.ObjectId, status:{type:String,default:"active"}, lastSeen:Date, fingerprint:Object, createdAt:{type:Date,default:Date.now} }));
 const Ping         = mongoose.model("Ping",         mongoose.models.Ping?.schema         || new mongoose.Schema({ imei:String, lat:Number, lng:Number, simIccid:String, networkOp:String, ipAddress:String, ts:{type:Date,default:Date.now} }));
 const Alert        = mongoose.model("Alert",        mongoose.models.Alert?.schema        || new mongoose.Schema({ imei:String, type:String, payload:Object, narrative:String, read:{type:Boolean,default:false}, ts:{type:Date,default:Date.now} }));
 const TheftReport  = mongoose.model("TheftReport",  mongoose.models.TheftReport?.schema  || new mongoose.Schema({ imei:String, reportedBy:mongoose.Schema.Types.ObjectId, description:String, policeRef:String, status:{type:String,default:"open"}, createdAt:{type:Date,default:Date.now} }));

@@ -1,10 +1,12 @@
+> **Launch gate notice — 27 November 2026:** This checklist is a historical plan, not authorization to launch. Current Phase 0 source audit found an unresolved root lockfile, incomplete active API coverage, disabled modular login pending persisted auth migration, unverified credentials/deployment and incomplete realtime contracts. Do not run production seed steps or enable payments/tracking until the current defect register and legal/security gates are closed. The active frontend is Vite at repository root; the active backend is `backend/src/` and health is `/api/health`.
+
 # SimTrace Production Launch Checklist
 
 ## Stage 1 — Accounts & Keys (30 min)
 
 - [ ] **MongoDB Atlas** — create M10+ cluster (not M0 for production)
   - Create DB user: `simtrace_prod` with strong password
-  - Network access: allow Railway egress IPs (or use VPC peering)
+  - Network access: allow the configured Render egress IPs (or use VPC peering)
   - Connection string format: `mongodb+srv://simtrace_prod:<password>@cluster.mongodb.net/simtrace?retryWrites=true&w=majority`
 
 - [ ] **Anthropic API** — get key from https://console.anthropic.com
@@ -29,13 +31,13 @@
   - Webhook endpoint: `https://api.simtrace.site/api/billing/stripe-webhook`
   - Events: `payment_intent.succeeded`, `payment_intent.payment_failed`
 
-## Stage 2 — Backend → Railway (20 min)
+## Stage 2 — Backend → Render / Railway (20 min)
 
 1. Push code to GitHub: `git push origin main`
 
-2. Railway dashboard → New Project → Deploy from GitHub → select repo
+2. Render dashboard → New Web Service → select repo
    - Set root directory: `backend/`
-   - Railway auto-detects `Dockerfile`
+   - Use `npm ci && npm run build` and `npm run start:prod` (or the included backend Dockerfile)
 
 3. Add environment variables (Settings → Variables):
 
@@ -45,7 +47,6 @@ MONGO_URI=mongodb+srv://...
 JWT_SECRET=<generate: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))">
 ALLOWED_ORIGINS=https://simtrace.site,https://www.simtrace.site
 FRONTEND_URL=https://simtrace.site
-TRACK_REQUIRE_AUTH=true
 ANTHROPIC_API_KEY=sk-ant-...
 MPESA_ENV=production
 MPESA_CONSUMER_KEY=...
@@ -62,33 +63,29 @@ AT_USERNAME=simtrace
 AT_SENDER_ID=SimTrace
 ```
 
-4. Generate a custom domain: `api.simtrace.site` → point to Railway URL
+4. Generate a custom domain: `api.simtrace.site` → point to the Render service URL
 
-5. Verify: `curl https://api.simtrace.site/health`
-   Expected: `{"status":"ok","env":"production"}`
+5. Verify: `curl https://api.simtrace.site/api/health`
+   Expected: HTTP 200 with the minimal readiness response only when MongoDB is connected; otherwise HTTP 503.
 
-## Stage 3 — Stripe Webhook (5 min)
+## Stage 3 — Stripe Webhook (BLOCKED until callback API migration)
 
-```bash
-# On your local machine, point at production backend
-stripe listen --forward-to https://api.simtrace.site/api/billing/stripe-webhook
-# Copy the whsec_... value → STRIPE_WEBHOOK_SECRET in Railway
-```
-
-Or in Stripe Dashboard → Webhooks → Add endpoint → `https://api.simtrace.site/api/billing/stripe-webhook`
+The historical callback URL is not mounted by the current modular backend. Do not register a live webhook or accept payments until the billing callback route is migrated, signature verification is tested, and idempotency/reversal handling is certified.
 
 ## Stage 4 — Frontend → Vercel (10 min)
 
 1. Vercel dashboard → Import Project → select repo
-   - Set root directory: `frontend/`
-   - Framework: Next.js (auto-detected)
+   - Set root directory: `./`
+   - Framework: Vite
+   - Build output: `dist`
+   - Do not deploy until the root npm lockfile is regenerated and clean install/build passes
 
 2. Add environment variables:
 
 ```
-NEXT_PUBLIC_API_URL=https://api.simtrace.site
-NEXT_PUBLIC_SOCKET_URL=https://api.simtrace.site
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_live_...
+VITE_API_URL=https://api.simtrace.site
+VITE_SOCKET_URL=https://api.simtrace.site
+VITE_STRIPE_PUBLISHABLE_KEY=pk_live_...
 ```
 
 3. Add environment secrets in Vercel dashboard:
@@ -99,15 +96,9 @@ NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_live_...
 4. Custom domain: `simtrace.site` → point to Vercel
 5. Deploy → check https://simtrace.site
 
-## Stage 5 — Seed Production Data (5 min)
+## Stage 5 — Production Data Safety Gate
 
-```bash
-# Run from local machine with production MONGO_URI
-MONGO_URI="mongodb+srv://..." node backend/scripts/seed-demo.js
-
-# Then IMMEDIATELY change demo account passwords in the admin panel
-# Or remove seed accounts before going live to real users
-```
+**Do not run demo seed scripts against production.** The current Phase 0 audit has not certified persisted-user authentication, API route completeness or production data migration. Production data must be loaded only through an approved, reviewed migration process with a verified backup and rollback plan. Seed accounts and sample devices belong in isolated development/staging environments only.
 
 ## Stage 6 — GitHub Actions (2 min)
 
@@ -120,7 +111,7 @@ Push to `main` → GitHub Actions deploys automatically.
 
 ```bash
 # 1. Health check
-curl https://api.simtrace.site/health
+curl https://api.simtrace.site/api/health
 
 # 2. IMEI check (public endpoint)
 curl https://api.simtrace.site/api/imei/356938035643809
@@ -155,7 +146,7 @@ SSL is automatic on both Vercel and Railway.
 
 - Railway logs: real-time pino JSON logs
 - Set up **Logtail** (free tier): add `LOGTAIL_SOURCE_TOKEN` to Railway
-- Set up **UptimeRobot**: monitor `https://api.simtrace.site/health` every 1 min
+- Set up **UptimeRobot**: monitor `https://api.simtrace.site/api/health` every 1 min
 - Set up MongoDB Atlas alerts: CPU > 70%, connections > 80%
 - Stripe Dashboard: monitor payment success rate
 

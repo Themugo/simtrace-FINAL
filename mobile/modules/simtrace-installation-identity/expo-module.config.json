@@ -1,0 +1,5 @@
+{
+  "platforms": ["ios", "android"],
+  "ios": { "modules": ["SimtraceInstallationIdentityModule"] },
+  "android": { "modules": ["expo.modules.simtraceidentity.SimtraceInstallationIdentityModule"] }
+}

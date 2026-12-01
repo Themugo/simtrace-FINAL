@@ -1,0 +1,3 @@
+# Stage 1C Foundation Re-audit
+
+Foundation archive SHA-256 verified: `0ea8077e4cf9e3c2e03f4bb67beb113e17257aeeb73fc9f970af300f58199866`. ZIP integrity: 2,122 entries, no corrupt member. Active backend is an Express/TypeScript service using Mongoose, modular routes, workers and PostgreSQL commercial ledger. Provider startup previously mounted institutional and law-enforcement route modules alongside public routes. Existing authority data-plane connection is separate but institutional models remain default-connection bound. Stage 1C is PARTIALLY IMPLEMENTED; not sovereign, certified or operational.

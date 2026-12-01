@@ -1,3 +1,5 @@
+> **Architecture notice — 27 November 2026:** Next.js frontend and Railway instructions below are historical. The active frontend is Vite/React at repository root; the active backend is the modular Express/Mongoose service. Use `docs/architecture/ARCHITECTURE-DECISION-RECORD-001.md` for current architecture and verify provider configuration before applying any steps.
+
 # Infrastructure Setup Guide
 
 This guide walks through setting up the production infrastructure for SimTrace.
@@ -186,9 +188,9 @@ SENTRY_PROJECT=simtrace-backend
 
 ### Frontend (Vercel)
 ```
-NEXT_PUBLIC_API_URL=https://api.simtrace.site
-NEXT_PUBLIC_SOCKET_URL=https://api.simtrace.site
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=<stripe-live-publishable-key>
+VITE_API_URL=https://api.simtrace.site
+VITE_SOCKET_URL=https://api.simtrace.site
+VITE_STRIPE_PUBLISHABLE_KEY=<stripe-live-publishable-key>
 SENTRY_DSN=<sentry-frontend-dsn>
 SENTRY_ORG=<sentry-org>
 SENTRY_PROJECT=simtrace-frontend

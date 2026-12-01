@@ -1,0 +1,22 @@
+SimTrace INFRA-06 — Real Staging Certification & Production Deployment Gate
+
+Base: INFRA-04-05
+Scope: SimTrace only
+Sentinel integration: OUT OF SCOPE
+
+New controls:
+- supabase/migrations/20260917030000_infra06_index_correction.sql
+- scripts/infra06/staging-certify.mjs
+- scripts/infra06/rls-isolation.sql
+- scripts/infra06/rollback-release.sh
+- scripts/internal/validate-infra06-static.mjs
+- docs/INFRA-06-STAGING-CERTIFICATION.md
+- docs/INFRA-06-CERTIFICATION-STATUS.txt
+
+Deployment manifest updates:
+- backend/render.yaml
+- backend/railway.json
+
+Certification rule:
+Static validation is not a substitute for live staging certification.
+Production approval requires all mandatory INFRA-06 gates to pass in the real staging environment.

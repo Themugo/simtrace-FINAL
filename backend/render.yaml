@@ -1,22 +1,22 @@
-# Render Configuration for SimTrace Backend
-# This file configures the build and deployment process for Render
-
+# Alternative Render blueprint when the service root directory is set to backend/.
 services:
   - type: web
     name: simtrace-backend
     env: node
-    buildCommand: npm install && npm run build
-    startCommand: npm start
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start:prod
+    healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production
-      - key: MONGODB_URI
-        sync: false
-      - key: REDIS_HOST
-        sync: false
-      - key: REDIS_PORT
-        sync: false
-      - key: REDIS_PASSWORD
+      - key: PORT
+        value: 4000
+      - key: MONGO_URI
         sync: false
       - key: JWT_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
         sync: false

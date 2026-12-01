@@ -2,6 +2,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import * as SecureStore from 'expo-secure-store';
 import { authService } from '@api/auth';
+import NotificationService from '../../services/notificationService';
 
 interface AuthState {
   isAuthenticated: boolean;
@@ -61,6 +62,7 @@ export const verifyOtp = createAsyncThunk(
 );
 
 export const logout = createAsyncThunk('auth/logout', async () => {
+  await NotificationService.unregister().catch(() => undefined);
   await authService.logout();
   await SecureStore.deleteItemAsync('authToken');
   await SecureStore.deleteItemAsync('biometricEnabled');

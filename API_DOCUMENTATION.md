@@ -1,3 +1,5 @@
+> **API contract notice — 27 November 2026:** This document includes legacy API contracts. It is not a declaration that every endpoint is mounted in the active server. The active route contract is `docs/architecture/API-ROUTE-REGISTRY.md`; unmounted frontend API calls are inventoried in `docs/audit/FRONTEND-API-CONSUMER-RECONCILIATION.md`. Do not integrate against an endpoint until it appears in the active route registry and has an authorization/test contract.
+
 # SimTrace API Documentation
 
 ## Overview
@@ -615,9 +617,9 @@ const devices = await api.myDevices();
 ```
 
 ### Environment Variables
-- `NEXT_PUBLIC_API_URL` - Backend API URL
-- `NEXT_PUBLIC_SOCKET_URL` - WebSocket URL
-- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` - Stripe publishable key
+- `VITE_API_URL` - Backend API URL
+- `VITE_SOCKET_URL` - WebSocket URL
+- `VITE_STRIPE_PUBLISHABLE_KEY` - Stripe publishable key
 
 ---
 
@@ -627,3 +629,73 @@ For API support, contact:
 - Email: api@simtrace.site
 - Documentation: https://docs.simtrace.site
 - Status: https://status.simtrace.site
+
+## Phase 9 Notification APIs
+
+All routes below require an authenticated persisted account.
+
+- `GET /api/alerts?page=1&limit=20&unread=true` — current user's persistent inbox.
+- `GET /api/alerts/unread-count` — current user's unread count.
+- `PATCH /api/alerts/:id/read` — mark one of the current user's notifications read.
+- `PATCH /api/alerts/read-all` — mark current user's notifications read.
+- `POST /api/alerts/:id/acknowledge` — acknowledge an acknowledgement-required notification belonging to the current user.
+- `GET /api/notification-preferences` / `PUT /api/notification-preferences` — read/update channel, event-category and quiet-hour preferences. In-app is mandatory.
+- `GET /api/admin/notification-operations` — admin/super-admin operational summary.
+- `POST /api/admin/notification-outbox/:id/replay` — admin/super-admin controlled replay of a dead-letter event.
+
+## Administration and Commercial Operations (Phase 11)
+
+The canonical commercial API is mounted under `/api/commercial` in the active modular router. It requires a persisted authenticated account for all non-catalogue endpoints. Organization routes resolve the canonical PostgreSQL user from the existing persisted login identity, verify active organization membership, and accept `X-SimTrace-Organization-Id` only when membership is verified.
+
+| Method | Endpoint | Access / purpose |
+|---|---|---|
+| GET | `/api/commercial/catalog` | Public active plan catalogue; no account-specific information |
+| GET | `/api/commercial/access` | Persisted account; resolves platform roles and active organization memberships for UI access decisions |
+| GET | `/api/commercial/admin/overview` | Persisted Super Admin only; canonical counts and invoice/payment ledger totals |
+| GET | `/api/commercial/admin/plans` | Persisted platform commercial role |
+| POST | `/api/commercial/admin/plans` | Platform write role; creates an inactive plan |
+| POST | `/api/commercial/admin/plans/:id/activate` | Independent platform reviewer; creator cannot approve activation |
+| GET | `/api/commercial/admin/providers` | Persisted platform commercial role; provider onboarding state only |
+| POST | `/api/commercial/admin/providers` | Platform write role; creates disabled sandbox onboarding record, no credentials or live enablement |
+| GET/POST | `/api/commercial/admin/tax-rules` | Platform finance role; tax rules list or create inactive with legal reference |
+| POST | `/api/commercial/admin/tax-rules/:id/activate` | Independent reviewer; tax rule creator cannot approve their own rule |
+| POST | `/api/commercial/admin/billing-profiles/:organizationId/tax-review` | Platform finance role; records reviewed tax treatment and reference; still requires a matching active rule |
+| POST | `/api/commercial/admin/providers` | Platform write role; creates a disabled sandbox onboarding record, never stores provider secrets |
+| GET | `/api/commercial/admin/customers` | Persisted Super Admin only; organization directory |
+| GET | `/api/commercial/organization/plans` | Authenticated organization member |
+| GET | `/api/commercial/organization/subscription` | Authenticated organization member; subscription plus entitlement records |
+| GET | `/api/commercial/organization/device-limit` | Authenticated organization member; canonical device count and plan limit |
+| POST | `/api/commercial/organization/subscription/select` | Authenticated organization member; activates zero-priced plan or issues paid-plan invoice; no live charge |
+| GET | `/api/commercial/organization/invoices` | Organization-scoped invoice directory |
+| GET | `/api/commercial/organization/invoices/:id` | Organization-scoped invoice and line details |
+| GET | `/api/commercial/organization/payments` | Organization-scoped payment attempts |
+| GET/PUT | `/api/commercial/organization/billing-profile` | Organization-scoped billing profile |
+| POST | `/api/commercial/organization/checkout` | Sandbox only; idempotent pending attempt, never marks paid |
+| POST | `/api/commercial/organization/admin/invoices` | Organization commercial write role; issues immutable invoice |
+| GET | `/api/commercial/organization/admin/invoices` | Organization commercial read role |
+| POST | `/api/commercial/organization/admin/refunds` | Organization commercial write role; request only |
+| POST | `/api/commercial/organization/admin/refunds/:id/approve` | Independent approver; no provider transfer is implied |
+| GET | `/api/commercial/organization/admin/reconciliation/exceptions` | Organization commercial read role |
+
+All monetary values in the API and database are integer minor units. Currency-specific formatting is a presentation concern. `POST /subscription/select` requires a UUID `planId` and caller-supplied `idempotencyKey`; sandbox checkout requires an invoice UUID, provider `sandbox`, and idempotency key. Unsupported live provider requests return a fail-closed error.
+
+
+## Commercial Runtime Restoration endpoints
+
+The following authenticated commercial endpoints were added in the Commercial Runtime Restoration checkpoint. All organization billing routes are scoped by the authenticated organization context and persisted role checks.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/commercial/organization/admin/reconciliation/import` | Import provider settlement evidence and create match/mismatch exceptions. Does not alter payment attempts. |
+| POST | `/api/commercial/organization/admin/invoices/:id/credit-notes` | Request a credit note against an issued invoice. |
+| POST | `/api/commercial/organization/admin/credit-notes/:approvalId/approve` | Independently approve and issue an immutable credit note. |
+| POST | `/api/commercial/support-access/request` | Platform support staff request time-limited read-only commercial access. |
+| POST | `/api/commercial/support-access/:id/approve` | Organization owner/admin approves the support request. |
+| POST | `/api/commercial/support-access/:id/revoke` | Organization owner/admin revokes active support access. |
+| GET | `/api/commercial/support-access/:id/billing-summary` | Approved support user retrieves only the authorized commercial billing data. |
+
+The recurring renewal invoice sweep is an external scheduler command, not an HTTP endpoint:
+
+`cd backend && npm run commercial:renewals`
+
+Live provider callbacks, refunds, reversals and production payment activation are not certified by these endpoints.

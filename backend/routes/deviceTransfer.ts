@@ -35,7 +35,7 @@ router.post("/", authenticate, async (req: AuthRequest, res: Response, next: Nex
       fromUserId: z.string(),
       toUserId: z.string(),
       transferType: z.enum(["gift", "sale", "inheritance"]),
-      transferDate: z.date(),
+      transferDate: z.coerce.date(),
       salePrice: z.number().optional(),
       currency: z.string().optional(),
       paymentMethod: z.string().optional(),
@@ -52,7 +52,7 @@ router.post("/", authenticate, async (req: AuthRequest, res: Response, next: Nex
   }
 });
 
-router.post("/:transferId/accept", authenticate, requireRecordOwner({ model: DeviceTransfer, idParam: "transferId", ownerFields: ["userId", "toUserId"] }), async (req: AuthRequest, res: Response, next: NextFunction) => {
+router.post("/:transferId/accept", authenticate, requireRecordOwner({ model: DeviceTransfer, idParam: "transferId", ownerFields: ["fromUserId", "userId", "toUserId"] }), async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const { transferId } = req.params;
     const transfer = await acceptDeviceTransfer(transferId as string, req.user!.id);
@@ -60,7 +60,7 @@ router.post("/:transferId/accept", authenticate, requireRecordOwner({ model: Dev
   } catch (err) { next(err); }
 });
 
-router.post("/:transferId/confirm", authenticate, requireRecordOwner({ model: DeviceTransfer, idParam: "transferId", ownerFields: ["userId", "toUserId"] }), async (req: AuthRequest, res: Response, next: NextFunction) => {
+router.post("/:transferId/confirm", authenticate, requireRecordOwner({ model: DeviceTransfer, idParam: "transferId", ownerFields: ["fromUserId", "userId", "toUserId"] }), async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const { transferId } = req.params;
     const transfer = await confirmDeviceTransfer(transferId as string, req.user!.id);
@@ -68,7 +68,7 @@ router.post("/:transferId/confirm", authenticate, requireRecordOwner({ model: De
   } catch (err) { next(err); }
 });
 
-router.post("/:transferId/cancel", authenticate, requireRecordOwner({ model: DeviceTransfer, idParam: "transferId", ownerFields: ["userId", "toUserId"] }), async (req: AuthRequest, res: Response, next: NextFunction) => {
+router.post("/:transferId/cancel", authenticate, requireRecordOwner({ model: DeviceTransfer, idParam: "transferId", ownerFields: ["fromUserId", "userId", "toUserId"] }), async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const schema = z.object({
       reason: z.string(),
@@ -84,7 +84,7 @@ router.post("/:transferId/cancel", authenticate, requireRecordOwner({ model: Dev
   }
 });
 
-router.post("/:transferId/dispute", authenticate, requireRecordOwner({ model: DeviceTransfer, idParam: "transferId", ownerFields: ["userId", "toUserId"] }), async (req: AuthRequest, res: Response, next: NextFunction) => {
+router.post("/:transferId/dispute", authenticate, requireRecordOwner({ model: DeviceTransfer, idParam: "transferId", ownerFields: ["fromUserId", "userId", "toUserId"] }), async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const schema = z.object({
       reason: z.string(),
@@ -116,7 +116,7 @@ router.post("/:transferId/resolve", authenticate, requireRole("admin", "super_ad
   }
 });
 
-router.get("/:transferId", authenticate, requireRecordOwner({ model: DeviceTransfer, idParam: "transferId", ownerFields: ["userId", "toUserId"] }), async (req: AuthRequest, res: Response, next: NextFunction) => {
+router.get("/:transferId", authenticate, requireRecordOwner({ model: DeviceTransfer, idParam: "transferId", ownerFields: ["fromUserId", "userId", "toUserId"] }), async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const { transferId } = req.params;
     const transfer = await getDeviceTransfer(transferId as string);
@@ -148,7 +148,7 @@ router.get("/pending/:userId", authenticate, requireSelfOrAdmin("userId"), async
   } catch (err) { next(err); }
 });
 
-router.get("/disputed", authenticate, async (_req: AuthRequest, res: Response, next: NextFunction) => {
+router.get("/disputed", authenticate, requireRole("admin", "super_admin"), async (_req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const transfers = await getDisputedTransfers();
     res.json({ transfers, count: transfers.length });

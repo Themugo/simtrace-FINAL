@@ -1,0 +1,188 @@
+{
+  "ranAt": "2026-12-01T07:23:42.429Z",
+  "environment": "Chrome headless + Vite production build; MOCKED persistence and auth",
+  "passed": 36,
+  "failed": 0,
+  "results": [
+    {
+      "name": "Installation key created in browser and registered (proof of possession)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Browser private key is non-extractable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Invalid Luhn IMEI blocks submission client-side",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "IMEI recorded with honest verification notice",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Enrollment completed at server-computed L1 (web cannot attest)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Raw IMEI never rendered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "No 'fully protected' claim",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Security dashboard shows this browser's installation and verifies the hash-chained history",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Dashboard shows level, integrity and capability sections",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Responsive /devices/security @320px: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "Responsive /devices/security @320px: bottom navigation cannot obscure content",
+      "ok": true,
+      "detail": "fixed-bottom=71px, reserved=112px"
+    },
+    {
+      "name": "Responsive /devices/enroll @320px: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "Responsive /devices/enroll @320px: bottom navigation cannot obscure content",
+      "ok": true,
+      "detail": "fixed-bottom=71px, reserved=112px"
+    },
+    {
+      "name": "Responsive /devices/security @360px: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "Responsive /devices/security @360px: bottom navigation cannot obscure content",
+      "ok": true,
+      "detail": "fixed-bottom=71px, reserved=112px"
+    },
+    {
+      "name": "Responsive /devices/enroll @360px: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "Responsive /devices/enroll @360px: bottom navigation cannot obscure content",
+      "ok": true,
+      "detail": "fixed-bottom=71px, reserved=112px"
+    },
+    {
+      "name": "Responsive /devices/security @390px: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "Responsive /devices/security @390px: bottom navigation cannot obscure content",
+      "ok": true,
+      "detail": "fixed-bottom=71px, reserved=112px"
+    },
+    {
+      "name": "Responsive /devices/enroll @390px: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "Responsive /devices/enroll @390px: bottom navigation cannot obscure content",
+      "ok": true,
+      "detail": "fixed-bottom=71px, reserved=112px"
+    },
+    {
+      "name": "Responsive /devices/security @430px: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "Responsive /devices/security @430px: bottom navigation cannot obscure content",
+      "ok": true,
+      "detail": "fixed-bottom=71px, reserved=112px"
+    },
+    {
+      "name": "Responsive /devices/enroll @430px: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "Responsive /devices/enroll @430px: bottom navigation cannot obscure content",
+      "ok": true,
+      "detail": "fixed-bottom=71px, reserved=112px"
+    },
+    {
+      "name": "Responsive /devices/security @768px: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "Responsive /devices/security @768px: bottom navigation cannot obscure content",
+      "ok": true,
+      "detail": "fixed-bottom=71px, reserved=96px"
+    },
+    {
+      "name": "Responsive /devices/enroll @768px: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "Responsive /devices/enroll @768px: bottom navigation cannot obscure content",
+      "ok": true,
+      "detail": "fixed-bottom=71px, reserved=96px"
+    },
+    {
+      "name": "Responsive /devices/security @1280px: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "Responsive /devices/security @1280px: bottom navigation cannot obscure content",
+      "ok": true,
+      "detail": "fixed-bottom=71px, reserved=96px"
+    },
+    {
+      "name": "Responsive /devices/enroll @1280px: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "name": "Responsive /devices/enroll @1280px: bottom navigation cannot obscure content",
+      "ok": true,
+      "detail": "fixed-bottom=71px, reserved=96px"
+    },
+    {
+      "name": "Admin oversight shows aggregates and unconfigured integrations honestly",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Admin oversight exposes no identifiers",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "No uncaught page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

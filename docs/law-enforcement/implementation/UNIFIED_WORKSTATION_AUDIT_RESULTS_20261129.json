@@ -1,0 +1,21 @@
+{
+  "static_audit_passes": 51,
+  "static_audit_failures": 0,
+  "audits": [
+    {
+      "name": "law-enforcement-stage0",
+      "exit_code": 0,
+      "output": "PASS provider API excludes law-enforcement routes while authority shell remains fail-closed\nPASS hierarchy service exists for reuse\nPASS GovernanceUnit already models station hierarchy\nPASS officer identity model already exists\nPASS investigation case uses canonical opaque Device reference\nPASS investigation case uses opaque originating incident reference\nPASS hierarchy service is not yet mounted in law-enforcement routes\nPASS adoption service deliberately keeps operational access disabled\nPASS law-enforcement frontend uses unified non-operational workstation\nPASS police dashboard is a compatibility alias to unified workstation\nPASS no station-specific profile model currently exists\nPASS authority connection factory exists but full model cutover remains incomplete\nPASS no provider isolation test suite currently exists\nPASS Stage 0 audit report exists\nRESULT 14/14 passed\n"
+    },
+    {
+      "name": "law-enforcement-stage1",
+      "exit_code": 0,
+      "output": "PASS dedicated authority Mongoose connection uses createConnection\nPASS authority connection enforces TLS\nPASS authority connection verifies expected database name\nPASS authority connection is separate from default Mongoose connection\nPASS provider runtime rejects authority-only credentials\nPASS authority runtime fails closed until model cutover\nPASS provider telemetry uses strict allowlist\nPASS provider startup invokes sovereignty guard\nPASS KMS interface has no provider-held fallback key\nPASS in-memory key provider explicitly test-only\nPASS authority evidence storage fails closed without adapter\nPASS authority object key blocks traversal\nPASS migration manifest generator is source-inventory only\nPASS architecture documents current unbound model limitation\nPASS data inventory records unmigrated models honestly\nPASS threat model includes malicious software supply-chain risk\nPASS provider deployment mode is default in env example\nPASS adoption release gate remains disabled\nPASS authority investigation case uses canonical opaque Device reference\nPASS no production migration is executed by manifest generator\nRESULT 20/20 passed\n"
+    },
+    {
+      "name": "law-enforcement-unified-workstation",
+      "exit_code": 0,
+      "output": "PASS one shared Law Enforcement workstation component exists\nPASS main Law Enforcement page uses the shared workstation\nPASS cases page is a section of the same workstation\nPASS police dashboard is a compatibility alias to the same workstation\nPASS field route is a compatibility alias into My Workspace\nPASS field UI no longer imports the mock mobile field service\nPASS shared workstation identifies non-operational release state\nPASS shared workstation contains the ten intended navigation sections\nPASS shared workstation does not contain fabricated operational IDs or coordinates\nPASS shared workstation does not claim cloud sync or fabricated hashes\nPASS legacy field mock service retired\nPASS legacy field mock-only test retired\nPASS provider API does not mount legacy Law Enforcement router\nPASS authority server continues to fail closed before operational listen\nPASS provider boundary still rejects premature authority runtime\nPASS implementation record documents non-operational scope and blockers\nPASS App route dispatcher maps /field to the compatibility page\nRESULT 17/17 passed\n"
+    }
+  ]
+}

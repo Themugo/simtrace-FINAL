@@ -1,0 +1,254 @@
+[
+  {
+    "script": "scripts/e2e/ai-intelligence-static-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": " and active membership\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"institutional summary compares active scope grants and agreements\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"output validator rejects unknown source references\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"output validator blocks conclusive guilt/presence assertions\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"confidence is explicitly not calibrated\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"external AI processing is disabled\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"legacy global AI routes are retired\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"legacy unscoped risk route is retired\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"AI Centre no longer uses hard-coded sample alert feed\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"AI Centre uses live review API and history\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"governance console is registered\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"migration is non-destructive for new collections\",\n      \"status\": \"PASS\"\n    }\n  ],\n  \"passed\": 25,\n  \"failed\": 0,\n  \"status\": \"PASS\"\n}\n"
+  },
+  {
+    "script": "scripts/e2e/auth-otp-security-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "   },\n    {\n      \"name\": \"frontend API uses the mounted send/check endpoints\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"auth context persists a session only after OTP confirmation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"login and registration use real OTP request/verification without demo credentials\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"legacy phone-verification route delegates to the canonical OTP implementation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"privileged security OTP hashing requires a dedicated 32-byte secret\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"privileged security OTP delivery fails closed and never logs codes\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"password-reset code is sent to the official email string and provider failure is recorded\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"legacy privileged OTP service delegates to canonical implementation\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"lost privileged OTP reporting does not imply an unconfigured security-team notification was sent\",\n      \"status\": \"PASS\"\n    }\n  ],\n  \"passed\": 21,\n  \"failed\": 0,\n  \"status\": \"PASS\"\n}\n"
+  },
+  {
+    "script": "scripts/e2e/business-commercial-completion-static-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "on consumes commercial entitlement\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"report generation consumes commercial entitlement\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"canonical branch model is organization scoped\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"branch endpoints are present\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"branch scopes added to memberships\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"server PDF generation implemented\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"private PDF storage and hash\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"authenticated PDF download endpoint\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"external provider contract distinguishes unavailable\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"provider registry has no fabricated provider\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"existing notification acknowledgement is present\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"PostgreSQL migration includes usage ledger\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"Mongo migration includes commercial models\",\n      \"status\": \"PASS\"\n    }\n  ]\n}\n"
+  },
+  {
+    "script": "scripts/e2e/business-device-intelligence-static-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "     \"name\": \"usage ledger is organization scoped and idempotent\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"daily usage uses unique organization/day index\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"inspection list filters by organization\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"reports are organization scoped\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"cases are organization scoped and closure requires resolution\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"notification outbox reused for flagged devices\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"dashboard uses persisted inspection data\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"business UI creates inspections through business API\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"business UI verifies, reports and manages cases\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"business UI shows operational daily cap without claiming subscription\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"personal IMEI endpoint is not called by business UI\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"index migration exists\",\n      \"status\": \"PASS\"\n    }\n  ]\n}\n"
+  },
+  {
+    "script": "scripts/e2e/business-workstation-static-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "n navigation exists\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"shared authentication context used\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"logout uses shared auth logout\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"business dashboard uses canonical institutional API\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"organization creation uses existing institutional API\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"staff list uses organization-scoped endpoint\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"staff invitation uses existing route and acceptance warning\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"business inspection workflow is connected\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"personal IMEI endpoint is not reused\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"browser back and forward controls exist\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"deep link and popstate handling exist\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"login safely honors internal next path\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"source audit documentation exists\",\n      \"status\": \"PASS\"\n    }\n  ]\n}\n"
+  },
+  {
+    "script": "scripts/e2e/check-stage1-typescript-syntax.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "PASS backend/src/services/law-enforcement/sovereignty/authorityDataPlane.ts (0 syntax diagnostics)\nPASS backend/src/services/law-enforcement/sovereignty/providerBoundary.ts (0 syntax diagnostics)\nPASS backend/src/services/law-enforcement/sovereignty/authorityCrypto.ts (0 syntax diagnostics)\nPASS backend/src/services/law-enforcement/sovereignty/authorityObjectStorage.ts (0 syntax diagnostics)\nPASS backend/src/server.ts (0 syntax diagnostics)\nPASS backend/src/__tests__/sovereignty-boundary.test.ts (0 syntax diagnostics)\nRESULT 6/6 files syntax-transpiled; diagnostics=0\n"
+  },
+  {
+    "script": "scripts/e2e/commercial-runtime-certification-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "status\": \"PASS\"\n    },\n    {\n      \"name\": \"renewal sweep creates invoice only and does not charge providers\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"renewal invoice generation is idempotent per subscription period\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"renewal sweep blocks missing/unapproved tax configuration\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"renewal scheduler expires support access and does not auto-suspend accounts\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"settlement matching uses BigInt minor units\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"commercial renewal command is registered\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"new reconciliation unit tests are registered\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"production template separates MongoDB and PostgreSQL\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"production template defaults payment providers to sandbox and live gate off\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"runbook documents disabled live payments and external release gates\",\n      \"status\": \"PASS\"\n    }\n  ],\n  \"passed\": 30,\n  \"failed\": 0,\n  \"status\": \"PASS\"\n}\n"
+  },
+  {
+    "script": "scripts/e2e/commercial-static-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "admin sample KPIs and secret placeholders removed\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"admin root requires authenticated administrator role\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"PostgreSQL connection does not fall back to Mongo DATABASE_URL\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"profile uses canonical commercial billing endpoints\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"commercial dashboard shows real source and unavailable recurring metrics\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"commercial dashboard and admin root are registered in SPA router\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"customer profile billing reads canonical subscription and invoices\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"exact money and fail-closed entitlement helpers implemented\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"unified platform module entitlements read canonical persisted licenses\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"database entitlement provider fails closed when configured database queries fail\",\n      \"status\": \"PASS\"\n    }\n  ],\n  \"passed\": 32,\n  \"failed\": 0,\n  \"status\": \"PASS\"\n}\n"
+  },
+  {
+    "script": "scripts/e2e/enterprise-governance-honesty-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "a is absent\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"fabricated SS7/CEIR, law-enforcement and cloud spend records are absent\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"unconnected governance areas are explicitly labelled as not connected or not certified\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"admin user governance page requires privileged role and does not display synthetic accounts\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"user provisioning and role mutation are disabled until the audited backend API is mounted\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"Super Admin platform metrics load from the canonical PostgreSQL commercial overview\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"platform dashboard does not hardcode organization counts, revenue or uptime\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"business intelligence page no longer displays synthetic MRR, ARR, churn or ROI values\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"customer success page no longer displays in-memory sample organizations or health scores\",\n      \"status\": \"PASS\"\n    }\n  ],\n  \"passed\": 10,\n  \"failed\": 0,\n  \"status\": \"PASS\"\n}\n"
+  },
+  {
+    "script": "scripts/e2e/finance-reporting-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "{\n  \"checks\": [\n    {\n      \"name\": \"finance summary invoice count is derived from the scoped invoice aggregate\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"finance aggregate helper filters by currency and rejects invalid counts\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"finance regression tests cover multiple currencies and invalid aggregate values\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"undefined singular invoice reference is not present in finance summary\",\n      \"status\": \"PASS\"\n    }\n  ],\n  \"passed\": 4,\n  \"failed\": 0,\n  \"status\": \"PASS\"\n}\n"
+  },
+  {
+    "script": "scripts/e2e/import-integrity.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "{\n  \"files\": 395,\n  \"missing\": [],\n  \"status\": \"PASS\"\n}\n"
+  },
+  {
+    "script": "scripts/e2e/institutional-static-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "gory constrain grants\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"uncertified scopes cannot be granted\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"revoked grants cannot be silently reactivated\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"agreement reviewer cannot execute their own approval\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"private evidence references required\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"institutional portal uses live API client\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"governance console uses live API client\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"legacy partner and telecom portals route to canonical institutional portal\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"legacy telecom dashboard routes to canonical institutional portal\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"legacy partner mock registration is retired\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"SPA routes registered\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"non-destructive migration uses createIndexes\",\n      \"status\": \"PASS\"\n    }\n  ],\n  \"passed\": 31,\n  \"failed\": 0,\n  \"status\": \"PASS\"\n}\n"
+  },
+  {
+    "script": "scripts/e2e/law-enforcement-adoption-gate-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "PASS Provider registry excludes operational law-enforcement routes; authority shell returns fail-closed status\nPASS New router defaults to AWAITING_GOVERNMENT_ADOPTION\nPASS Status explicitly disables operational access\nPASS Station self-registration remains disabled\nPASS Officer self-enrolment remains disabled\nPASS Personal-data disclosure remains disabled\nPASS Live location requests remain disabled\nPASS Unknown operational endpoints fail closed with 503\nPASS Legacy police route files are not imported into active registry\nPASS Law-enforcement portal no longer calls partner bulk IMEI endpoint\nPASS Police dashboard no longer calls unmounted dashboard endpoints\nPASS Police dashboard no longer displays hardcoded station identity\nPASS Case screen no longer calls legacy generic case endpoint\n\n13/13 adoption-gate checks passed\n"
+  },
+  {
+    "script": "scripts/e2e/law-enforcement-phase2-governance-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "PASS Provider runtime excludes law-enforcement router; authority app remains separate and fail-closed\nPASS Authority runtime exposes only readiness status and no operational route mounts\nPASS Operational access is hard-disabled\nPASS Authority readiness fails closed with HTTP 503\nPASS Adoption model includes controlled lifecycle states\nPASS Government signer key ID is pinned to out-of-band configuration\nPASS Government signature is verified cryptographically\nPASS Approval signatures are independently verified\nPASS Distinct approval actors are required\nPASS Bootstrap rejects replay and duplicate root authority\nPASS Bootstrap creates verified but non-active authority\nPASS Bootstrap uses MongoDB transaction\nPASS Root authority is only created through bootstrap\nPASS Hierarchy validates parent type and jurisdiction\nPASS Hierarchy rejects submitter self-approval\nPASS Hierarchy has bounded pagination\nPASS Station shares canonical governance unit model\nPASS Governance events are hash linked\nPASS Legacy operational officer/device routes are not mounted in either runtime\nPASS All phase 2 core documents exist\n\n20/20 Phase 2 governance checks passed\n"
+  },
+  {
+    "script": "scripts/e2e/law-enforcement-stage0-foundation-audit.mjs",
+    "exit_code": 1,
+    "status": "NONZERO",
+    "output_tail": "PASS provider API excludes law-enforcement routes while authority shell remains fail-closed\nPASS hierarchy service exists for reuse\nPASS GovernanceUnit already models station hierarchy\nPASS officer identity model already exists\nFAIL investigation case references canonical Device\nFAIL investigation case references original LostDeviceReport\nPASS hierarchy service is not yet mounted in law-enforcement routes\nPASS adoption service deliberately keeps operational access disabled\nPASS law-enforcement frontend remains adoption-pending placeholder\nPASS police dashboard remains adoption-pending placeholder\nPASS no station-specific profile model currently exists\nPASS authority connection factory exists but full model cutover remains incomplete\nPASS no provider isolation test suite currently exists\nPASS Stage 0 audit report exists\nRESULT 12/14 passed\n"
+  },
+  {
+    "script": "scripts/e2e/law-enforcement-stage1-static-audit.mjs",
+    "exit_code": 1,
+    "status": "NONZERO",
+    "output_tail": "PASS dedicated authority Mongoose connection uses createConnection\nPASS authority connection enforces TLS\nPASS authority connection verifies expected database name\nPASS authority connection is separate from default Mongoose connection\nPASS provider runtime rejects authority-only credentials\nPASS authority runtime fails closed until model cutover\nPASS provider telemetry uses strict allowlist\nPASS provider startup invokes sovereignty guard\nPASS KMS interface has no provider-held fallback key\nPASS in-memory key provider explicitly test-only\nPASS authority evidence storage fails closed without adapter\nPASS authority object key blocks traversal\nPASS migration manifest generator is source-inventory only\nPASS architecture documents current unbound model limitation\nPASS data inventory records unmigrated models honestly\nPASS threat model includes malicious software supply-chain risk\nPASS provider deployment mode is default in env example\nPASS adoption release gate remains disabled\nFAIL existing canonical Device case reference remains in source\nPASS no production migration is executed by manifest generator\nRESULT 19/20 passed\n"
+  },
+  {
+    "script": "scripts/e2e/live-staging-gate.mjs",
+    "exit_code": 2,
+    "status": "NONZERO",
+    "output_tail": "BLOCKED | STAGING_API_URL | Required for live API certification\nBLOCKED | WEB_BASE_URL | Required for browser certification\nBLOCKED | STAGING_ACCESS_TOKEN | Required for authenticated workflow certification\nPASS | Backend lockfile\n\nLive staging gate cannot run until the required staging environment variables are supplied.\n"
+  },
+  {
+    "script": "scripts/e2e/mobile-background-safety-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "{\n  \"checks\": [\n    {\n      \"name\": \"background location starts only on explicit opt-in\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"background location requires a consent ID and explicit background scope\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"legacy background location no longer posts raw IMEI-only /track data\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"SIM-change detection does not emit fabricated placeholder identifiers\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"background camera capture is disabled and user-initiated evidence remains canonical\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"legacy panic worker cannot silently collect or send raw coordinates\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"device scanner reads only OS-exposed metadata and does not generate a persistent fingerprint\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"onboarding no longer claims it scans IMEI, SIM or MAC identifiers\",\n      \"status\": \"PASS\"\n    }\n  ],\n  \"passed\": 8,\n  \"failed\": 0,\n  \"status\": \"PASS\"\n}\n"
+  },
+  {
+    "script": "scripts/e2e/mobile-permission-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "{\n  \"checks\": [\n    {\n      \"name\": \"Android manifest does not request SMS or broad telephony permissions\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"iOS app does not declare unnecessary contacts permission\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"onboarding does not invoke legacy broad permission requests\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"onboarding explicitly describes manual OTP verification and identifier limitations\",\n      \"status\": \"PASS\"\n    }\n  ],\n  \"passed\": 4,\n  \"failed\": 0,\n  \"status\": \"PASS\"\n}\n"
+  },
+  {
+    "script": "scripts/e2e/mpesa-reversal-callback-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "PASS | reversal callback uses strict fact validator\nPASS | callback transaction identifier is required\nPASS | callback transaction identifier must match original receipt\nPASS | callback amount must exactly match approved refund\nPASS | unverified success callback remains processing\nPASS | completed reversal writes exact callback receipt\nPASS | regression tests cover missing and mismatched receipt\n\n7/7 M-Pesa reversal callback checks passed.\n"
+  },
+  {
+    "script": "scripts/e2e/officer-governance-static-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "ersisted authentication\nPASS status endpoint never enables operational access\nPASS role grant routes are present\nPASS default deny remains\nPASS provider registry excludes operational law-enforcement routes and authority shell is fail-closed\nPASS adoption service remains separate from operational activation\nPASS documentation PHASE_3_FOUNDATION_REAUDIT.md\nPASS documentation SIMTRACE_OFFICER_IDENTITY_ARCHITECTURE.md\nPASS documentation SIMTRACE_OFFICER_VERIFICATION_WORKFLOW.md\nPASS documentation SIMTRACE_GOVERNMENT_OFFICER_ONBOARDING_SPECIFICATION.md\nPASS documentation SIMTRACE_OFFICIAL_APPOINTMENT_AND_RANK_GOVERNANCE.md\nPASS documentation SIMTRACE_IMMUTABLE_ASSIGNMENT_ARCHITECTURE.md\nPASS documentation SIMTRACE_COMMAND_ACCOUNTABILITY_MODEL.md\nPASS documentation SIMTRACE_OFFICER_PERMISSION_MATRIX.md\nPASS documentation SIMTRACE_OFFICER_DATA_PROTECTION_SPECIFICATION.md\nPASS documentation SIMTRACE_OFFICER_LIFECYCLE_AND_TRANSFER_SPECIFICATION.md\nPASS documentation SIMTRACE_PHASE_3_SECURITY_THREAT_MODEL.md\nPASS documentation SIMTRACE_PHASE_3_TEST_PLAN.md\nPASS documentation SIMTRACE_PHASE_3_TEST_RESULTS.md\nPASS documentation SIMTRACE_PHASE_3_IMPLEMENTATION_CHECKPOINT.md\nRESULT 44/44 passed\n"
+  },
+  {
+    "script": "scripts/e2e/onboarding-real-flow-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "oarding requires an authenticated account\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"device identifiers are entered explicitly and submitted to the canonical API\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"device registration failure does not advance or report success\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"device ownership remains pending until verified\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"family invitations are not falsely marked active\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"recovery wizard does not collect a local override PIN or claim law-enforcement dispatch\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"permissions are not granted by the onboarding wizard\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"demo identifiers, demo OTPs and fabricated CEIR certificates are absent\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"onboarding no longer advertises remote-lock testing before ownership verification\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"registration/login OTP uses the real request and verify flow\",\n      \"status\": \"PASS\"\n    }\n  ],\n  \"passed\": 10,\n  \"failed\": 0,\n  \"status\": \"PASS\"\n}\n"
+  },
+  {
+    "script": "scripts/e2e/p0-device-identity-history-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "PASS Typed observation model exists\nPASS Repair jobs link canonical Device\nPASS Repairer observation and conflict endpoints exist\nPASS Role-filtered history endpoint exists\nPASS History provenance and partial coverage disclosed\nPASS Original incident chronology is snapshotted in inspection\nPASS Warning presentation precedes acknowledgment\nPASS Durable receipts include integrity digest\nPASS Evidence link enforces canonical device and submitting actor\nPASS Scanner has barcode, QR, OCR candidate and manual fallback\nPASS Additive index/backfill migration exists\nPASS Branch scope denies empty assignment\nPASS Conflict adjudication is restricted to platform reviewers\nPASS No owner contact or location is selected into repairer history\nPASS Inspection chronology does not expose owner/reporter identities\nP0 static audit: 15/15 passed\n"
+  },
+  {
+    "script": "scripts/e2e/payment-settlement-integrity-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "rwards amount and currency facts\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"M-Pesa callback validates checkout reference and forwards amount evidence\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"M-Pesa status query cannot settle without amount and receipt evidence\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"Stripe checkout status retrieval returns amount and currency\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"bank initiation remains explicitly unavailable until provider selection and certification\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"refund requests require independent approval\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"live payment feature gate remains explicit\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"unit tests cover amount, currency, missing facts and non-success events\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"request URL sanitizer redacts callback tokens and other credential query keys\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"HTTP and error middleware do not log or echo raw callback-token URLs\",\n      \"status\": \"PASS\"\n    }\n  ],\n  \"passed\": 13,\n  \"failed\": 0,\n  \"status\": \"PASS\"\n}\n"
+  },
+  {
+    "script": "scripts/e2e/personal-family-workflow-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "PASS | family relationship slot model has two unique slots\nPASS | guardian and dependant limits are both two\nPASS | capacity is reported by authenticated API\nPASS | guardian invitation accepts verified account email\nPASS | email invitation response prevents account enumeration\nPASS | relationship capacity is reserved before activation\nPASS | revocation releases capacity reservation\nPASS | consent expiry revokes membership and releases capacity\nPASS | Super Admin issues safeguarding reviewer grants\nPASS | review requires active Super Admin-issued grant\nPASS | Super Admin has a dedicated reviewer-grant screen\nPASS | web Family Portal invites by email and displays 2/2 caps\nPASS | mobile Family Portal invites by email and displays 2/2 caps\nPASS | unified Personal Portal route exists\nPASS | active IMEI route is mounted in modular API\nPASS | IMEI lookups consume atomic daily quota\nPASS | administrator can configure personal IMEI daily limit\nPASS | IMEI response does not expose owner identity\nPASS | IMEI public copy discloses internal-only data source limitation\nPASS | legacy guardian service contains no fabricated in-memory datasets\n\n20/20 checks passed\n"
+  },
+  {
+    "script": "scripts/e2e/personal-portal-dashboard-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "d alerts\",\n      \"status\": \"PASS\",\n      \"detail\": \"\"\n    },\n    {\n      \"name\": \"Personal portal has explicit alert failure state\",\n      \"status\": \"PASS\",\n      \"detail\": \"\"\n    },\n    {\n      \"name\": \"Personal portal has explicit device failure state\",\n      \"status\": \"PASS\",\n      \"detail\": \"\"\n    },\n    {\n      \"name\": \"Guardian relationship limits remain two per direction in server implementation\",\n      \"status\": \"PASS\",\n      \"detail\": \"\"\n    },\n    {\n      \"name\": \"Personal emergency flow explains guardian consent and emergency limitations\",\n      \"status\": \"PASS\",\n      \"detail\": \"\"\n    },\n    {\n      \"name\": \"Personal preferences warn that defaults do not replace individual consent\",\n      \"status\": \"PASS\",\n      \"detail\": \"\"\n    },\n    {\n      \"name\": \"Profile security UI contains no hard-coded TOTP secret or demo code\",\n      \"status\": \"PASS\",\n      \"detail\": \"\"\n    },\n    {\n      \"name\": \"Profile security UI does not fabricate WebAuthn registrations or recovery codes\",\n      \"status\": \"PASS\",\n      \"detail\": \"\"\n    },\n    {\n      \"name\": \"Profile security UI clearly discloses unavailable MFA/passkey integration\",\n      \"status\": \"PASS\",\n      \"detail\": \"\"\n    }\n  ]\n}\n"
+  },
+  {
+    "script": "scripts/e2e/personal-safety-foundation-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "PASS Personal safety router is mounted\nPASS Preferences read and update endpoints exist\nPASS Panic creates durable incident\nPASS Panic recipients are permission-scoped\nPASS Guardian on-behalf endpoint exists\nPASS On-behalf requires emergency_assistance\nPASS Incident is attributed to reporter and subject\nPASS Incident idempotency is enforced\nPASS Family invitation supports emergency permission\nPASS Preferences UI calls backend\nPASS Emergency UI calls canonical endpoints\n\n11/11 static contract checks passed.\n"
+  },
+  {
+    "script": "scripts/e2e/phase4-investigation-static-audit.mjs",
+    "exit_code": 1,
+    "status": "NONZERO",
+    "output_tail": "n/rejected reports cannot open cases\nPASS Case creation and event use transaction\nPASS Case transitions enforce allowed state machine\nPASS Case transition uses optimistic version\nPASS Sensitive case transitions require supervisory authorization\nPASS Investigation notes require case scope and idempotency\nPASS Case assignment validates target officer identity\nPASS Case assignment is supervisory-only\nPASS Case assignment blocks self-assignment\nPASS Case assignment restricts current case states\nPASS Case assignment validates active appointment/assignment/grant\nPASS Case reads enforce authority and unit scope\nPASS Idempotent replays cannot disclose another case\nPASS Case chronology selects limited source fields\nPASS Case chronology explicitly excludes owner/location and business/repair sources\nPASS Phase 4 routes require persisted authentication\nPASS Phase 4 operational release fails closed\nPASS Phase 4 endpoints are not mounted in provider runtime and authority shell remains fail-closed\nPASS Generic investigator history excludes business and repair sources\nPASS Additive migration creates indexes without source rewrite\nPASS Phase 4 operational release defaults false\nRESULT 32/34 passed\n"
+  },
+  {
+    "script": "scripts/e2e/platform-workspace-route-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "{\n  \"checks\": [\n    {\n      \"name\": \"telecom compatibility route has a registered lazy page\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"unified workspace API client exists\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"platform integration router is mounted\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"workspace route requires authentication and organization context\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"workspace snapshot uses canonical backend service\",\n      \"status\": \"PASS\"\n    }\n  ],\n  \"passed\": 5,\n  \"failed\": 0,\n  \"status\": \"PASS\"\n}\n"
+  },
+  {
+    "script": "scripts/e2e/production-certification-preflight.mjs",
+    "exit_code": 1,
+    "status": "NONZERO",
+    "output_tail": "{\n  \"checks\": [\n    {\n      \"name\": \"all SQL migration filenames have a 14-digit version prefix\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"migration versions are unique\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"project Node major matches declared Node 20.x\",\n      \"status\": \"BLOCKED\",\n      \"detail\": \"running Node 22.16.0; project engines declare 20.x\"\n    },\n    {\n      \"name\": \"live payments remain disabled in production template\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"responsive Playwright certification suite exists\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"mobile permission review removes broad SMS/telephony permissions\",\n      \"status\": \"PASS\"\n    }\n  ],\n  \"passed\": 5,\n  \"blocked\": 1,\n  \"status\": \"BLOCKED\"\n}\n"
+  },
+  {
+    "script": "scripts/e2e/public-trust-claims-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": ": \"PASS\"\n    },\n    {\n      \"name\": \"trust center does not claim a numerical uptime SLA\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"ecosystem distinguishes source implementation from provider onboarding\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"ecosystem makes no direct carrier subscriber-location or SS7 access claim\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"ecosystem contains no fabricated partner trust scores or usage volumes\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"compliance page distinguishes engineering safeguards from legal/tax approval\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"compliance page does not claim KRA eTIMS or SOC/ISO certification\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"compliance dashboard contains no synthetic audit rows or integrity percentages\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"trust platform does not fabricate ownership, fraud-exchange or certification records\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"enterprise governance page is admin-protected and labels unconnected systems\",\n      \"status\": \"PASS\"\n    }\n  ],\n  \"passed\": 10,\n  \"failed\": 0,\n  \"status\": \"PASS\"\n}\n"
+  },
+  {
+    "script": "scripts/e2e/repairer-workstation-static-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "Repairer workstation static audit: 49/49 passed\n"
+  },
+  {
+    "script": "scripts/e2e/runtime-contract-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "PASS | Shared runtime config exists\nPASS | Socket client uses Socket.IO\nPASS | Device telemetry emits canonical location events\nPASS | No stale runtime endpoint/event contracts\n\n4/4 runtime contract checks passed.\n"
+  },
+  {
+    "script": "scripts/e2e/security-performance-certification-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "on environment validation has explicit PostgreSQL TLS and trusted-proxy tests\",\n      \"status\": \"PASS\",\n      \"detail\": \"\"\n    },\n    {\n      \"name\": \"active API backend enables Helmet Content Security Policy\",\n      \"status\": \"PASS\",\n      \"detail\": \"\"\n    },\n    {\n      \"name\": \"active API backend configures a bounded trusted-proxy hop count before rate limiting\",\n      \"status\": \"PASS\",\n      \"detail\": \"\"\n    },\n    {\n      \"name\": \"legacy Redis throttling and abuse detection fail closed when unavailable\",\n      \"status\": \"PASS\",\n      \"detail\": \"\"\n    },\n    {\n      \"name\": \"legacy CSRF middleware rejects unsafe methods until a session-bound verifier exists\",\n      \"status\": \"PASS\",\n      \"detail\": \"\"\n    },\n    {\n      \"name\": \"production MongoDB Compose uses a database-scoped application account, not root\",\n      \"status\": \"PASS\",\n      \"detail\": \"\"\n    },\n    {\n      \"name\": \"MongoDB bootstrap provisions only readWrite on the SIMTRACE application database\",\n      \"status\": \"PASS\",\n      \"detail\": \"\"\n    },\n    {\n      \"name\": \"production MongoDB healthcheck waits for the scoped application identity\",\n      \"status\": \"PASS\",\n      \"detail\": \"\"\n    }\n  ],\n  \"status\": \"PASS\"\n}\n"
+  },
+  {
+    "script": "scripts/e2e/stage1c-boundary-audit.mjs",
+    "exit_code": 1,
+    "status": "NONZERO",
+    "output_tail": "ry inspected.\"\n    },\n    {\n      \"name\": \"Authority app has independent route composition\",\n      \"passed\": true,\n      \"detail\": \"Dedicated Express composition exists.\"\n    },\n    {\n      \"name\": \"Authority startup requires explicit readiness gate\",\n      \"passed\": true,\n      \"detail\": \"Startup fails closed by default.\"\n    },\n    {\n      \"name\": \"Authority entry point does not import provider default DB\",\n      \"passed\": true,\n      \"detail\": \"Authority entry point inspected.\"\n    },\n    {\n      \"name\": \"Authority runtime remains blocked pending cutover\",\n      \"passed\": true,\n      \"detail\": \"Existing fail-closed runtime guard retained.\"\n    },\n    {\n      \"name\": \"Provider rejects authority credentials\",\n      \"passed\": true,\n      \"detail\": \"Environment boundary retained.\"\n    },\n    {\n      \"name\": \"Institutional models fully rebound to authority connection\",\n      \"passed\": false,\n      \"detail\": \"BLOCKED: default-connection model registration remains in deviceEvidence.model.ts, evidenceCustodyEvent.model.ts, institutional.model.ts, lawEnforcementGovernance.model.ts, lawEnforcementOfficer.model.ts, notificationOutbox.model.ts, policeInvestigationCase.model.ts\"\n    }\n  ]\n}\n"
+  },
+  {
+    "script": "scripts/e2e/stage1d-foundation-audit.mjs",
+    "exit_code": 1,
+    "status": "NONZERO",
+    "output_tail": "a plane uses a dedicated Mongoose connection\",\n      \"passed\": true,\n      \"detail\": \"Dedicated connection factory present.\"\n    },\n    {\n      \"name\": \"Authority connection enforces TLS and database name\",\n      \"passed\": true,\n      \"detail\": \"TLS and expected database checks present.\"\n    },\n    {\n      \"name\": \"Authority transactions use connection-owned sessions\",\n      \"passed\": true,\n      \"detail\": \"Connection-scoped transaction helper present.\"\n    },\n    {\n      \"name\": \"Authority runtime remains fail-closed\",\n      \"passed\": true,\n      \"detail\": \"Operational listener remains blocked.\"\n    },\n    {\n      \"name\": \"Provider route registry excludes institutional routes\",\n      \"passed\": true,\n      \"detail\": \"Provider route composition remains separate.\"\n    },\n    {\n      \"name\": \"Cross-database ObjectId dependency remains identified as a blocker\",\n      \"passed\": false,\n      \"detail\": \"Legacy cross-database ObjectId usage remains; no cutover claimed.\"\n    },\n    {\n      \"name\": \"Canonical opaque-reference contract has signing and validation\",\n      \"passed\": true,\n      \"detail\": \"Contract utility and unit tests added; resolver not wired into live services.\"\n    }\n  ]\n}\n"
+  },
+  {
+    "script": "scripts/e2e/stage1d-sovereignty-smoke.mjs",
+    "exit_code": 1,
+    "status": "NONZERO",
+    "output_tail": "node:internal/modules/esm/get_format:219\n  throw new ERR_UNKNOWN_FILE_EXTENSION(ext, filepath);\n        ^\n\nTypeError [ERR_UNKNOWN_FILE_EXTENSION]: Unknown file extension \".ts\" for /mnt/data/SIMTRACE-AUDIT-AND-PORTAL-WORK/SIMTRACE/backend/src/services/law-enforcement/sovereignty/authorityCrypto.ts\n\u001b[90m    at Object.getFileProtocolModuleFormat [as file:] (node:internal/modules/esm/get_format:219:9)\u001b[39m\n\u001b[90m    at defaultGetFormat (node:internal/modules/esm/get_format:245:36)\u001b[39m\n\u001b[90m    at defaultLoad (node:internal/modules/esm/load:120:22)\u001b[39m\n\u001b[90m    at async ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:580:32)\u001b[39m {\n  code: \u001b[32m'ERR_UNKNOWN_FILE_EXTENSION'\u001b[39m\n}\n\nNode.js v22.16.0\n"
+  },
+  {
+    "script": "scripts/e2e/stage1e-schema-repository-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "{\n  \"schemaModulesChecked\": 3,\n  \"failures\": [],\n  \"passed\": true\n}\n"
+  },
+  {
+    "script": "scripts/e2e/static-application-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "{\n  \"frontendApiPaths\": 147,\n  \"routeFiles\": 23,\n  \"requiredContracts\": 34,\n  \"failures\": [],\n  \"status\": \"PASS\"\n}\n"
+  },
+  {
+    "script": "scripts/e2e/transpile-all.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "{\n  \"files\": 395,\n  \"failures\": [],\n  \"status\": \"PASS\"\n}\n"
+  },
+  {
+    "script": "scripts/e2e/unverified-prototype-route-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "ons/page.tsx is disabled until external integration is verified\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"app/operations/live/page.tsx is disabled until external integration is verified\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"app/operations/map/page.tsx is disabled until external integration is verified\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"legacy API key service fails closed instead of returning in-memory credentials\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"legacy webhook service does not simulate successful deliveries\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"legacy external integration and bulk import service fail closed\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"unverified forensic SDK simulator is removed from source\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"legacy case report workspace redirects to persisted recovery workflow\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"app/dashboard/page.tsx routes admins to admin and ordinary users to the canonical personal portal without synthetic operations data\",\n      \"status\": \"PASS\"\n    }\n  ],\n  \"passed\": 31,\n  \"failed\": 0,\n  \"status\": \"PASS\"\n}\n"
+  },
+  {
+    "script": "scripts/e2e/web-mobile-commercial-integration-audit.mjs",
+    "exit_code": 0,
+    "status": "PASS",
+    "output_tail": "accessible billing entry point\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"mobile billing reads canonical subscription, invoice and payment endpoints\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"mobile billing checkout uses sandbox only and warns no money is collected\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"mobile billing exposes persisted records rather than mock fixtures\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"mobile billing shows loading, error, empty and refresh states\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"mobile financial endpoints are excluded from offline cache and automatic replay\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"mobile API development default matches backend port 4000\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"web customer profile is connected to canonical billing endpoints\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"web commercial administration uses persisted access and live API\",\n      \"status\": \"PASS\"\n    },\n    {\n      \"name\": \"backend organization subscription and invoice routes exist\",\n      \"status\": \"PASS\"\n    }\n  ],\n  \"passed\": 12,\n  \"failed\": 0,\n  \"status\": \"PASS\"\n}\n"
+  }
+]

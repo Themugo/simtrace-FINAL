@@ -1,3 +1,5 @@
+> **Historical implementation note — 27 November 2026:** Next.js-specific security settings below do not describe the active Vite frontend. Current verified source controls and outstanding security gaps are tracked in `docs/security/PHASE-0-SECURITY-BASELINE.md`.
+
 # Security Hardening Guide
 
 ## Completed Security Measures

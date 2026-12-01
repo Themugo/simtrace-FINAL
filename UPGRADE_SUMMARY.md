@@ -1,3 +1,5 @@
+> **Historical upgrade record — 27 November 2026:** This document describes prior Next.js/React upgrade work and is not the current runtime architecture. See the Phase 0 architecture decision record.
+
 # SimTrace Upgrade Summary
 
 ## Overview

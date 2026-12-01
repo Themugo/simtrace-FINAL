@@ -1,3 +1,5 @@
+> **Integration status notice — 27 November 2026:** Next.js-specific frontend Sentry instructions in this document are historical and inactive under the current Vite SPA. The active frontend does not currently initialize a verified Sentry React SDK in the source path. Backend Sentry behavior also requires runtime verification.
+
 # Sentry Monitoring Setup Guide
 
 This guide walks through setting up Sentry error monitoring and performance tracking for SimTrace.

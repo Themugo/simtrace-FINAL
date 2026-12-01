@@ -1,0 +1,152 @@
+{
+  "classification": "internal source assessment; not independent penetration testing",
+  "findings": [
+    {
+      "id": "SEC-001",
+      "severity": "high",
+      "title": "Stale JWT role and account state authorization",
+      "status": "internally_remediated_runtime_retest_pending",
+      "verification": "Static audit and regression tests authored; Vitest/Mongo unavailable."
+    },
+    {
+      "id": "SEC-002",
+      "severity": "high",
+      "title": "Legacy plaintext User.apiKey authentication for personal account routes",
+      "status": "internally_remediated_runtime_retest_pending",
+      "verification": "Middleware rejects x-api-key; integration regression test authored."
+    },
+    {
+      "id": "SEC-003",
+      "severity": "medium",
+      "title": "Reverse proxy hop trust was not configured",
+      "status": "configuration_remediated_staging_verification_pending",
+      "verification": "Bounded TRUST_PROXY_HOPS applied before rate limiter; environment test authored."
+    },
+    {
+      "id": "SEC-004",
+      "severity": "medium",
+      "title": "Helmet CSP disabled on active API",
+      "status": "api_remediated_frontend_policy_pending",
+      "verification": "Helmet default CSP enabled; response header test authored."
+    },
+    {
+      "id": "SEC-005",
+      "severity": "medium",
+      "title": "Dormant Redis throttling failed open and CSRF used presence-only check",
+      "status": "internally_remediated_runtime_not_exercised",
+      "verification": "Fail-closed behavior implemented; module not mounted in active modular app."
+    },
+    {
+      "id": "INF-001",
+      "severity": "high",
+      "title": "Production backend used MongoDB root credentials",
+      "status": "configuration_remediated_runtime_pending",
+      "verification": "Scoped readWrite user bootstrap and authenticated healthcheck added."
+    },
+    {
+      "id": "INF-002",
+      "severity": "high",
+      "title": "Production PostgreSQL ledger not enforced at startup",
+      "status": "configuration_remediated_runtime_pending",
+      "verification": "Production TLS URL required; startup connection check added."
+    },
+    {
+      "id": "MOB-001",
+      "severity": "high",
+      "title": "Production mobile build could fall back to localhost endpoints",
+      "status": "internally_remediated_config_behavior_verified",
+      "verification": "3/3 direct config behavior checks passed; native build pending."
+    },
+    {
+      "id": "PERF-001",
+      "severity": "medium",
+      "title": "k6 scripts had stale endpoint and no staging authorization guard",
+      "status": "script_remediated_runtime_load_test_pending",
+      "verification": "Static audit and syntax pass; k6 unavailable."
+    },
+    {
+      "id": "DEP-001",
+      "severity": "critical",
+      "title": "Package manifests and lockfiles are inconsistent",
+      "status": "open",
+      "verification": "Root 29, backend 2, mobile 3 direct dependency mismatches; clean install blocked."
+    },
+    {
+      "id": "SEC-006",
+      "severity": "critical",
+      "title": "Independent penetration test, DAST and independent retest absent",
+      "status": "open_blocking",
+      "verification": "No independent assessor or authorized staging target."
+    },
+    {
+      "id": "DB-001",
+      "severity": "critical",
+      "title": "Database migrations, RLS, tenant isolation and restore unverified at runtime",
+      "status": "open_blocking",
+      "verification": "No database services or Docker."
+    },
+    {
+      "id": "WEB-001",
+      "severity": "critical",
+      "title": "Semantic typecheck, test suites, production build and browser E2E unexecuted",
+      "status": "open_blocking",
+      "verification": "Missing dependencies, Vitest, Vite and Node Playwright."
+    },
+    {
+      "id": "PAY-001",
+      "severity": "critical",
+      "title": "Provider sandbox transaction, callbacks, refund/reversal and settlement tests absent",
+      "status": "open_blocking",
+      "verification": "No Daraja/Stripe/bank sandbox credentials."
+    },
+    {
+      "id": "PRIV-001",
+      "severity": "critical",
+      "title": "Kenyan privacy/legal review and DPIA decision not signed off",
+      "status": "open_blocking",
+      "verification": "No external professional approval."
+    },
+    {
+      "id": "CHILD-001",
+      "severity": "critical",
+      "title": "Child/dependent safeguards not professionally reviewed or runtime-tested",
+      "status": "open_blocking",
+      "verification": "No child-data legal/privacy review or runtime test environment."
+    },
+    {
+      "id": "PERF-002",
+      "severity": "high",
+      "title": "No measured staging performance baseline or load/stress/soak evidence",
+      "status": "open_blocking",
+      "verification": "No k6 or staging target."
+    },
+    {
+      "id": "MOB-002",
+      "severity": "high",
+      "title": "No Android/iOS builds, binary review or physical-device tests",
+      "status": "open_blocking",
+      "verification": "No SDK/ADB/Xcode/devices."
+    },
+    {
+      "id": "REL-001",
+      "severity": "high",
+      "title": "No actual backup restore or failure-injection evidence",
+      "status": "open_blocking",
+      "verification": "No DB/Docker infrastructure."
+    },
+    {
+      "id": "SBOM-001",
+      "severity": "high",
+      "title": "No authoritative resolved SBOM or complete SCA",
+      "status": "open_blocking",
+      "verification": "Lockfile mismatch and no resolved dependency installation."
+    },
+    {
+      "id": "SEC-007",
+      "severity": "medium",
+      "title": "Frontend CSP and multi-replica distributed rate limiting need validation",
+      "status": "open",
+      "verification": "API CSP enabled; frontend policy not safely narrowed; current active limiters are process-local."
+    }
+  ]
+}

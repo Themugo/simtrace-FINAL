@@ -1,0 +1,24 @@
+SimTrace INFRA-10 — Production Operations & Governance
+
+Baseline: INFRA-09 Security Architecture & Compliance Hardening
+Scope: production operations/governance only; no Sentinel integration; no new product features.
+
+Added:
+- centralized operational configuration template
+- release/version metadata exposed through health response
+- deployment/change/access/retention governance schema
+- release gate and governance validator
+- production release checklist
+- incident response runbook
+- backup retention policy
+- secret/key rotation procedure
+- access review and privileged account lifecycle
+- change control runbook
+- database migration runbook
+- rollback runbook
+- monthly SLO review
+
+Validation limitations:
+- live staging/production was not available in this build environment
+- Node 22.x and installed dependencies are required for full runtime build/test certification
+- PostgreSQL/Redis credentials are required for live migration, RLS, backup/restore and readiness verification

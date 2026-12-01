@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { api } from "../../lib/api";
+import { api, saveToken } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { useToast } from "../../components/ToastProvider";
+import PersonalAccountNav from "../../components/PersonalAccountNav";
 
 const PLAN_COLOR: Record<string, string> = { free:"var(--muted)", pro:"var(--sky)", business:"var(--violet)", enterprise:"var(--amber)" };
 
@@ -51,6 +52,7 @@ interface NotificationPreferences {
     fraud_pattern: boolean;
     blacklist_ping: boolean;
     recovery_update: boolean;
+    family_safety: boolean;
   };
   quietHours: {
     enabled: boolean;
@@ -73,6 +75,7 @@ export default function ProfilePage() {
   const [saving,   setSaving]  = useState(false);
   const [pwForm,   setPwForm]  = useState({ current:"", next:"", confirm:"" });
   const [pwSaving, setPwSaving]= useState(false);
+  const [revokeSessionsBusy, setRevokeSessionsBusy] = useState(false);
   const [notifPrefs, setNotifPrefs] = useState<NotificationPreferences | null>(null);
   const [notifSaving, setNotifSaving] = useState(false);
   const [resendState, setResendState] = useState<"idle" | "sending" | "sent">("idle");
@@ -94,8 +97,11 @@ export default function ProfilePage() {
     if (user) {
       setPhone(user.phone || "");
       setName(user.name  || "");
-      api.get("/api/billing/subscription").then(setSub).catch(() => {});
-      api.get("/api/billing/invoices").then(setInvoices).catch(() => {});
+      Promise.all([api.get("/api/commercial/organization/subscription"),api.get("/api/commercial/organization/device-limit")]).then(([subscription,deviceLimit])=>{
+        const s=(subscription as any)?.data??subscription; const d=(deviceLimit as any)?.data??deviceLimit;
+        setSub({...s,...d,plan:s?.plan_code||s?.plan||"free"});
+      }).catch(() => {});
+      api.get("/api/commercial/organization/invoices").then((r:any)=>setInvoices(r?.data??r)).catch(() => {});
       api.get("/api/notification-preferences").then(setNotifPrefs).catch(() => {});
     }
   }, [user, authLoading]);
@@ -116,11 +122,25 @@ export default function ProfilePage() {
     if (pwForm.next.length < 8)        { toast?.add("Password must be at least 8 characters", "danger"); return; }
     setPwSaving(true);
     try {
-      await api.post("/api/auth/change-password", { currentPassword: pwForm.current, newPassword: pwForm.next });
-      toast?.add("Password updated successfully", "success");
+      const result = await api.post("/api/auth/change-password", { currentPassword: pwForm.current, newPassword: pwForm.next });
+      if (result?.token) saveToken(result.token);
+      toast?.add("Password updated successfully. Other sessions have been revoked.", "success");
       setPwForm({ current:"", next:"", confirm:"" });
     } catch (err: any) { toast?.add(err.message, "danger"); }
     finally { setPwSaving(false); }
+  }
+
+  async function revokeAllSessions() {
+    if (!window.confirm("Sign out this account from every active session, including this browser? You will need to sign in again.")) return;
+    setRevokeSessionsBusy(true);
+    try {
+      await api.post("/api/auth/logout-all", {});
+      logout();
+      router.push("/login");
+    } catch (err: any) {
+      toast?.add(err.message || "Could not revoke account sessions", "danger");
+      setRevokeSessionsBusy(false);
+    }
   }
 
   async function saveNotificationPreferences() {
@@ -141,6 +161,7 @@ export default function ProfilePage() {
 
   return (
     <div style={{ maxWidth:700 }}>
+      <PersonalAccountNav />
       {/* Header */}
       <div style={{ display:"flex", alignItems:"center", gap:"1rem", marginBottom:"1.75rem" }}>
         <div style={{ width:56, height:56, borderRadius:"50%", background:"linear-gradient(135deg,var(--sky-dim),var(--indigo-dim))", display:"flex", alignItems:"center", justifyContent:"center", fontWeight:800, fontSize:"1.3rem", color:"#fff", flexShrink:0 }}>
@@ -218,7 +239,7 @@ export default function ProfilePage() {
       {tab === "subscription" && (
         <div style={{ display:"flex", flexDirection:"column", gap:"1rem" }}>
           {sub ? (
-            <div className="card" style={{ borderLeft:`3px solid ${PLAN_COLOR[plan]}` }}>
+            <div className="card" style={{ borderLeft:`3px solid ${(PLAN_COLOR[plan] || "var(--muted)")}` }}>
               <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", flexWrap:"wrap", gap:"0.75rem", marginBottom:"1.25rem" }}>
                 <div>
                   <div style={{ fontWeight:800, fontSize:"1.2rem", textTransform:"capitalize", marginBottom:3 }}>{plan} Plan</div>
@@ -273,17 +294,16 @@ export default function ProfilePage() {
                 💳
               </div>
               <div style={{ flex:1 }}>
-                <div style={{ fontWeight:500, fontSize:"0.9rem" }}>{inv.description || inv.type}</div>
+                <div style={{ fontWeight:500, fontSize:"0.9rem" }}>{inv.invoice_number || "SIMTRACE invoice"}</div>
                 <div style={{ fontSize:"0.75rem", color:"var(--muted)" }}>
-                  {inv.method?.toUpperCase()} · {inv.paidAt ? new Date(inv.paidAt).toLocaleDateString("en-KE") : "Pending"}
-                  {inv.mpesaReceipt && ` · ${inv.mpesaReceipt}`}
+                  {inv.due_at ? `Due ${new Date(inv.due_at).toLocaleDateString("en-KE")}` : "No due date"} · {inv.issued_at ? new Date(inv.issued_at).toLocaleDateString("en-KE") : "Draft"}
                 </div>
               </div>
               <div style={{ textAlign:"right", flexShrink:0 }}>
-                {inv.amountKES && inv.amountKES > 0 && <div style={{ fontWeight:700, color:"var(--emerald)" }}>KES {inv.amountKES.toLocaleString()}</div>}
-                {inv.amountUSD && inv.amountUSD > 0 && <div style={{ fontSize:"0.78rem", color:"var(--sky)" }}>USD {inv.amountUSD}</div>}
+                <div style={{ fontWeight:700, color:"var(--emerald)" }}>{inv.currency} {(Number(inv.total_minor||0)/100).toLocaleString("en-KE",{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
+                {Number(inv.amount_paid_minor||0)>0&&<div style={{fontSize:"0.72rem",color:"var(--muted)"}}>Paid: {inv.currency} {(Number(inv.amount_paid_minor)/100).toLocaleString("en-KE")}</div>}
               </div>
-              <span className={`badge ${inv.status === "completed" ? "badge-ok" : "badge-warn"}`} style={{ flexShrink:0 }}>
+              <span className={`badge ${inv.status === "paid" ? "badge-ok" : "badge-warn"}`} style={{ flexShrink:0 }}>
                 {inv.status}
               </span>
             </div>
@@ -293,7 +313,29 @@ export default function ProfilePage() {
 
       {/* ── Security tab ── */}
       {tab === "security" && (
-        <div style={{ display:"flex", flexDirection:"column", gap:"1rem" }}>
+        <div style={{ display:"flex", flexDirection:"column", gap:"1.25rem" }}>
+          <div className="card" style={{ boxShadow:"var(--shadow-md)" }}>
+            <h3 style={{ marginTop:0 }}>Account security status</h3>
+            <p className="text-muted" style={{ fontSize:"0.88rem" }}>
+              This page only reports security features that are connected to verified SIMTRACE account services.
+              Authenticator-app 2FA, passkeys/security keys and recovery codes are not currently available here.
+            </p>
+            <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))", gap:"0.75rem", marginTop:"1rem" }}>
+              <div style={{ padding:"1rem", border:"1px solid var(--border)", borderRadius:10, background:"var(--bg)" }}>
+                <strong>Password</strong>
+                <p className="text-muted" style={{ fontSize:"0.8rem", margin:"6px 0 0" }}>Password changes are submitted to the authenticated account API below.</p>
+              </div>
+              <div style={{ padding:"1rem", border:"1px solid var(--border)", borderRadius:10, background:"var(--bg)" }}>
+                <strong>Multi-factor authentication</strong>
+                <p className="text-muted" style={{ fontSize:"0.8rem", margin:"6px 0 0" }}>Not configured through this portal. No 2FA protection is claimed.</p>
+              </div>
+              <div style={{ padding:"1rem", border:"1px solid var(--border)", borderRadius:10, background:"var(--bg)" }}>
+                <strong>Passkeys & recovery codes</strong>
+                <p className="text-muted" style={{ fontSize:"0.8rem", margin:"6px 0 0" }}>Unavailable until real server-backed enrollment and recovery endpoints are integrated.</p>
+              </div>
+            </div>
+          </div>
+
           <div className="card">
             <h3 style={{ marginBottom:"1.25rem" }}>Change Password</h3>
             <form onSubmit={changePassword} style={{ display:"flex", flexDirection:"column", gap:"0.9rem" }}>
@@ -321,15 +363,15 @@ export default function ProfilePage() {
           </div>
 
           <div className="card" style={{ display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:"0.75rem" }}>
-            <div>
-              <div style={{ fontWeight:600, marginBottom:2 }}>Sign out of all sessions</div>
+            <div style={{ minWidth:220, flex:1 }}>
+              <div style={{ fontWeight:600, marginBottom:2 }}>Sign out everywhere</div>
               <p style={{ color:"var(--muted)", fontSize:"0.85rem", margin:0 }}>
-                Invalidates your current token and logs out all devices.
+                Revoke all server-side account sessions and sign out this browser. You will need to sign in again.
               </p>
             </div>
-            <button onClick={() => { logout(); router.push("/"); }}
-              style={{ background:"transparent", border:"1px solid var(--rose)", color:"var(--rose)", borderRadius:"var(--r)", padding:"7px 18px", cursor:"pointer", fontSize:"0.88rem", fontWeight:600 }}>
-              Sign Out
+            <button disabled={revokeSessionsBusy} onClick={() => void revokeAllSessions()}
+              style={{ background:"transparent", border:"1px solid var(--rose)", color:"var(--rose)", borderRadius:"var(--r)", padding:"7px 18px", cursor:revokeSessionsBusy?"wait":"pointer", fontSize:"0.88rem", fontWeight:600 }}>
+              {revokeSessionsBusy ? "Revoking…" : "Revoke all sessions"}
             </button>
           </div>
         </div>
@@ -348,8 +390,8 @@ export default function ProfilePage() {
                 {[
                   { key:"sms", label:"SMS", icon:"📱", desc:"Text message alerts" },
                   { key:"email", label:"Email", icon:"📧", desc:"Email notifications" },
-                  { key:"push", label:"Push", icon:"🔔", desc:"In-app push notifications" },
-                  { key:"inApp", label:"In-App", icon:"💬", desc:"Dashboard notifications" },
+                  { key:"push", label:"Push", icon:"🔔", desc:"Not available yet — web push registration is not implemented" },
+                  { key:"inApp", label:"In-App", icon:"💬", desc:"Always enabled for essential SIMTRACE alerts" },
                 ].map(({ key, label, icon, desc }) => (
                   <div key={key} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"0.75rem", background:"var(--bg)", borderRadius:8 }}>
                     <div style={{ display:"flex", alignItems:"center", gap:"0.75rem" }}>
@@ -362,7 +404,8 @@ export default function ProfilePage() {
                     <label style={{ display:"flex", alignItems:"center", gap:"0.5rem", cursor:"pointer" }}>
                       <input
                         type="checkbox"
-                        checked={notifPrefs.channels[key as keyof typeof notifPrefs.channels]}
+                        disabled={key === "inApp" || key === "push"}
+                        checked={key === "inApp" ? true : key === "push" ? false : notifPrefs.channels[key as keyof typeof notifPrefs.channels]}
                         onChange={(e) => setNotifPrefs({
                           ...notifPrefs,
                           channels: { ...notifPrefs.channels, [key]: e.target.checked }
@@ -393,6 +436,7 @@ export default function ProfilePage() {
                   { key:"fraud_pattern", label:"Fraud Patterns", icon:"🕵️", desc:"Suspicious activity detected" },
                   { key:"blacklist_ping", label:"Blacklist Alerts", icon:"📡", desc:"Device appears on blacklist" },
                   { key:"recovery_update", label:"Recovery Updates", icon:"✅", desc:"Device recovery progress" },
+                  { key:"family_safety", label:"Family Safety", icon:"👨‍👩‍👧", desc:"Family invitations and authorized safety check-ins" },
                 ].map(({ key, label, icon, desc }) => (
                   <div key={key} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"0.75rem", background:"var(--bg)", borderRadius:8 }}>
                     <div style={{ display:"flex", alignItems:"center", gap:"0.75rem" }}>

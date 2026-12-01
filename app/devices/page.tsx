@@ -4,47 +4,10 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
+import PersonalAccountNav from "../../components/PersonalAccountNav";
 
-const STATUS_COLOR: Record<string, string> = { active: "var(--emerald)", stolen: "var(--rose)", recovered: "var(--sky)", blacklisted: "var(--amber)" };
-const STATUS_ICON: Record<string, string> = { active: "✅", stolen: "🚨", blacklisted: "⛔", recovered: "✔️" };
-
-interface DeviceKeyModalProps {
-  deviceKey: string;
-  imei: string;
-  onClose: () => void;
-}
-
-function DeviceKeyModal({ deviceKey, onClose }: DeviceKeyModalProps) {
-  const [copied, setCopied] = useState(false);
-  function copy() {
-    navigator.clipboard.writeText(deviceKey);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  }
-  return (
-    <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.8)", zIndex: 300, display: "flex", alignItems: "center", justifyContent: "center", padding: "1rem" }}>
-      <div style={{ background: "var(--bg2)", border: "1px solid var(--amber)", borderRadius: 16, padding: "2rem", maxWidth: 500, width: "100%" }}>
-        <div style={{ fontSize: "2rem", marginBottom: "0.75rem" }}>🔑</div>
-        <h2 style={{ marginBottom: "0.4rem" }}>Save your device key</h2>
-        <p style={{ color: "var(--amber)", fontSize: "0.85rem", marginBottom: "1rem", lineHeight: 1.5 }}>
-          ⚠️ This key is shown <strong>once only</strong>. Copy it and configure your mobile agent with it — you cannot retrieve it again.
-        </p>
-        <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 9, padding: "0.75rem 1rem", fontFamily: "var(--mono)", fontSize: "0.78rem", color: "var(--sky)", wordBreak: "break-all", marginBottom: "0.6rem" }}>
-          {deviceKey}
-        </div>
-        <p style={{ fontSize: "0.78rem", color: "var(--dim)", marginBottom: "1rem" }}>
-          Configure your Android agent: <code style={{ color: "var(--text2)" }}>X-Device-Key: {deviceKey.slice(0,20)}…</code> on every ping to <code style={{ color: "var(--text2)" }}>POST /api/track</code>
-        </p>
-        <div style={{ display: "flex", gap: "0.6rem" }}>
-          <button onClick={copy} style={{ flex: 1, background: copied ? "var(--emerald)" : "var(--surface)", border: "1px solid var(--border2)", color: copied ? "#fff" : "var(--text2)", borderRadius: 9, padding: "0.65rem", fontWeight: 600, cursor: "pointer", fontSize: "0.88rem" }}>
-            {copied ? "✓ Copied!" : "Copy key"}
-          </button>
-          <button onClick={onClose} className="btn-primary" style={{ flex: 1 }}>I've saved it</button>
-        </div>
-      </div>
-    </div>
-  );
-}
+const STATUS_COLOR: Record<string, string> = { active: "var(--emerald)", pending_verification: "var(--amber)", ownership_transfer_pending: "var(--amber)", suspended: "var(--rose)", stolen: "var(--rose)", lost: "var(--rose)", recovered: "var(--sky)", blacklisted: "var(--amber)", removed: "var(--muted)" };
+const STATUS_ICON: Record<string, string> = { active: "✅", pending_verification: "🕒", ownership_transfer_pending: "🔁", stolen: "🚨", lost: "🚨", blacklisted: "⛔", recovered: "✔️", suspended: "⏸️" };
 
 interface Device {
   _id: string;
@@ -53,7 +16,17 @@ interface Device {
   model?: string;
   serialNumber?: string;
   status: string;
+  ownershipVerificationStatus?: string;
   lastSeen?: string;
+  deviceName?: string;
+}
+
+interface PendingTransfer {
+  transferId: string;
+  status: string;
+  initiatedAt: string;
+  transferType: string;
+  device: Device;
 }
 
 interface DeviceLimit {
@@ -68,13 +41,15 @@ export default function DevicesPage() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const [devices,    setDevices]    = useState<Device[]>([]);
+  const [pendingTransfers, setPendingTransfers] = useState<PendingTransfer[]>([]);
+  const [transferBusy, setTransferBusy] = useState(false);
   const [loading,    setLoading]    = useState(true);
+  const [deviceLoadError, setDeviceLoadError] = useState("");
   const [showForm,   setShowForm]   = useState(false);
   const [limit,      setLimit]      = useState<DeviceLimit | null>(null);
   const [form,       setForm]       = useState({ imei: "", make: "", model: "", serialNumber: "" });
   const [formErr,    setFormErr]    = useState("");
   const [saving,     setSaving]     = useState(false);
-  const [newDevKey,  setNewDevKey]  = useState<{ key: string; imei: string } | null>(null);
 
   useEffect(() => {
     if (!authLoading && !user) { router.push("/login"); return; }
@@ -82,9 +57,24 @@ export default function DevicesPage() {
   }, [user, authLoading]);
 
   async function fetchDevices() {
-    try { setDevices(await api.myDevices()); }
-    catch { /* handled */ }
+    setDeviceLoadError("");
+    try {
+      setDevices(await api.myDevices());
+      const transfers = await api.get("/api/devices/transfers/pending");
+      setPendingTransfers(Array.isArray(transfers) ? transfers : []);
+    } catch (err: any) { setDeviceLoadError(err?.message || "Device records are temporarily unavailable."); }
     finally { setLoading(false); }
+  }
+
+  async function respondToTransfer(transfer: PendingTransfer, action: "accept" | "decline") {
+    if (!confirm(action === "accept" ? "Accept ownership of this device?" : "Decline this device transfer?")) return;
+    setTransferBusy(true);
+    try {
+      await api.post(`/api/devices/${transfer.device._id}/transfers/${action}`, {});
+      await fetchDevices();
+    } catch (err: any) {
+      alert(err?.message || `Could not ${action} transfer.`);
+    } finally { setTransferBusy(false); }
   }
 
   async function fetchLimit() {
@@ -96,8 +86,7 @@ export default function DevicesPage() {
     e.preventDefault();
     setFormErr(""); setSaving(true);
     try {
-      const res = await api.registerDevice(form);
-      if (res.deviceKey) setNewDevKey({ key: res.deviceKey, imei: form.imei });
+      await api.registerDevice(form);
       setShowForm(false);
       setForm({ imei: "", make: "", model: "", serialNumber: "" });
       await fetchDevices();
@@ -124,16 +113,20 @@ export default function DevicesPage() {
 
   return (
     <div>
+      <PersonalAccountNav />
       {/* Header */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.5rem", flexWrap: "wrap", gap: "0.75rem" }}>
         <div>
           <h1 style={{ marginBottom: "0.15rem" }}>My Devices</h1>
+          <p style={{ color: "var(--emerald)", fontSize: "0.82rem", fontWeight: 600, marginBottom: "0.2rem" }}>
+            🎁 Policy: 1 Free Device Slot Per User Account
+          </p>
           {limit && (
             <p className="text-muted">
               {limit.slotsUsed} / {limit.totalAllowed} slots used
               {limit.slotsRemaining > 0
                 ? <span style={{ color: "var(--emerald)", marginLeft: 6 }}>· {limit.slotsRemaining} remaining</span>
-                : <span style={{ color: "var(--amber)", marginLeft: 6 }}>· Limit reached</span>
+                : <span style={{ color: "var(--amber)", marginLeft: 6 }}>· Free limit reached ($2 fee for extra device)</span>
               }
               <span style={{ marginLeft: 8, background: "var(--surface)", padding: "1px 8px", borderRadius: 20, fontSize: "0.72rem", color: "var(--muted)", textTransform: "capitalize" }}>{limit.plan} plan</span>
             </p>
@@ -142,14 +135,55 @@ export default function DevicesPage() {
         <div style={{ display: "flex", gap: "0.6rem" }}>
           {atLimit && (
             <Link href="/pricing" style={{ background: "var(--amber)22", border: "1px solid var(--amber)55", color: "var(--amber)", borderRadius: 9, padding: "7px 14px", fontSize: "0.82rem", fontWeight: 600, textDecoration: "none" }}>
-              ⚡ Upgrade plan
+              ⚡ Buy Slot ($2/mo) / Upgrade
             </Link>
           )}
+          <Link href="/devices/security" className="btn-ghost" style={{ textDecoration: "none" }}>Device security</Link>
+          <Link href="/devices/enroll" className="btn-ghost" style={{ textDecoration: "none" }}>Enroll this device</Link>
           <button className={atLimit ? "btn-ghost" : "btn-primary"} onClick={() => setShowForm(s => !s)} disabled={(atLimit ?? false) && !showForm}>
-            {showForm ? "Cancel" : atLimit ? "Limit reached" : "+ Register Device"}
+            {showForm ? "Cancel" : atLimit ? "+ Add Additional Device ($2 Fee)" : "+ Register Device (1 Free)"}
           </button>
         </div>
       </div>
+
+      {/* Incoming ownership transfers */}
+      {pendingTransfers.length > 0 && (
+        <div className="card" style={{ marginBottom: "1.25rem", borderColor: "var(--amber)66" }}>
+          <h3 style={{ marginBottom: "0.75rem" }}>Incoming device transfers</h3>
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+            {pendingTransfers.map((transfer) => (
+              <div key={transfer.transferId} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.75rem", padding: "0.75rem", background: "var(--bg)", borderRadius: 9 }}>
+                <div>
+                  <strong>{transfer.device.deviceName || `${transfer.device.make || ""} ${transfer.device.model || "Device"}`}</strong>
+                  <div className="text-muted" style={{ fontSize: "0.78rem" }}>IMEI ending {String(transfer.device.imei || "").slice(-4)} · {transfer.transferType} · {new Date(transfer.initiatedAt).toLocaleDateString("en-KE")}</div>
+                  <Link href={`/devices/${transfer.device._id}`} style={{ fontSize: "0.8rem", color: "var(--sky)" }}>Review details</Link>
+                </div>
+                <div style={{ display: "flex", gap: "0.5rem" }}>
+                  <button className="btn-primary" disabled={transferBusy} onClick={() => respondToTransfer(transfer, "accept")}>Accept</button>
+                  <button className="btn-ghost" disabled={transferBusy} onClick={() => respondToTransfer(transfer, "decline")}>Decline</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Policy Banner */}
+      {devices.length >= 1 && (
+        <div style={{ background: "var(--surface)", border: "1px solid var(--amber)44", borderRadius: 12, padding: "0.85rem 1.1rem", marginBottom: "1.25rem", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.75rem" }}>
+          <div>
+            <div style={{ fontWeight: 700, fontSize: "0.88rem", color: "var(--amber)", display: "flex", alignItems: "center", gap: 6 }}>
+              <span>ℹ️</span> Additional Device Pricing (System Admin Fee)
+            </div>
+            <div style={{ fontSize: "0.8rem", color: "var(--text2)", marginTop: 2 }}>
+              Your 1st device is 100% free. Registering additional devices incurs a <strong>$2.00 / KES 260 monthly fee</strong> set by System Admin.
+            </div>
+          </div>
+          <Link href="/pricing" className="btn-ghost" style={{ fontSize: "0.78rem", padding: "5px 12px", textDecoration: "none" }}>
+            View Fee Details →
+          </Link>
+        </div>
+      )}
 
       {/* Register form */}
       {showForm && (
@@ -182,11 +216,13 @@ export default function DevicesPage() {
       )}
 
       {/* Device list */}
-      {devices.length === 0 ? (
+      {deviceLoadError ? (
+        <div className="card" role="alert" style={{ padding: "1.25rem" }}><strong>Could not load your device records.</strong><p className="text-muted">{deviceLoadError} This does not mean your account has no registered devices.</p><button className="btn-primary" onClick={() => void fetchDevices()}>Retry</button></div>
+      ) : devices.length === 0 ? (
         <div className="card" style={{ textAlign: "center", padding: "3rem" }}>
           <div style={{ fontSize: "2.5rem", marginBottom: "0.75rem" }}>📱</div>
           <h3 style={{ marginBottom: "0.4rem" }}>No devices yet</h3>
-          <p className="text-muted" style={{ marginBottom: "1.25rem" }}>Register your first device to start tracking and protecting it.</p>
+          <p className="text-muted" style={{ marginBottom: "1.25rem" }}>Register your device, then submit ownership evidence for review.</p>
           <button className="btn-primary" onClick={() => setShowForm(true)}>+ Register Device</button>
         </div>
       ) : (
@@ -198,7 +234,8 @@ export default function DevicesPage() {
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontWeight: 600 }}>{d.make || "?"} {d.model || "Unknown device"}</div>
-                <div style={{ fontFamily: "var(--mono)", fontSize: "0.8rem", color: "var(--muted)" }}>{d.imei}</div>
+                <div style={{ fontFamily: "var(--mono)", fontSize: "0.8rem", color: "var(--muted)" }}>IMEI ending {String(d.imei || "").slice(-4).replace(/[^0-9]/g, "")}</div>
+                {d.ownershipVerificationStatus && <div style={{ fontSize: "0.72rem", color: "var(--dim)" }}>Ownership: {d.ownershipVerificationStatus.replaceAll("_", " ")}</div>}
                 {d.lastSeen && <div style={{ fontSize: "0.72rem", color: "var(--dim)" }}>Last seen: {new Date(d.lastSeen).toLocaleString("en-KE")}</div>}
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexShrink: 0, flexWrap: "wrap" }}>
@@ -217,7 +254,21 @@ export default function DevicesPage() {
         </div>
       )}
 
-      {newDevKey && <DeviceKeyModal deviceKey={newDevKey.key} imei={newDevKey.imei} onClose={() => setNewDevKey(null)} />}
+      {/* Forensic SDK Integration Banner */}
+      <div className="card" style={{ marginTop: "1.5rem", background: "linear-gradient(135deg, rgba(14, 165, 233, 0.08) 0%, rgba(168, 85, 247, 0.08) 100%)", borderColor: "rgba(56, 189, 248, 0.3)", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "1rem" }}>
+        <div>
+          <div style={{ fontWeight: 700, fontSize: "0.92rem", color: "#f8fafc", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+            <span style={{ color: "#38bdf8" }}>⚡</span> Embed SIMTRACE Forensic SDK in Mobile & OEM Firmware
+          </div>
+          <div style={{ fontSize: "0.82rem", color: "var(--muted)", marginTop: 4 }}>
+            Sub-second SIM swap detection, hardware enclave binding, baseband listeners & court-admissible evidence capture.
+          </div>
+        </div>
+        <Link href="/sdk" className="btn-primary" style={{ fontSize: "0.82rem", padding: "0.55rem 1rem", textDecoration: "none" }}>
+          View Forensic SDK Guide →
+        </Link>
+      </div>
+
     </div>
   );
 }

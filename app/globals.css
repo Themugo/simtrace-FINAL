@@ -3,18 +3,18 @@
 
 :root {
   /* Palette */
-  --bg:        #0c0e14;
-  --bg2:       #12151f;
-  --surface:   #181c28;
-  --card:      #1c2030;
+  --bg:        #071A35;
+  --bg2:       #0B2344;
+  --surface:   #102B50;
+  --card:      #12345F;
   --border:    #252a3a;
-  --border2:   #2e3548;
+  --border2:   #28517E;
 
   /* Brand */
-  --sky:       #38bdf8;
-  --sky-dim:   #0ea5e9;
-  --indigo:    #818cf8;
-  --indigo-dim:#6366f1;
+  --sky:       #19C8F5;
+  --sky-dim:   #0866E8;
+  --indigo:    #087BFF;
+  --indigo-dim:#0866E8;
   --emerald:   #34d399;
   --amber:     #fbbf24;
   --rose:      #fb7185;
@@ -22,10 +22,10 @@
   --mpesa:     #00a651;
 
   /* Text */
-  --text:      #f1f5f9;
-  --text2:     #94a3b8;
-  --muted:     #64748b;
-  --dim:       #3d4a5c;
+  --text:      #F4F9FF;
+  --text2:     #B5C9E0;
+  --muted:     #8EA8C5;
+  --dim:       #6683A4;
 
   --font: 'Inter', system-ui, -apple-system, sans-serif;
   --mono: 'JetBrains Mono', 'Fira Code', monospace;
@@ -39,7 +39,7 @@
   --shadow-lg: 0 8px 40px rgba(0,0,0,0.6);
 
   /* Glow */
-  --glow-sky:    0 0 24px rgba(56,189,248,0.15);
+  --glow-sky:    0 0 24px rgba(25,200,245,0.15);
   --glow-rose:   0 0 24px rgba(251,113,133,0.15);
   --glow-violet: 0 0 24px rgba(167,139,250,0.15);
 }
@@ -89,7 +89,7 @@ input, select, textarea {
 }
 input:focus, select:focus, textarea:focus {
   border-color: var(--sky-dim);
-  box-shadow: 0 0 0 3px rgba(56,189,248,0.12);
+  box-shadow: 0 0 0 3px rgba(25,200,245,0.14);
 }
 input::placeholder, textarea::placeholder { color: var(--dim); }
 label.label { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.3rem; display: block; font-weight: 500; }
@@ -107,10 +107,10 @@ button:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important
 .btn-primary {
   background: linear-gradient(135deg, var(--sky-dim), var(--indigo-dim));
   color: #fff;
-  box-shadow: 0 2px 12px rgba(56,189,248,0.25), inset 0 1px 0 rgba(255,255,255,0.1);
+  box-shadow: 0 2px 12px rgba(8,102,232,0.25), inset 0 1px 0 rgba(255,255,255,0.1);
 }
 .btn-primary:hover:not(:disabled) {
-  box-shadow: 0 4px 20px rgba(56,189,248,0.35), inset 0 1px 0 rgba(255,255,255,0.1);
+  box-shadow: 0 4px 20px rgba(8,102,232,0.35), inset 0 1px 0 rgba(255,255,255,0.1);
   transform: translateY(-1px);
 }
 .btn-ghost {
@@ -137,14 +137,14 @@ button:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important
   border-radius: var(--r-lg);
   padding: 1.25rem;
 }
-.card-glow:hover { border-color: rgba(56,189,248,0.35); box-shadow: var(--glow-sky); }
+.card-glow:hover { border-color: rgba(8,102,232,0.35); box-shadow: var(--glow-sky); }
 
 /* ── Badges ─────────────────────────────────────────────────────────────────── */
 .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.03em; }
 .badge-ok     { background: rgba(52,211,153,0.12); color: var(--emerald); border: 1px solid rgba(52,211,153,0.2); }
 .badge-danger { background: rgba(251,113,133,0.12); color: var(--rose);    border: 1px solid rgba(251,113,133,0.2); }
 .badge-warn   { background: rgba(251,191,36,0.12);  color: var(--amber);   border: 1px solid rgba(251,191,36,0.2); }
-.badge-info   { background: rgba(56,189,248,0.12);  color: var(--sky);     border: 1px solid rgba(56,189,248,0.2); }
+.badge-info   { background: rgba(25,200,245,0.14);  color: var(--sky);     border: 1px solid rgba(56,189,248,0.2); }
 .badge-indigo { background: rgba(129,140,248,0.12); color: var(--indigo);  border: 1px solid rgba(129,140,248,0.2); }
 .badge-muted  { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
 
@@ -249,4 +249,174 @@ button:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Unified personal-account navigation */
+
+      .personal-account-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 auto 22px;padding:9px;background:#f5f8fb;border:1px solid #e1e8ef;border-radius:14px;max-width:1200px}
+      .personal-account-nav-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 11px;border-radius:9px;color:#526477;text-decoration:none;font-size:12px;font-weight:650;white-space:nowrap;transition:background .15s,color .15s}
+      .personal-account-nav-link:hover{background:#e9f1f5;color:#17334b}
+      .personal-account-nav-link.is-active{background:#102b43;color:#fff;box-shadow:0 2px 5px #102b4320}
+      @media(max-width:720px){.personal-account-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:7px}.personal-account-nav-link{justify-content:flex-start;padding:10px 8px;white-space:normal;font-size:11px}.personal-account-nav-link:last-child{grid-column:1/-1}}
+      @media(max-width:360px){.personal-account-nav-link{font-size:10px;gap:5px;padding:9px 6px}}
+      @media(prefers-reduced-motion:reduce){.personal-account-nav-link{transition:none}}
+    
+
+/* Dedicated full-width telecom partner workspace shell */
+main.telecom-app-main { max-width: none; width: 100%; margin: 0; padding: 0; animation: none; }
+
+/* Dedicated insurer workspace uses its own full-height navigation shell. */
+.insurance-app-main{min-height:100vh;width:100%;margin:0;padding:0;}
+
+
+/* ── SIMTRACE Blue-Tech System Theme (global application contract) ───────── */
+:root {
+  color-scheme: dark;
+  --simtrace-navy: #071A35;
+  --simtrace-deep: #041329;
+  --simtrace-blue: #0866E8;
+  --simtrace-bright: #087BFF;
+  --simtrace-cyan: #19C8F5;
+  --simtrace-ice: #DCEBFA;
+  --simtrace-ink: #10213D;
+  --simtrace-success: #16B879;
+  --simtrace-warning: #E5A52B;
+  --simtrace-danger: #E53945;
+  --brand-primary: var(--simtrace-blue);
+  --brand-accent: var(--simtrace-cyan);
+}
+body { background: var(--simtrace-navy); color: #F4F9FF; }
+::selection { background: rgba(8,102,232,.35); color: #fff; }
+:focus-visible { outline: 2px solid var(--simtrace-cyan); outline-offset: 2px; }
+
+/* Shared application surfaces */
+.card, .card-surface, .stat-card { border-color: #1D416D; }
+.card { background: #0B2344; }
+.card-surface, .stat-card { background: #102B50; }
+.card-glow:hover { border-color: rgba(25,200,245,.55); box-shadow: 0 0 24px rgba(8,102,232,.16); }
+.btn-primary { background: linear-gradient(115deg, #0866E8, #087BFF); color: #fff; }
+.btn-ghost { border-color: #28517E; color: #C7D9EC; }
+.btn-ghost:hover:not(:disabled) { border-color: #19C8F5; background: #102B50; }
+input, select, textarea { background: #0B2344; border-color: #28517E; color: #F4F9FF; }
+input:focus, select:focus, textarea:focus { border-color: #19C8F5; box-shadow: 0 0 0 3px rgba(25,200,245,.14); }
+input::placeholder, textarea::placeholder { color: #8EA8C5; }
+a { color: #55B8FF; }
+
+/* Shared shell/navigation contract for every authenticated workspace */
+[class*="sidebar"], [class*="-sidebar"] { scrollbar-color: #28517E transparent; }
+.personal-account-nav { background: #0B2344; border-color: #1D416D; }
+.personal-account-nav-link { color: #B5C9E0; }
+.personal-account-nav-link:hover { background: #12345F; color: #fff; }
+.personal-account-nav-link.is-active { background: #0866E8; color: #fff; box-shadow: 0 3px 12px rgba(8,102,232,.25); }
+
+/* Telecom and insurer workspaces keep their readable light work surfaces,
+   while their navigation and brand accents use the canonical SIMTRACE blues. */
+.tp-shell { --tp-navy: #071A35; --tp-navy2: #0B2344; --tp-teal: #0866E8; --tp-bg: #F3F8FE; }
+.ins-portal { --navy: #071A35; --teal: #0866E8; background: #F3F8FE; }
+.ins-nav-item.active { background: rgba(8,102,232,.18); color: #BDEFFF; }
+.ins-nav-item i { background: #19C8F5; }
+
+/* Consistent responsive workspace spacing and compact mobile controls */
+@media (max-width: 768px) {
+  main { padding-left: max(.875rem, env(safe-area-inset-left)); padding-right: max(.875rem, env(safe-area-inset-right)); }
+  button, a { -webkit-tap-highlight-color: transparent; }
+}
+
+
+/* Tailwind utility bridge: legacy workspaces now resolve to the SIMTRACE blue palette. */
+.bg-slate-950 { background-color: #041329 !important; }
+.bg-slate-900 { background-color: #0B2344 !important; }
+.bg-slate-800 { background-color: #102B50 !important; }
+.bg-slate-700 { background-color: #173A65 !important; }
+.border-slate-950, .border-slate-900, .border-slate-800 { border-color: #1D416D !important; }
+.border-slate-700, .border-slate-600 { border-color: #28517E !important; }
+.text-sky-300, .text-sky-400, .text-sky-500 { color: #19C8F5 !important; }
+.text-indigo-300, .text-indigo-400, .text-indigo-500 { color: #55B8FF !important; }
+.focus\:border-sky-500:focus { border-color: #19C8F5 !important; }
+.focus\:ring-sky-500:focus { --tw-ring-color: rgba(25,200,245,.22) !important; }
+.from-sky-500 { --tw-gradient-from: #0866E8 var(--tw-gradient-from-position) !important; --tw-gradient-to: rgb(8 102 232 / 0) var(--tw-gradient-to-position) !important; }
+.to-indigo-600 { --tw-gradient-to: #087BFF var(--tw-gradient-to-position) !important; }
+.shadow-sky-500\/20 { --tw-shadow-color: rgba(8,102,232,.2) !important; }
+.shadow-sky-500\/30 { --tw-shadow-color: rgba(8,102,232,.3) !important; }
+
+
+/* ── Page-by-page visual QA corrections: canonical Blue-Tech identity ─────── */
+.personal-account-nav {
+  background: #0B2344 !important;
+  border-color: #1D416D !important;
+}
+.personal-account-nav-link { color: #B5C9E0 !important; }
+.personal-account-nav-link:hover { background: #12345F !important; color: #fff !important; }
+.personal-account-nav-link.is-active {
+  background: #0866E8 !important;
+  color: #fff !important;
+  box-shadow: 0 3px 12px rgba(8,102,232,.25) !important;
+}
+
+/* Admin command centre: retain light operational surfaces, align all accents. */
+.simtrace-admin-workspace {
+  --tw-text-opacity: 1;
+  color: #10213D;
+  background: #EEF5FD !important;
+}
+.simtrace-admin-workspace .text-slate-900,
+.simtrace-admin-workspace .text-slate-800,
+.simtrace-admin-workspace .text-slate-700 { color: #10213D !important; }
+.simtrace-admin-workspace .text-slate-600,
+.simtrace-admin-workspace .text-slate-500 { color: #536B86 !important; }
+.simtrace-admin-workspace .text-slate-400 { color: #7189A4 !important; }
+.simtrace-admin-workspace .border-slate-200,
+.simtrace-admin-workspace .border-slate-300 { border-color: #D3E3F4 !important; }
+.simtrace-admin-workspace .bg-white { background-color: #FFFFFF !important; }
+.simtrace-admin-workspace button[class*="bg-blue"],
+.simtrace-admin-workspace .bg-blue-600,
+.simtrace-admin-workspace .bg-blue-700 { background-color: #0866E8 !important; }
+
+/* Law-enforcement workstation: blue/cyan brand, amber remains a genuine release warning. */
+.law-enforcement-workstation { --sky: #19C8F5; --card: #0B2344; --border: #1D416D; --muted: #9DB4CF; }
+
+/* Telecom and repairer workspaces: blue/cyan active navigation, semantic statuses preserved. */
+.tp-nav-group button.active > i { background: #19C8F5 !important; }
+.tp-security { color: #19C8F5 !important; }
+.repairer-nav-item.active {
+  background: linear-gradient(100deg, #0866E8, #087BFF) !important;
+}
+.repairer-brand-mark { background: linear-gradient(145deg, #19C8F5, #0866E8) !important; }
+
+.simtrace-admin-workspace .text-indigo-500,
+.simtrace-admin-workspace .text-indigo-600,
+.simtrace-admin-workspace .text-violet-500,
+.simtrace-admin-workspace .text-violet-600 { color: #0866E8 !important; }
+.simtrace-admin-workspace .bg-indigo-50,
+.simtrace-admin-workspace .bg-blue-50 { background-color: #EAF4FF !important; }
+.simtrace-admin-workspace .border-indigo-200,
+.simtrace-admin-workspace .border-blue-200 { border-color: #C5DDF8 !important; }
+.simtrace-admin-workspace .ring-indigo-500,
+.simtrace-admin-workspace .ring-blue-500 { --tw-ring-color: #19C8F5 !important; }
+
+/* Light operational form controls inside the admin workspace must not inherit
+   the global dark-console input treatment. */
+.simtrace-admin-workspace input,
+.simtrace-admin-workspace select,
+.simtrace-admin-workspace textarea {
+  background: #FFFFFF !important;
+  color: #10213D !important;
+  border-color: #D3E3F4 !important;
+}
+.simtrace-admin-workspace input::placeholder,
+.simtrace-admin-workspace textarea::placeholder { color: #7189A4 !important; }
+.simtrace-admin-workspace input:focus,
+.simtrace-admin-workspace select:focus,
+.simtrace-admin-workspace textarea:focus {
+  border-color: #0866E8 !important;
+  box-shadow: 0 0 0 3px rgba(8,102,232,.14) !important;
+}
+
+/* The law-enforcement route is a full workspace, not a narrow article column. */
+main:has(> .law-enforcement-workstation) {
+  max-width: none;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  animation: none;
 }

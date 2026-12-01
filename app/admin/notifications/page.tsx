@@ -1,0 +1,24 @@
+"use client";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { api } from "../../../lib/api";
+import { useAuth } from "../../../lib/auth";
+import { useToast } from "../../../components/ToastProvider";
+type Operations = { outbox: { _id: string; count: number }[]; deliveries: { _id: { channel: string; status: string }; count: number }[]; unreadCritical: number; deadLetters: number; deadLetterEvents: { _id: string; eventId: string; eventType: string; severity: string; title: string; attempts: number; lastError?: string; createdAt: string }[]; unconfiguredEvents: { _id: string; eventId: string; eventType: string; title: string; createdAt: string }[] };
+export default function NotificationOperationsPage() {
+  const { user, loading } = useAuth(); const router = useRouter(); const toast = useToast();
+  const [data, setData] = useState<Operations | null>(null); const [busy, setBusy] = useState<string | null>(null);
+  async function load() { try { setData(await api.get("/api/admin/notification-operations")); } catch (e: any) { toast?.add(e.message || "Could not load notification operations", "danger"); } }
+  useEffect(() => { if (!loading && (!user || !["admin", "super_admin"].includes(String(user.role).toLowerCase()))) router.push("/dashboard"); else if (user) void load(); }, [user, loading]);
+  async function replay(id: string) { setBusy(id); try { await api.post(`/api/admin/notification-outbox/${id}/replay`, {}); toast?.add("Dead-letter event queued for controlled replay", "success"); await load(); } catch (e: any) { toast?.add(e.message || "Replay failed", "danger"); } finally { setBusy(null); } }
+  if (loading || !data) return <div className="card">Loading notification operations…</div>;
+  const metric = (label: string, value: number) => <div className="card" style={{ minWidth: 150, flex: "1 1 150px" }}><div className="text-muted" style={{ fontSize: 12 }}>{label}</div><div style={{ fontSize: 28, fontWeight: 800 }}>{value}</div></div>;
+  return <div style={{ display: "grid", gap: 18 }}>
+    <div><h1>Notification Operations</h1><p className="text-muted">Durable event processing, channel delivery and controlled recovery</p></div>
+    <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>{metric("Unacknowledged critical", data.unreadCritical)}{metric("Dead-letter events", data.deadLetters)}{metric("Outbox statuses", data.outbox.length)}{metric("Delivery states", data.deliveries.length)}</div>
+    <section className="card"><h2>Outbox</h2>{data.outbox.length ? data.outbox.map(x => <div key={x._id} style={{ display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid var(--border)" }}><span>{x._id}</span><strong>{x.count}</strong></div>) : <p className="text-muted">No events recorded yet.</p>}</section>
+    <section className="card"><h2>Channel delivery states</h2>{data.deliveries.length ? data.deliveries.map(x => <div key={`${x._id.channel}-${x._id.status}`} style={{ display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid var(--border)" }}><span>{x._id.channel} · {x._id.status}</span><strong>{x.count}</strong></div>) : <p className="text-muted">No external channel attempts recorded.</p>}</section>
+    <section className="card"><h2>External delivery awaiting provider configuration</h2>{data.unconfiguredEvents?.length ? data.unconfiguredEvents.map(x => <div key={x._id} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "10px 0", borderBottom: "1px solid var(--border)", flexWrap: "wrap" }}><div><strong>{x.title}</strong><div className="text-muted" style={{ fontSize: 12 }}>{x.eventType} · {x.eventId}</div></div><button className="btn-ghost" disabled={busy === x._id} onClick={() => void replay(x._id)}>{busy === x._id ? "Replaying…" : "Retry after configuring provider"}</button></div>) : <p className="text-muted">No unconfigured external deliveries.</p>}</section>
+    <section className="card"><h2>Dead-letter queue</h2>{data.deadLetterEvents.length ? data.deadLetterEvents.map(x => <div key={x._id} style={{ padding: "12px 0", borderBottom: "1px solid var(--border)" }}><div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}><strong>{x.title}</strong><button className="btn-ghost" disabled={busy === x._id} onClick={() => void replay(x._id)}>{busy === x._id ? "Replaying…" : "Replay"}</button></div><div className="text-muted" style={{ fontSize: 12 }}>{x.eventType} · {x.attempts} attempts · {new Date(x.createdAt).toLocaleString()}</div>{x.lastError && <p style={{ color: "var(--rose)", fontSize: 12 }}>{x.lastError}</p>}</div>) : <p className="text-muted">No dead-letter events. This is not a delivery guarantee; check provider health and outbox backlog.</p>}</section>
+  </div>;
+}

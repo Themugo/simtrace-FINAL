@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
-import { useToast } from "../../components/ToastProvider";
 
 // ── Risk Meter ────────────────────────────────────────────────────────────────
 interface RiskMeterProps {
@@ -30,217 +29,64 @@ function RiskMeter({ score }: RiskMeterProps) {
   );
 }
 
-// ── Bulk Checker ──────────────────────────────────────────────────────────────
-interface BulkResult {
-  imei: string;
-  status: string;
-  make?: string;
-  model?: string;
-  riskScore?: number;
-  stolen?: boolean;
-}
-
-function BulkChecker() {
-  const [csv,      setCsv]      = useState("");
-  const [results,  setResults]  = useState<BulkResult[]>([]);
-  const [loading,  setLoading]  = useState(false);
-  const [progress, setProgress] = useState(0);
-
-  const STATUS_COLOR: Record<string, string> = {
-    stolen:"var(--rose)", blacklisted:"var(--amber)",
-    active:"var(--emerald)", unknown:"var(--muted)", recovered:"var(--sky)"
-  };
-
-  async function run() {
-    const imeis = csv.split(/[\n,\s]+/).map(s => s.replace(/\D/g,"")).filter(s => s.length >= 15 && s.length <= 17);
-    if (!imeis.length) return;
-    setResults([]); setLoading(true); setProgress(0);
-    const out: BulkResult[] = [];
-    for (let i = 0; i < Math.min(imeis.length, 100); i++) {
-      try {
-        const r = await api.imeiLookup(imeis[i]);
-        out.push({ imei:imeis[i], ...r });
-      } catch {
-        out.push({ imei:imeis[i], status:"error", riskScore:0 });
-      }
-      setProgress(Math.round(((i+1)/Math.min(imeis.length,100))*100));
-      await new Promise(r => setTimeout(r, 120));
-    }
-    setResults(out);
-    setLoading(false);
-  }
-
-  function exportCSV() {
-    const rows = ["IMEI,Status,Make,Model,RiskScore,Stolen"].concat(
-      results.map(r => [r.imei, r.status, r.make||"", r.model||"", r.riskScore||0, r.stolen?"YES":"NO"].join(","))
-    );
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type:"text/csv" }));
-    a.download = `simtrace-bulk-${Date.now()}.csv`;
-    a.click();
-  }
-
-  const high = results.filter(r => (r.riskScore||0) >= 70 || r.stolen).length;
-  const clean = results.filter(r => r.status === "active" && !r.stolen).length;
-
-  return (
-    <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"1.25rem", alignItems:"start" }}>
-      {/* Input */}
-      <div className="card">
-        <h3 style={{ marginBottom:"0.5rem" }}>Paste IMEIs</h3>
-        <p className="text-muted" style={{ fontSize:"0.85rem", marginBottom:"0.85rem" }}>
-          Up to 100 IMEIs — one per line, comma or space separated. Great for verifying phones before purchase.
-        </p>
-        <textarea value={csv} onChange={e => setCsv(e.target.value)}
-          placeholder={"356938035643809\n490154203237518\n012345678901234"}
-          rows={8} style={{ fontFamily:"var(--mono)", fontSize:"0.82rem", resize:"vertical", marginBottom:"0.75rem" }} />
-
-        {loading && (
-          <div style={{ marginBottom:"0.75rem" }}>
-            <div style={{ display:"flex", justifyContent:"space-between", fontSize:"0.78rem", color:"var(--muted)", marginBottom:4 }}>
-              <span>Checking IMEIs…</span><span>{progress}%</span>
-            </div>
-            <div style={{ background:"var(--border)", borderRadius:4, height:6, overflow:"hidden" }}>
-              <div style={{ width:`${progress}%`, height:"100%", background:"linear-gradient(90deg,var(--sky),var(--indigo))", transition:"width 0.3s ease" }} />
-            </div>
-          </div>
-        )}
-
-        <div style={{ display:"flex", gap:"0.5rem" }}>
-          <button className="btn-primary" onClick={run} disabled={loading || !csv.trim()} style={{ flex:1, justifyContent:"center" }}>
-            {loading ? `⟳ ${progress}%` : "Check All IMEIs"}
-          </button>
-          {results.length > 0 && (
-            <button className="btn-ghost" onClick={exportCSV} style={{ padding:"0.6rem 1rem" }}>
-              ↓ CSV
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Results */}
-      <div>
-        {results.length > 0 && (
-          <div className="card" style={{ padding:0, overflow:"hidden" }}>
-            {/* Summary */}
-            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", borderBottom:"1px solid var(--border)" }}>
-              {([
-                [high,   "High risk",   "var(--rose)"   ],
-                [clean,  "Clean",       "var(--emerald)"],
-                [results.length, "Total","var(--text2)" ],
-              ] as const).map(([n,l,c]) => (
-                <div key={l as string} style={{ padding:"0.75rem", textAlign:"center", borderRight:"1px solid var(--border)" }}>
-                  <div style={{ fontSize:"1.4rem", fontWeight:800, color:c }}>{n}</div>
-                  <div style={{ fontSize:"0.72rem", color:"var(--muted)" }}>{l as string}</div>
-                </div>
-              ))}
-            </div>
-            {/* Rows */}
-            <div style={{ maxHeight:380, overflowY:"auto" }}>
-              {results.map(r => (
-                <div key={r.imei} style={{ display:"flex", alignItems:"center", gap:"0.5rem", padding:"0.6rem 0.85rem", borderBottom:"1px solid var(--border)" }}>
-                  <span style={{ fontFamily:"var(--mono)", fontSize:"0.8rem", flex:1, color:"var(--text2)" }}>{r.imei}</span>
-                  <span style={{ fontSize:"0.7rem", padding:"2px 8px", borderRadius:20, background:`${STATUS_COLOR[r.status]||"var(--muted)"}18`, color:STATUS_COLOR[r.status]||"var(--muted)", fontWeight:700, textTransform:"uppercase" }}>
-                    {r.status}
-                  </span>
-                  <span style={{ fontSize:"0.75rem", fontWeight:700, color:(r.riskScore||0)>=70?"var(--rose)":(r.riskScore||0)>=35?"var(--amber)":"var(--emerald)", minWidth:40, textAlign:"right" }}>
-                    {r.riskScore||0}/100
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-        {!results.length && !loading && (
-          <div style={{ padding:"3rem", textAlign:"center", color:"var(--dim)", fontSize:"0.88rem" }}>
-            Results will appear here
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
 // ── Main IMEI page ────────────────────────────────────────────────────────────
 interface ImeiResult {
   imei?: string;
   make?: string;
   model?: string;
-  lastSeen?: string;
   riskScore?: number;
   status?: string;
   stolen?: boolean;
   found?: boolean;
-  reportRef?: string;
+  ownershipVerified?: boolean;
 }
 
 function ImeiPageInner() {
   const params               = useSearchParams();
   const { user }             = useAuth();
-  const toast                = useToast();
-  const [tab,      setTab]   = useState("single");
   const [imei,     setImei]  = useState(params.get("q") || "");
   const [result,   setResult]= useState<ImeiResult | null>(null);
   const [error,    setError] = useState("");
   const [loading,  setLoading]= useState(false);
-  const [aiReport, setAiReport]= useState<string | null>(null);
-  const [aiLoading,setAiLoad]= useState(false);
+  const [quota, setQuota] = useState<{dailyLimit:number;used:number;remaining:number;resetsAt:string} | null>(null);
 
   useEffect(() => {
+    if (!user) return;
+    api.get("/api/imei/policy").then(setQuota).catch(() => setQuota(null));
     if (params.get("q")) doCheck(params.get("q"));
-  }, []);
+  }, [user]);
 
   async function doCheck(val?: string | null) {
+    if (!user) { setError("Sign in to use your administrator-limited IMEI verification allowance."); return; }
     const clean = (val || imei).replace(/\D/g,"");
     if (!clean.match(/^\d{15,17}$/)) { setError("Enter a valid IMEI — 15 to 17 digits"); return; }
-    setError(""); setLoading(true); setResult(null); setAiReport(null);
+    setError(""); setLoading(true); setResult(null);
     try {
       const r = await api.imeiLookup(clean);
       setResult(r);
+      if (r.quota) setQuota({ dailyLimit:r.quota.limit, used:r.quota.used, remaining:r.quota.remaining, resetsAt:r.quota.resetsAt });
     } catch (err: any) { setError(err.message); }
     finally { setLoading(false); }
   }
 
-  async function getAIReport() {
-    setAiLoad(true);
-    try {
-      const { report } = await api.imeiReport(result?.imei || imei.replace(/\D/g,""));
-      setAiReport(report);
-    } catch (err: any) { toast?.add(err.message, "danger"); }
-    finally { setAiLoad(false); }
-  }
 
-  const statusColor: Record<string, string> = { active:"var(--emerald)", stolen:"var(--rose)", blacklisted:"var(--amber)", recovered:"var(--sky)", unknown:"var(--muted)" };
+  const statusColor: Record<string, string> = { active:"var(--emerald)", stolen:"var(--rose)", blacklisted:"var(--amber)", lost:"var(--rose)", recovery_in_progress:"var(--amber)", recovered:"var(--sky)", unknown:"var(--muted)" };
 
   return (
     <div>
       {/* Header */}
       <div style={{ marginBottom:"1.75rem" }}>
         <div style={{ display:"inline-flex", alignItems:"center", gap:"0.5rem", background:"rgba(56,189,248,0.08)", border:"1px solid rgba(56,189,248,0.15)", borderRadius:20, padding:"3px 12px", marginBottom:"0.75rem", fontSize:"0.78rem", color:"var(--sky)" }}>
-          🔍 Free · No account required
+          🔒 Personal account · Usage limited
         </div>
         <h1 style={{ marginBottom:"0.35rem" }}>IMEI Checker</h1>
-        <p className="text-muted">Instantly verify any device. Dial <strong style={{ color:"var(--text)" }}>*#06#</strong> on your phone to find its IMEI.</p>
-      </div>
-
-      {/* Tab switcher */}
-      <div style={{ display:"flex", gap:0, borderBottom:"1px solid var(--border)", marginBottom:"1.5rem" }}>
-        {[["single","Single IMEI"],["bulk","Bulk Check (up to 100)"]].map(([k,l]) => (
-          <button key={k} onClick={() => setTab(k)} style={{
-            background:"transparent", border:"none",
-            color: tab===k ? "var(--sky)" : "var(--muted)",
-            fontWeight: tab===k ? 700 : 400,
-            fontSize:"0.9rem", cursor:"pointer",
-            padding:"0.5rem 1rem",
-            borderBottom:`2px solid ${tab===k?"var(--sky)":"transparent"}`,
-            transition:"all 0.15s",
-          }}>{l}</button>
-        ))}
+        <p className="text-muted">Check SIMTRACE's internal device records before purchase or when needed. Dial <strong style={{ color:"var(--text)" }}>*#06#</strong> to find an IMEI. A result is not a substitute for independent proof of ownership or an external registry check.</p>
+        {quota && <p className="text-muted" style={{fontSize:"0.8rem",marginTop:8}}>Today's UTC allowance: <strong>{quota.remaining} of {quota.dailyLimit}</strong> checks remaining. Resets at {new Date(quota.resetsAt).toLocaleString()}.</p>}
+        {!user && <p className="text-muted">Sign in to use IMEI verification. <Link href="/login">Sign in</Link></p>}
       </div>
 
       {/* ── Single check ── */}
-      {tab === "single" && (
-        <div>
+      <div>
           <form onSubmit={e => { e.preventDefault(); doCheck(); }} style={{ display:"flex", gap:"0.6rem", marginBottom:"1.5rem", flexWrap:"wrap" }}>
             <div style={{ flex:1, minWidth:240, position:"relative" }}>
               <input value={imei} onChange={e => { setImei(e.target.value); setError(""); setResult(null); }}
@@ -270,7 +116,7 @@ function ImeiPageInner() {
             <div style={{ display:"grid", gridTemplateColumns:"auto 1fr", gap:"1.25rem", alignItems:"start" }}>
               {/* Risk gauge */}
               <div className="card" style={{ textAlign:"center", minWidth:140 }}>
-                <RiskMeter score={result.riskScore || 0} />
+                {typeof result.riskScore === "number" && <RiskMeter score={result.riskScore} />}
                 <div style={{ marginTop:"1rem", paddingTop:"1rem", borderTop:"1px solid var(--border)" }}>
                   <div style={{ fontSize:"0.68rem", color:"var(--muted)", marginBottom:4, textTransform:"uppercase", letterSpacing:"0.06em" }}>Status</div>
                   <span style={{ display:"inline-block", background:`${statusColor[result.status||"unknown"]||"var(--muted)"}18`, color:statusColor[result.status||"unknown"]||"var(--muted)", padding:"3px 12px", borderRadius:20, fontSize:"0.78rem", fontWeight:700, textTransform:"uppercase" }}>
@@ -291,7 +137,7 @@ function ImeiPageInner() {
                       ["IMEI",      result.imei || imei.replace(/\D/g,""), true],
                       ["Make",      result.make  || "Unknown"],
                       ["Model",     result.model || "Unknown"],
-                      ["Last seen", result.lastSeen ? new Date(result.lastSeen).toLocaleDateString("en-KE") : "Never"],
+                      ["Ownership verified", result.ownershipVerified ? "Yes" : "Not verified by SIMTRACE"],
                     ] as const).map(([k,v,mono]) => (
                       <div key={k} style={{ background:"var(--bg)", borderRadius:8, padding:"0.6rem 0.85rem" }}>
                         <div style={{ fontSize:"0.68rem", color:"var(--muted)", marginBottom:2, textTransform:"uppercase", letterSpacing:"0.06em" }}>{k}</div>
@@ -304,9 +150,9 @@ function ImeiPageInner() {
                 {/* Stolen warning */}
                 {result.stolen && (
                   <div style={{ background:"rgba(251,113,133,0.08)", border:"1px solid rgba(251,113,133,0.25)", borderRadius:"var(--r-lg)", padding:"1rem 1.25rem" }}>
-                    <div style={{ fontWeight:700, color:"var(--rose)", marginBottom:"0.35rem" }}>🚨 Reported Stolen</div>
+                    <div style={{ fontWeight:700, color:"var(--rose)", marginBottom:"0.35rem" }}>🚨 Adverse SIMTRACE record</div>
                     <p style={{ color:"var(--text2)", fontSize:"0.88rem", margin:0, lineHeight:1.6 }}>
-                      This device has an active theft report. Purchasing or selling it could result in criminal charges. Reference case: <strong style={{ fontFamily:"var(--mono)" }}>{result.reportRef}</strong>
+                      SIMTRACE records indicate this identifier is reported stolen or restricted. Do not proceed with the transaction; seek independent verification and contact the appropriate authority.
                     </p>
                   </div>
                 )}
@@ -316,8 +162,8 @@ function ImeiPageInner() {
                   <div style={{ background:"rgba(52,211,153,0.08)", border:"1px solid rgba(52,211,153,0.2)", borderRadius:"var(--r-lg)", padding:"0.85rem 1.1rem", display:"flex", alignItems:"center", gap:"0.75rem" }}>
                     <div style={{ width:36, height:36, borderRadius:"50%", background:"rgba(52,211,153,0.15)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:"1.1rem", flexShrink:0 }}>✅</div>
                     <div>
-                      <div style={{ fontWeight:700, color:"var(--emerald)", marginBottom:2 }}>Clean device</div>
-                      <div style={{ color:"var(--text2)", fontSize:"0.85rem" }}>No theft reports or blacklist entries found.</div>
+                      <div style={{ fontWeight:700, color:"var(--emerald)", marginBottom:2 }}>No adverse SIMTRACE record</div>
+                      <div style={{ color:"var(--text2)", fontSize:"0.85rem" }}>No adverse SIMTRACE record was found. This is not a guarantee that the device is free of claims or restrictions in external registries.</div>
                     </div>
                   </div>
                 )}
@@ -332,31 +178,12 @@ function ImeiPageInner() {
                   </div>
                 )}
 
-                {/* AI Report button */}
-                {result.found && (
-                  <div>
-                    {!aiReport ? (
-                      <button onClick={getAIReport} disabled={aiLoading}
-                        style={{ background:"rgba(129,140,248,0.1)", border:"1px solid rgba(129,140,248,0.25)", color:"var(--indigo)", borderRadius:"var(--r)", padding:"0.65rem 1.25rem", fontSize:"0.88rem", fontWeight:600, cursor:"pointer", width:"100%", justifyContent:"center", display:"flex", alignItems:"center", gap:"0.5rem" }}>
-                        {aiLoading ? "⟳ Generating AI report…" : "🤖 Generate AI Security Report"}
-                      </button>
-                    ) : (
-                      <div style={{ background:"rgba(129,140,248,0.06)", border:"1px solid rgba(129,140,248,0.2)", borderRadius:"var(--r-lg)", padding:"1rem 1.1rem" }}>
-                        <div style={{ fontWeight:700, color:"var(--indigo)", marginBottom:"0.6rem", display:"flex", alignItems:"center", gap:"0.5rem" }}>
-                          🤖 AI Security Report
-                        </div>
-                        <p style={{ fontSize:"0.88rem", color:"var(--text2)", margin:0, lineHeight:1.7, whiteSpace:"pre-wrap" }}>{aiReport}</p>
-                      </div>
-                    )}
-                  </div>
-                )}
-
                 {/* Actions */}
                 {user && (
                   <div style={{ display:"flex", gap:"0.6rem", flexWrap:"wrap" }}>
-                    <Link href={`/report?imei=${result.imei || imei}`}
+                    <Link href="/recovery"
                       style={{ background:"rgba(251,113,133,0.1)", border:"1px solid rgba(251,113,133,0.25)", color:"var(--rose)", borderRadius:"var(--r)", padding:"6px 16px", fontSize:"0.85rem", fontWeight:600, textDecoration:"none" }}>
-                      🚨 Report Stolen
+                      Open recovery workspace
                     </Link>
                     <Link href="/devices"
                       style={{ background:"var(--surface)", border:"1px solid var(--border2)", color:"var(--text2)", borderRadius:"var(--r)", padding:"6px 16px", fontSize:"0.85rem", fontWeight:600, textDecoration:"none" }}>
@@ -368,10 +195,7 @@ function ImeiPageInner() {
             </div>
           )}
         </div>
-      )}
 
-      {/* ── Bulk check ── */}
-      {tab === "bulk" && <BulkChecker />}
     </div>
   );
 }

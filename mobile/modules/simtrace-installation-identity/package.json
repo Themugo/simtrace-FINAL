@@ -1,0 +1,7 @@
+{
+  "name": "simtrace-installation-identity",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SIMTRACE installation identity: platform-held ES256 keys (Android Keystore / iOS Secure Enclave), Google Play Integrity and Apple App Attest.",
+  "main": "index.ts"
+}

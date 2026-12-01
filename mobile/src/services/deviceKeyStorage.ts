@@ -1,3 +1,10 @@
+/**
+ * @deprecated Legacy opaque "device key" storage. The AES key below is a hard-coded constant,
+ * so this wrapper adds NO protection beyond expo-secure-store itself. It is not used for
+ * device identity. SIMTRACE installation identity now uses platform-held keys — see
+ * src/services/installationIdentity.ts and modules/simtrace-installation-identity.
+ * Kept unchanged for backward compatibility with stored values.
+ */
 // services/deviceKeyStorage.ts - Secure device key storage service
 import * as SecureStore from 'expo-secure-store';
 import CryptoJS from 'crypto-js';

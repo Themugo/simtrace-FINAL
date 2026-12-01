@@ -4,8 +4,13 @@
 import { InsurancePolicy, InsuranceClaim, Device, User } from "../db/index.js";
 import { getIO } from "./socket.js";
 
+function assertInsuranceOperationsDisabled(operation: string): never {
+  throw new Error(`INSURER_SECURITY_FOUNDATION_NOT_CERTIFIED: ${operation} remains disabled until independent insurer security and release certification`);
+}
+
 // ── Policy Management ─────────────────────────────────────────────────────────────
 export async function createInsurancePolicy(data: Record<string, unknown>) {
+  assertInsuranceOperationsDisabled("policy issuance");
   const {
     userId,
     provider,
@@ -61,7 +66,8 @@ export async function createInsurancePolicy(data: Record<string, unknown>) {
     startDate,
     endDate,
     renewalDate: new Date(endDate.getTime() - 30 * 24 * 60 * 60 * 1000), // 30 days before expiry
-    status: "active",
+    status: "pending_verification",
+    issuerVerified: false,
   });
 
   // Notify via socket
@@ -73,9 +79,9 @@ export async function createInsurancePolicy(data: Record<string, unknown>) {
   return policy;
 }
 
-export async function getInsurancePolicy(policyId: string) {
-  const policy = await InsurancePolicy.findById(policyId)
-    .populate("user", "name email")
+export async function getInsurancePolicy(policyId: string, ownerUserId: string) {
+  // Object-level authorization: an identifier alone never grants policy access.
+  const policy = await InsurancePolicy.findOne({ _id: policyId, user: ownerUserId })
     .populate("devices")
     .populate("claims");
 
@@ -91,6 +97,7 @@ export async function getPoliciesByUser(userId: string) {
 }
 
 export async function updatePolicyStatus(policyId: string, status: string) {
+  assertInsuranceOperationsDisabled("policy status mutation");
   const policy = await InsurancePolicy.findById(policyId);
   if (!policy) throw new Error("Policy not found");
 
@@ -103,6 +110,7 @@ export async function updatePolicyStatus(policyId: string, status: string) {
 
 // ── Claim Management ─────────────────────────────────────────────────────────────
 export async function createInsuranceClaim(data: Record<string, unknown>) {
+  assertInsuranceOperationsDisabled("claim submission");
   const {
     policyId,
     userId,
@@ -138,14 +146,17 @@ export async function createInsuranceClaim(data: Record<string, unknown>) {
     throw new Error("Policy does not belong to user");
   }
 
-  if (policy.status !== "active") {
-    throw new Error("Policy is not active");
+  if (policy.status !== "active" || policy.issuerVerified !== true || !policy.externalPolicyReference) {
+    throw new Error("Policy coverage has not been confirmed by the authoritative insurer system");
   }
 
   const device = await Device.findById(deviceId);
   if (!device) throw new Error("Device not found");
+  if (device.owner?.toString() !== userId) {
+    throw new Error("Device is not currently owned by the policyholder");
+  }
 
-  if (!policy.devices.includes(deviceId)) {
+  if (!policy.devices.some((coveredDevice: any) => coveredDevice.toString() === deviceId)) {
     throw new Error("Device not covered by policy");
   }
 
@@ -182,12 +193,11 @@ export async function createInsuranceClaim(data: Record<string, unknown>) {
   return claim;
 }
 
-export async function getInsuranceClaim(claimId: string) {
-  const claim = await InsuranceClaim.findById(claimId)
-    .populate("policy")
-    .populate("user", "name email")
-    .populate("device")
-    .populate("assessor", "name email");
+export async function getInsuranceClaim(claimId: string, ownerUserId: string) {
+  // Object-level authorization: claims are visible only to their recorded owner.
+  const claim = await InsuranceClaim.findOne({ _id: claimId, user: ownerUserId })
+    .populate("policy", "policyNumber provider coverageType status")
+    .populate("device", "imei make model");
 
   return claim;
 }
@@ -202,6 +212,7 @@ export async function getClaimsByUser(userId: string) {
 }
 
 export async function updateClaimStatus(claimId: string, status: string, assessorId: string, assessmentNotes?: string, approvedAmount?: number) {
+  assertInsuranceOperationsDisabled("claim decision");
   const claim = await InsuranceClaim.findById(claimId);
   if (!claim) throw new Error("Claim not found");
 
@@ -215,8 +226,7 @@ export async function updateClaimStatus(claimId: string, status: string, assesso
   }
 
   if (status === "paid") {
-    claim.paymentDate = new Date();
-    claim.paymentReference = `PAY-${Date.now()}`;
+    throw new Error("Claim settlement is disabled until an authenticated insurer/payment settlement event is integrated and reconciled");
   }
 
   claim.updatedAt = new Date();
@@ -231,14 +241,25 @@ export async function updateClaimStatus(claimId: string, status: string, assesso
   return claim;
 }
 
-export async function addClaimEvidence(claimId: string, evidence: Record<string, unknown>) {
-  const claim = await InsuranceClaim.findById(claimId);
+export async function addClaimEvidence(claimId: string, ownerUserId: string, evidence: Record<string, unknown>) {
+  assertInsuranceOperationsDisabled("claim evidence mutation");
+  // Only an authenticated owner may attach evidence. Callers must provide an
+  // opaque private-storage object key; public URLs are deliberately rejected.
+  if ("url" in evidence || "uri" in evidence) {
+    throw new Error("Public evidence URLs are not accepted; private evidence storage is not yet enabled");
+  }
+  if (typeof evidence.storageKey !== "string" || !/^[a-zA-Z0-9/_-]{8,240}$/.test(evidence.storageKey)) {
+    throw new Error("A valid private evidence storage key is required");
+  }
+  const claim = await InsuranceClaim.findOne({ _id: claimId, user: ownerUserId });
   if (!claim) throw new Error("Claim not found");
 
   claim.evidence.push({
-    ...evidence,
+    type: evidence.type,
+    description: evidence.description,
+    storageKey: evidence.storageKey,
     uploadedAt: new Date(),
-  } as typeof evidence extends Array<infer U> ? U : never);
+  } as any);
 
   claim.updatedAt = new Date();
   await claim.save();
@@ -246,8 +267,9 @@ export async function addClaimEvidence(claimId: string, evidence: Record<string,
   return claim;
 }
 
-export async function markDeviceRecovered(claimId: string) {
-  const claim = await InsuranceClaim.findById(claimId);
+export async function markDeviceRecovered(claimId: string, ownerUserId: string) {
+  assertInsuranceOperationsDisabled("claim recovery mutation");
+  const claim = await InsuranceClaim.findOne({ _id: claimId, user: ownerUserId });
   if (!claim) throw new Error("Claim not found");
 
   claim.deviceRecovered = true;
@@ -357,6 +379,7 @@ export async function getProviderStatistics(providerId: string) {
 
 // ── Policy Renewal ─────────────────────────────────────────────────────────────
 export async function checkPolicyExpiry() {
+  assertInsuranceOperationsDisabled("policy expiry mutation");
   const now = new Date();
   const expiringPolicies = await InsurancePolicy.find({
     status: "active",
@@ -389,6 +412,7 @@ export async function checkPolicyExpiry() {
 }
 
 export async function renewPolicy(policyId: string, newEndDate: Date) {
+  assertInsuranceOperationsDisabled("policy renewal");
   const policy = await InsurancePolicy.findById(policyId);
   if (!policy) throw new Error("Policy not found");
 

@@ -1,0 +1,34 @@
+SIMTRACE INFRA-07 — SECURITY, OBSERVABILITY & OPERATIONAL TELEMETRY
+Date: 2026-09-17
+
+BASELINE: INFRA-06
+SCOPE: SimTrace standalone infrastructure only. Sentinel integration is out of scope.
+
+DELIVERED
+- Protected Prometheus-compatible /api/metrics endpoint.
+- Request count and latency telemetry.
+- Node/process runtime metrics with simtrace_ namespace.
+- Production METRICS_TOKEN requirement.
+- Constant-time metrics token comparison.
+- Automated security/observability static validator.
+- Monitoring documentation aligned with PostgreSQL/Supabase canonical persistence.
+
+VALIDATION
+- INFRA-07 static validator: PASS (72 TypeScript files scanned).
+- Full dependency/type/build/runtime validation: NOT CERTIFIED in this environment.
+- Live staging certification remains governed by INFRA-06.
+
+REQUIRED LIVE ACCEPTANCE
+- Node 22.x.
+- npm ci from committed lockfiles.
+- Real PostgreSQL/Supabase staging.
+- Real Redis staging.
+- Production build.
+- Protected metrics access test.
+- Telemetry increment/latency verification.
+- Security log/secret-leak review.
+
+NON-GOALS
+- No new intelligence capability.
+- No covert interception or surveillance capability.
+- No Sentinel integration.

@@ -1,3 +1,5 @@
+> **Historical status notice — 27 November 2026:** This document describes a previous Next.js/mobile architecture snapshot. Current web runtime is Vite/React; mobile remains a separate Expo application. The current architecture decision record supersedes this document.
+
 # Cross-Platform Support Status
 
 ## Current State

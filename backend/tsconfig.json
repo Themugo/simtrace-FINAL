@@ -21,15 +21,18 @@
     "noUnusedParameters": true,
     "noImplicitReturns": false,
     "noFallthroughCasesInSwitch": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
   "include": [
-    "**/*.ts"
+    "server.ts",
+    "src/**/*.ts"
   ],
   "exclude": [
     "**/*.spec.ts",
     "**/*.test.ts",
-    "__tests__",
+    "src/__tests__",
     "scripts",
     "dist",
     "node_modules"

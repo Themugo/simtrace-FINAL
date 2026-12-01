@@ -1,0 +1,19 @@
+{
+  "typescriptTsx": {
+    "files": 1257,
+    "errors": 0,
+    "exceptions": 0,
+    "diagnostics": [],
+    "exceptionsSample": []
+  },
+  "javascript": {
+    "files": 64,
+    "errors": 0,
+    "diagnostics": []
+  },
+  "json": {
+    "files": 58,
+    "errors": 0,
+    "diagnostics": []
+  }
+}

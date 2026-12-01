@@ -1,0 +1,453 @@
+{
+  "personal_portal": {
+    "audit": "personal-portal-dashboard",
+    "total": 39,
+    "passed": 39,
+    "failed": 0,
+    "checks": [
+      {
+        "name": "Vite application router registers /personal",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Vite application router registers /guardian",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Vite application router registers /personal/preferences",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Vite application router registers /personal/emergency",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Authenticated ordinary users land on personal portal after login",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Legacy /dashboard route redirects ordinary users to personal portal",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Navigation exposes My SIMTRACE personal workspace",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Personal portal loads device records from authenticated API",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Personal portal loads server-enforced family relationship capacity",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Personal portal loads pending family invitations",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Personal portal loads recent authenticated alerts",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Personal portal has explicit alert failure state",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Personal portal has explicit device failure state",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Unified seven-area account navigation exposes all seven workspaces",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Unified account navigation is mounted on overview",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Unified account navigation is mounted on devices",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Unified account navigation is mounted on family",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Unified account navigation is mounted on safety",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Unified account navigation is mounted on location/privacy",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Unified account navigation is mounted on activity/notifications",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Unified account navigation is mounted on account/security",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Personal account route aliases are registered for all areas",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Device load failures are not rendered as an empty account",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Alert load failures are not rendered as an empty inbox",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Personal preferences cannot overwrite defaults after failed load",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Emergency centre requires authenticated account session",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Account can revoke all sessions through the persisted server endpoint",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Password change stores the replacement session token returned by the server",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Panic and guardian incident idempotency keys are scoped to the authenticated reporter",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Personal safety APIs are mounted in the active modular backend router",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Safety Centre loads authenticated incident history from the backend",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Recovery workspace shares the personal account navigation",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Password replacement token is persisted after password rotation",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Guardian relationship limits remain two per direction in server implementation",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Personal emergency flow explains guardian consent and emergency limitations",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Personal preferences warn that defaults do not replace individual consent",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Profile security UI contains no hard-coded TOTP secret or demo code",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Profile security UI does not fabricate WebAuthn registrations or recovery codes",
+        "status": "PASS",
+        "detail": ""
+      },
+      {
+        "name": "Profile security UI clearly discloses unavailable MFA/passkey integration",
+        "status": "PASS",
+        "detail": ""
+      }
+    ]
+  },
+  "prototype_routes": {
+    "checks": [
+      {
+        "name": "app/dpi-platform/page.tsx is disabled until external integration is verified",
+        "status": "PASS"
+      },
+      {
+        "name": "app/global-ecosystem/page.tsx is disabled until external integration is verified",
+        "status": "PASS"
+      },
+      {
+        "name": "app/capabilities/page.tsx is disabled until external integration is verified",
+        "status": "PASS"
+      },
+      {
+        "name": "app/ai-assistant/page.tsx is disabled until external integration is verified",
+        "status": "PASS"
+      },
+      {
+        "name": "app/developer/page.tsx is disabled until external integration is verified",
+        "status": "PASS"
+      },
+      {
+        "name": "app/developers/page.tsx is disabled until external integration is verified",
+        "status": "PASS"
+      },
+      {
+        "name": "app/sdk/page.tsx is disabled until external integration is verified",
+        "status": "PASS"
+      },
+      {
+        "name": "app/developer/forensic-sdk/page.tsx is disabled until external integration is verified",
+        "status": "PASS"
+      },
+      {
+        "name": "app/marketplace/page.tsx is disabled until external integration is verified",
+        "status": "PASS"
+      },
+      {
+        "name": "app/blockchain-ledger/page.tsx is disabled until external integration is verified",
+        "status": "PASS"
+      },
+      {
+        "name": "app/world/page.tsx is disabled until external integration is verified",
+        "status": "PASS"
+      },
+      {
+        "name": "app/docs/page.tsx is disabled until external integration is verified",
+        "status": "PASS"
+      },
+      {
+        "name": "app/scp/page.tsx is disabled until external integration is verified",
+        "status": "PASS"
+      },
+      {
+        "name": "app/corporation/page.tsx is disabled until external integration is verified",
+        "status": "PASS"
+      },
+      {
+        "name": "app/communications/page.tsx is disabled until external integration is verified",
+        "status": "PASS"
+      },
+      {
+        "name": "app/ecosystem-platform/page.tsx is disabled until external integration is verified",
+        "status": "PASS"
+      },
+      {
+        "name": "app/secp/page.tsx is disabled until external integration is verified",
+        "status": "PASS"
+      },
+      {
+        "name": "app/law-enforcement-compliance/page.tsx is disabled until external integration is verified",
+        "status": "PASS"
+      },
+      {
+        "name": "app/stos/page.tsx is disabled until external integration is verified",
+        "status": "PASS"
+      },
+      {
+        "name": "app/device-dna/page.tsx is disabled until external integration is verified",
+        "status": "PASS"
+      },
+      {
+        "name": "app/telecom-analytics/page.tsx is disabled until external integration is verified",
+        "status": "PASS"
+      },
+      {
+        "name": "app/geoint/page.tsx is disabled until external integration is verified",
+        "status": "PASS"
+      },
+      {
+        "name": "app/operations/page.tsx is disabled until external integration is verified",
+        "status": "PASS"
+      },
+      {
+        "name": "app/operations/live/page.tsx is disabled until external integration is verified",
+        "status": "PASS"
+      },
+      {
+        "name": "app/operations/map/page.tsx is disabled until external integration is verified",
+        "status": "PASS"
+      },
+      {
+        "name": "legacy API key service fails closed instead of returning in-memory credentials",
+        "status": "PASS"
+      },
+      {
+        "name": "legacy webhook service does not simulate successful deliveries",
+        "status": "PASS"
+      },
+      {
+        "name": "legacy external integration and bulk import service fail closed",
+        "status": "PASS"
+      },
+      {
+        "name": "unverified forensic SDK simulator is removed from source",
+        "status": "PASS"
+      },
+      {
+        "name": "legacy case report workspace redirects to persisted recovery workflow",
+        "status": "PASS"
+      },
+      {
+        "name": "app/dashboard/page.tsx routes admins to admin and ordinary users to the canonical personal portal without synthetic operations data",
+        "status": "PASS"
+      }
+    ],
+    "passed": 31,
+    "failed": 0,
+    "status": "PASS"
+  },
+  "mobile_permissions": {
+    "checks": [
+      {
+        "name": "Android manifest does not request SMS or broad telephony permissions",
+        "status": "PASS"
+      },
+      {
+        "name": "iOS app does not declare unnecessary contacts permission",
+        "status": "PASS"
+      },
+      {
+        "name": "onboarding does not invoke legacy broad permission requests",
+        "status": "PASS"
+      },
+      {
+        "name": "onboarding explicitly describes manual OTP verification and identifier limitations",
+        "status": "PASS"
+      }
+    ],
+    "passed": 4,
+    "failed": 0,
+    "status": "PASS"
+  },
+  "auth_otp_security": {
+    "checks": [
+      {
+        "name": "OTP codes use a cryptographically secure random generator",
+        "status": "PASS"
+      },
+      {
+        "name": "OTP codes are hashed at rest",
+        "status": "PASS"
+      },
+      {
+        "name": "missing email/SMS/voice providers fail closed",
+        "status": "PASS"
+      },
+      {
+        "name": "provider send failure deletes the pending code and returns a failure",
+        "status": "PASS"
+      },
+      {
+        "name": "OTP service does not echo or log development codes",
+        "status": "PASS"
+      },
+      {
+        "name": "SMS provider requires explicit username and checks recipient acceptance",
+        "status": "PASS"
+      },
+      {
+        "name": "OTP send is destination-rate-limited",
+        "status": "PASS"
+      },
+      {
+        "name": "verification requires a six-digit code and limits attempts",
+        "status": "PASS"
+      },
+      {
+        "name": "verification requires an existing active account and only then issues a session",
+        "status": "PASS"
+      },
+      {
+        "name": "registration creates a pending account without issuing an access token",
+        "status": "PASS"
+      },
+      {
+        "name": "password login rejects unverified email and phone accounts",
+        "status": "PASS"
+      },
+      {
+        "name": "canonical OTP routes are mounted under authenticated router rate limiting",
+        "status": "PASS"
+      },
+      {
+        "name": "frontend API uses the mounted send/check endpoints",
+        "status": "PASS"
+      },
+      {
+        "name": "auth context persists a session only after OTP confirmation",
+        "status": "PASS"
+      },
+      {
+        "name": "login and registration use real OTP request/verification without demo credentials",
+        "status": "PASS"
+      },
+      {
+        "name": "legacy phone-verification route delegates to the canonical OTP implementation",
+        "status": "PASS"
+      },
+      {
+        "name": "privileged security OTP hashing requires a dedicated 32-byte secret",
+        "status": "PASS"
+      },
+      {
+        "name": "privileged security OTP delivery fails closed and never logs codes",
+        "status": "PASS"
+      },
+      {
+        "name": "password-reset code is sent to the official email string and provider failure is recorded",
+        "status": "PASS"
+      },
+      {
+        "name": "legacy privileged OTP service delegates to canonical implementation",
+        "status": "PASS"
+      },
+      {
+        "name": "lost privileged OTP reporting does not imply an unconfigured security-team notification was sent",
+        "status": "PASS"
+      }
+    ],
+    "passed": 21,
+    "failed": 0,
+    "status": "PASS"
+  },
+  "family_workflow": "PASS | family relationship slot model has two unique slots\nPASS | guardian and dependant limits are both two\nPASS | capacity is reported by authenticated API\nPASS | guardian invitation accepts verified account email\nPASS | email invitation response prevents account enumeration\nPASS | relationship capacity is reserved before activation\nPASS | revocation releases capacity reservation\nPASS | consent expiry revokes membership and releases capacity\nPASS | Super Admin issues safeguarding reviewer grants\nPASS | review requires active Super Admin-issued grant\nPASS | Super Admin has a dedicated reviewer-grant screen\nPASS | web Family Portal invites by email and displays 2/2 caps\nPASS | mobile Family Portal invites by email and displays 2/2 caps\nPASS | unified Personal Portal route exists\nPASS | active IMEI route is mounted in modular API\nPASS | IMEI lookups consume atomic daily quota\nPASS | administrator can configure personal IMEI daily limit\nPASS | IMEI response does not expose owner identity\nPASS | IMEI public copy discloses internal-only data source limitation\nPASS | legacy guardian service contains no fabricated in-memory datasets\n\n20/20 checks passed\n",
+  "p0_device_identity": "PASS Typed observation model exists\nPASS Repair jobs link canonical Device\nPASS Repairer observation and conflict endpoints exist\nPASS Role-filtered history endpoint exists\nPASS History provenance and partial coverage disclosed\nPASS Original incident chronology is snapshotted in inspection\nPASS Warning presentation precedes acknowledgment\nPASS Durable receipts include integrity digest\nPASS Evidence link enforces canonical device and submitting actor\nPASS Scanner has barcode, QR, OCR candidate and manual fallback\nPASS Additive index/backfill migration exists\nPASS Branch scope denies empty assignment\nPASS Conflict adjudication is restricted to platform reviewers\nPASS No owner contact or location is selected into repairer history\nPASS Inspection chronology does not expose owner/reporter identities\nP0 static audit: 15/15 passed\n",
+  "runtime_contract": "PASS | Shared runtime config exists\nPASS | Socket client uses Socket.IO\nPASS | Device telemetry emits canonical location events\nPASS | No stale runtime endpoint/event contracts\n\n4/4 runtime contract checks passed.\n"
+}

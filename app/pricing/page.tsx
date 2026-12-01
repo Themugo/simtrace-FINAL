@@ -1,352 +1,39 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../../lib/auth";
 import { api } from "../../lib/api";
 
-interface Plan {
-  id: string;
-  name: string;
-  priceKES: number | null;
-  priceUSD: number | null;
-  deviceLimit: number | null;
-  extraDeviceKES: number;
-  features: string[];
-  cta: string;
-  color: string;
-  popular?: boolean;
-}
+type Plan={id:string;code:string;name:string;description?:string;price_minor:string|number|null;currency:string;billing_interval:string;interval_count:number;trial_days:number;limits:Record<string,unknown>;features:Record<string,unknown>|string[];target_customer_types:string[]};
+const unwrap=<T,>(r:any):T=>(r?.data??r) as T;
+const price=(p:Plan)=>p.price_minor==null?"Custom pricing":`${p.currency} ${(Number(p.price_minor)/100).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+const featureList=(f:Plan["features"]):string[]=>Array.isArray(f)?f:Object.entries(f||{}).filter(([,v])=>v===true||typeof v==="string"||typeof v==="number").map(([k,v])=>`${k.replaceAll("_"," ")}: ${String(v)}`);
 
-const PLANS: Plan[] = [
-  {
-    id: "free", name: "Free", priceKES: 0, priceUSD: 0, deviceLimit: 2, extraDeviceKES: 150,
-    features: ["2 devices included", "5 IMEI checks/day", "3 AI reports/month", "Email alerts", "Community support"],
-    cta: "Current plan", color: "var(--muted)",
-  },
-  {
-    id: "pro", name: "Pro", priceKES: 799, priceUSD: 6, deviceLimit: 10, extraDeviceKES: 80, popular: true,
-    features: ["10 devices included", "Unlimited IMEI checks", "50 AI reports/month", "SMS + email alerts", "Priority support", "No ads"],
-    cta: "Upgrade to Pro", color: "var(--sky)",
-  },
-  {
-    id: "business", name: "Business", priceKES: 3499, priceUSD: 27, deviceLimit: 50, extraDeviceKES: 50,
-    features: ["50 devices included", "Unlimited everything", "Marketplace API", "Webhooks", "Dedicated manager", "No ads", "4h SLA"],
-    cta: "Upgrade to Business", color: "var(--violet)",
-  },
-  {
-    id: "enterprise", name: "Enterprise", priceKES: null, priceUSD: null, deviceLimit: null, extraDeviceKES: 0,
-    features: ["Unlimited devices", "Full telecom API", "Bulk IMEI ingestion", "Custom SLA", "Law enforcement portal"],
-    cta: "Contact Sales", color: "var(--amber)",
-  },
-];
-
-interface PlanCardProps {
-  plan: Plan;
-  currentPlan: string;
-  onUpgrade: (plan: Plan) => void;
-}
-
-function PlanCard({ plan, currentPlan, onUpgrade }: PlanCardProps) {
-  const isCurrent = currentPlan === plan.id;
-  return (
-    <div style={{
-      background: "var(--bg2)", border: `1.5px solid ${plan.popular ? plan.color : "var(--border)"}`,
-      borderRadius: 16, padding: "1.75rem 1.5rem", position: "relative",
-      display: "flex", flexDirection: "column",
-      boxShadow: plan.popular ? `0 0 32px ${plan.color}22` : "none",
-    }}>
-      {plan.popular && (
-        <div style={{ position: "absolute", top: -13, left: "50%", transform: "translateX(-50%)", background: "linear-gradient(90deg,var(--sky),var(--indigo))", color: "#fff", fontSize: "0.7rem", fontWeight: 700, padding: "3px 16px", borderRadius: 20, whiteSpace: "nowrap" }}>
-          MOST POPULAR
-        </div>
-      )}
-      <div style={{ color: plan.color, fontWeight: 700, fontSize: "0.78rem", letterSpacing: "0.08em", marginBottom: "0.5rem", textTransform: "uppercase" }}>{plan.name}</div>
-      {plan.priceKES !== null ? (
-        <div style={{ marginBottom: "0.75rem" }}>
-          <span style={{ fontSize: "2.4rem", fontWeight: 800, letterSpacing: "-0.03em" }}>KES {plan.priceKES.toLocaleString()}</span>
-          <span style={{ color: "var(--muted)", fontSize: "0.85rem" }}>/month</span>
-          {plan.priceUSD && plan.priceUSD > 0 && <div style={{ color: "var(--dim)", fontSize: "0.78rem" }}>≈ USD {plan.priceUSD}/mo via Stripe</div>}
-        </div>
-      ) : (
-        <div style={{ fontSize: "1.8rem", fontWeight: 800, marginBottom: "0.75rem" }}>Custom pricing</div>
-      )}
-      {plan.deviceLimit && (
-        <div style={{ background: "var(--surface)", borderRadius: 8, padding: "0.5rem 0.9rem", marginBottom: "1rem", fontSize: "0.82rem", border: "1px solid var(--border)" }}>
-          <span style={{ color: plan.color, fontWeight: 600 }}>{plan.deviceLimit} devices</span>
-          {plan.extraDeviceKES > 0 && <span style={{ color: "var(--dim)" }}> · +KES {plan.extraDeviceKES}/extra device</span>}
-        </div>
-      )}
-      <ul style={{ listStyle: "none", flex: 1, marginBottom: "1.5rem", display: "flex", flexDirection: "column", gap: "0.45rem" }}>
-        {plan.features.map(f => (
-          <li key={f} style={{ display: "flex", alignItems: "flex-start", gap: "0.5rem", fontSize: "0.875rem", color: "var(--text2)" }}>
-            <span style={{ color: plan.color, flexShrink: 0, marginTop: "0.1rem" }}>✓</span> {f}
-          </li>
-        ))}
-      </ul>
-      <button
-        onClick={() => onUpgrade(plan)}
-        disabled={isCurrent}
-        style={{
-          background: isCurrent ? "var(--surface)" : `linear-gradient(135deg, ${plan.color}, ${plan.id === "pro" ? "var(--indigo)" : plan.color})`,
-          color: isCurrent ? "var(--muted)" : "#fff",
-          border: isCurrent ? "1px solid var(--border)" : "none",
-          borderRadius: 10, padding: "0.75rem", fontWeight: 700, fontSize: "0.92rem",
-          cursor: isCurrent ? "not-allowed" : "pointer",
-        }}
-      >
-        {isCurrent ? "✓ Current plan" : plan.cta}
-      </button>
-    </div>
-  );
-}
-
-interface MpesaModalProps {
-  plan: Plan;
-  onClose: () => void;
-}
-
-function MpesaModal({ plan, onClose }: MpesaModalProps) {
-  const [phone,   setPhone]   = useState("");
-  const [step,    setStep]    = useState("choose"); // choose | mpesa | stripe | polling | done | failed
-  const [loading, setLoading] = useState(false);
-  const [error,   setError]   = useState("");
-  const [checkoutId, setCheckoutId] = useState<string | null>(null);
-  const [pollCount,  setPollCount]  = useState(0);
-
-  // Poll for payment confirmation every 4 seconds
-  useEffect(() => {
-    if (step !== "polling" || !checkoutId) return;
-    const iv = setInterval(async () => {
-      try {
-        const res = await api.get(`/api/billing/mpesa-status/${checkoutId}`);
-        if (res.status === "completed") { clearInterval(iv); setStep("done"); }
-        if (res.status === "failed")    { clearInterval(iv); setStep("failed"); }
-        setPollCount(n => n + 1);
-        if (pollCount > 30) { clearInterval(iv); } // stop after 2 min
-      } catch { /* keep polling */ }
-    }, 4000);
-    return () => clearInterval(iv);
-  }, [step, checkoutId, pollCount]);
-
-  async function payMpesa() {
-    if (!phone.trim()) { setError("Enter your M-Pesa phone number"); return; }
-    setLoading(true); setError("");
-    try {
-      const res = await api.post("/api/billing/upgrade-mpesa", { planId: plan.id, phone: phone.trim() });
-      setCheckoutId(res.checkoutRequestId);
-      setStep("polling");
-    } catch (err: any) { setError(err.message); }
-    finally { setLoading(false); }
+export default function PricingPage(){
+  const {user}=useAuth(); const router=useRouter();
+  const [plans,setPlans]=useState<Plan[]>([]); const [current,setCurrent]=useState<any>(null); const [organizations,setOrganizations]=useState<any[]>([]); const [selectedOrganizationId,setSelectedOrganizationId]=useState("");
+  const [loading,setLoading]=useState(true); const [busy,setBusy]=useState(""); const [message,setMessage]=useState(""); const [error,setError]=useState("");
+  useEffect(()=>{let alive=true; Promise.all([api.get("/api/commercial/catalog"),user?api.commercialAccess().catch(()=>null):Promise.resolve(null)]).then(([p,a])=>{if(!alive)return;setPlans(unwrap<Plan[]>(p)||[]);const access=a?unwrap<any>(a):null;const orgs=access?.organizations||[];setOrganizations(orgs);if(orgs.length===1)setSelectedOrganizationId(orgs[0].organization_id);else if(orgs.length>1)setSelectedOrganizationId((current:string)=>current||orgs[0].organization_id);}).catch((e:any)=>setError(e?.message||"Pricing catalogue is unavailable")).finally(()=>{if(alive)setLoading(false);});return()=>{alive=false;};},[user]);
+  useEffect(()=>{if(!user||!selectedOrganizationId)return;let alive=true;api.get("/api/commercial/organization/subscription",{"X-SimTrace-Organization-Id":selectedOrganizationId}).then((r:any)=>{if(alive)setCurrent(unwrap<any>(r));}).catch(()=>{});return()=>{alive=false;};},[user,selectedOrganizationId]);
+  async function selectPlan(plan:Plan){
+    if(!user){router.push("/register");return;}
+    if(plan.price_minor==null){setMessage(`${plan.name} requires a reviewed custom contract and quotation. No invoice or payment has been created.`);return;}
+    if(!plan.id)return;
+    setBusy(plan.id);setError("");setMessage("");
+    try{
+      const headers=selectedOrganizationId?{"X-SimTrace-Organization-Id":selectedOrganizationId}:undefined;
+      const result=unwrap<any>(await api.post("/api/commercial/organization/subscription/select",{planId:plan.id,idempotencyKey:crypto.randomUUID()},headers));
+      if(result.subscriptionActivated){setCurrent({...result.subscription,plan_code:plan.code,plan_name:plan.name});setMessage(`${plan.name} is active. Commercial entitlement is still subject to role, consent, legal-authority and resource-level controls.`);}
+      else setMessage(`Invoice ${result.invoice?.invoice_number||"issued"} created for ${plan.name}. The subscription has NOT been activated. Payment providers are not yet configured; no payment was collected.`);
+    }catch(e:any){setError(e?.message||"Plan selection could not be completed");}
+    finally{setBusy("");}
   }
-
-  async function payStripe() {
-    setLoading(true); setError("");
-    try {
-      await api.post("/api/billing/upgrade-stripe", { planId: plan.id });
-      // Stripe.js card payment — confirmCardPayment with clientSecret
-      if (typeof window !== "undefined" && process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY) {
-        // Dynamic import keeps Stripe out of initial bundle
-        const { loadStripe } = await import("@stripe/stripe-js").catch(() => ({ loadStripe: null }));
-        if (loadStripe) {
-          // In production: use Stripe Elements to collect card details
-          // const { error } = await stripe.confirmCardPayment(clientSecret, { payment_method: { card: cardElement } });
-          // if (error) { setError(error.message); setLoading(false); return; }
-        }
-      }
-      // Payment intent created — webhook will activate subscription
-      setStep("done");
-    } catch (err: any) { setError(err.message); }
-    finally { setLoading(false); }
-  }
-
-  const overlay = { position: "fixed", inset: 0, background: "rgba(0,0,0,0.75)", zIndex: 300, display: "flex", alignItems: "center", justifyContent: "center", padding: "1rem" } as const;
-  const box     = { background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: 16, padding: "2rem", maxWidth: 440, width: "100%", boxShadow: "0 20px 60px #00000060" };
-
-  return (
-    <div style={overlay} onClick={onClose}>
-      <div style={box} onClick={e => e.stopPropagation()}>
-
-        {/* Choose payment method */}
-        {step === "choose" && (
-          <>
-            <h2 style={{ marginBottom: "0.25rem" }}>Upgrade to {plan.name}</h2>
-            <p style={{ color: "var(--muted)", fontSize: "0.88rem", marginBottom: "1.75rem" }}>
-              KES {plan.priceKES?.toLocaleString()}/month · Cancel anytime
-            </p>
-            <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-              <button onClick={() => setStep("mpesa")} style={{ background: "var(--mpesa)", color: "#fff", border: "none", borderRadius: 12, padding: "1rem", fontWeight: 700, fontSize: "1rem", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "0.6rem" }}>
-                <span style={{ fontSize: "1.3rem" }}>📱</span> Pay with M-Pesa
-              </button>
-              <button onClick={() => setStep("stripe")} style={{ background: "#635bff", color: "#fff", border: "none", borderRadius: 12, padding: "1rem", fontWeight: 700, fontSize: "1rem", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "0.6rem" }}>
-                <span style={{ fontSize: "1.3rem" }}>💳</span> Pay with Card (Stripe)
-              </button>
-              <button onClick={onClose} style={{ background: "transparent", border: "1px solid var(--border)", color: "var(--muted)", borderRadius: 10, padding: "0.65rem", cursor: "pointer", fontSize: "0.88rem" }}>
-                Cancel
-              </button>
-            </div>
-          </>
-        )}
-
-        {/* M-Pesa phone entry */}
-        {step === "mpesa" && (
-          <>
-            <h2 style={{ marginBottom: "0.25rem" }}>M-Pesa Payment</h2>
-            <p style={{ color: "var(--muted)", fontSize: "0.88rem", marginBottom: "1.25rem" }}>
-              Enter the M-Pesa number to receive the STK push prompt
-            </p>
-            <label className="label">Phone number</label>
-            <input value={phone} onChange={e => setPhone(e.target.value)} placeholder="0712345678 or +254712345678" inputMode="tel" style={{ marginBottom: "0.75rem" }} />
-            <div style={{ background: "var(--surface)", borderRadius: 8, padding: "0.6rem 0.85rem", fontSize: "0.82rem", color: "var(--muted)", marginBottom: "1rem", display: "flex", gap: "0.5rem" }}>
-              <span>📋</span>
-              <span>You'll receive a prompt on your phone. Enter your M-Pesa PIN to confirm <strong style={{ color: "var(--text)" }}>KES {plan.priceKES?.toLocaleString()}</strong>.</span>
-            </div>
-            {error && <p className="error" style={{ marginBottom: "0.75rem" }}>{error}</p>}
-            <div style={{ display: "flex", gap: "0.6rem" }}>
-              <button onClick={() => setStep("choose")} className="btn-ghost" style={{ flex: 1 }}>← Back</button>
-              <button onClick={payMpesa} disabled={loading} style={{ flex: 2, background: "var(--mpesa)", color: "#fff", border: "none", borderRadius: 10, padding: "0.75rem", fontWeight: 700, cursor: "pointer" }}>
-                {loading ? "Sending…" : `Send KES ${plan.priceKES?.toLocaleString()} prompt`}
-              </button>
-            </div>
-          </>
-        )}
-
-        {/* Polling — waiting for M-Pesa confirmation */}
-        {step === "polling" && (
-          <div style={{ textAlign: "center", padding: "1rem 0" }}>
-            <div style={{ fontSize: "3rem", marginBottom: "1rem", animation: "pulse 1.5s infinite" }}>📱</div>
-            <h2 style={{ marginBottom: "0.5rem" }}>Check your phone</h2>
-            <p style={{ color: "var(--muted)", fontSize: "0.88rem", lineHeight: 1.6, marginBottom: "1.25rem" }}>
-              An M-Pesa STK prompt has been sent to <strong style={{ color: "var(--text)" }}>{phone}</strong>.<br />
-              Enter your PIN to complete the payment.
-            </p>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem", color: "var(--sky)", fontSize: "0.85rem" }}>
-              <span style={{ display: "inline-block", animation: "spin 1.2s linear infinite" }}>⟳</span>
-              Waiting for confirmation…
-            </div>
-            <p style={{ color: "var(--dim)", fontSize: "0.75rem", marginTop: "0.75rem" }}>
-              Didn't receive the prompt? <button onClick={payMpesa} style={{ background: "transparent", border: "none", color: "var(--sky)", cursor: "pointer", fontSize: "0.75rem", padding: 0 }}>Resend</button>
-            </p>
-          </div>
-        )}
-
-        {/* Stripe */}
-        {step === "stripe" && (
-          <>
-            <h2 style={{ marginBottom: "0.25rem" }}>Card Payment</h2>
-            <p style={{ color: "var(--muted)", fontSize: "0.88rem", marginBottom: "1.25rem" }}>
-              USD {plan.priceUSD}/month · Secure payment via Stripe
-            </p>
-            {error && <p className="error" style={{ marginBottom: "0.75rem" }}>{error}</p>}
-            <div style={{ display: "flex", gap: "0.6rem" }}>
-              <button onClick={() => setStep("choose")} className="btn-ghost" style={{ flex: 1 }}>← Back</button>
-              <button onClick={payStripe} disabled={loading} style={{ flex: 2, background: "#635bff", color: "#fff", border: "none", borderRadius: 10, padding: "0.75rem", fontWeight: 700, cursor: "pointer" }}>
-                {loading ? "Processing…" : `Pay USD ${plan.priceUSD}`}
-              </button>
-            </div>
-          </>
-        )}
-
-        {/* Success */}
-        {step === "done" && (
-          <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: "3rem", marginBottom: "1rem" }}>🎉</div>
-            <h2 style={{ marginBottom: "0.5rem" }}>Payment confirmed!</h2>
-            <p style={{ color: "var(--muted)", fontSize: "0.88rem", marginBottom: "1.5rem" }}>
-              Your account has been upgraded to <strong style={{ color: "var(--sky)" }}>{plan.name}</strong>. Enjoy your expanded features!
-            </p>
-            <button className="btn-primary" onClick={onClose} style={{ width: "100%" }}>Done</button>
-          </div>
-        )}
-
-        {/* Failed */}
-        {step === "failed" && (
-          <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: "3rem", marginBottom: "1rem" }}>❌</div>
-            <h2 style={{ marginBottom: "0.5rem" }}>Payment failed</h2>
-            <p style={{ color: "var(--muted)", fontSize: "0.88rem", marginBottom: "1.5rem" }}>
-              The M-Pesa payment was declined or cancelled. Please try again.
-            </p>
-            <div style={{ display: "flex", gap: "0.6rem" }}>
-              <button className="btn-ghost" onClick={onClose} style={{ flex: 1 }}>Cancel</button>
-              <button className="btn-primary" onClick={() => setStep("mpesa")} style={{ flex: 2 }}>Try again</button>
-            </div>
-          </div>
-        )}
-      </div>
-      <style>{`
-        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
-        @keyframes spin  { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
-      `}</style>
-    </div>
-  );
-}
-
-export default function PricingPage() {
-  const { user }      = useAuth();
-  const router        = useRouter();
-  const [modal, setModal]       = useState<Plan | null>(null);
-  const [currentPlan, setCurrent] = useState("free");
-
-  useEffect(() => {
-    if (user) {
-      api.get("/api/billing/subscription").then((s: any) => setCurrent(s.plan || "free")).catch(() => {});
-    }
-  }, [user]);
-
-  function handleUpgrade(plan: Plan) {
-    if (!user) { router.push("/register"); return; }
-    if (plan.id === "enterprise") { window.open("mailto:sales@simtrace.site?subject=Enterprise enquiry", "_blank"); return; }
-    if (plan.id === currentPlan) return;
-    setModal(plan);
-  }
-
-  return (
-    <div style={{ maxWidth: 1020, margin: "0 auto" }}>
-      {/* Header */}
-      <div style={{ textAlign: "center", marginBottom: "3rem", paddingTop: "1rem" }}>
-        <div className="badge badge-info" style={{ marginBottom: "0.75rem" }}>Transparent pricing · No hidden fees</div>
-        <h1 style={{ fontSize: "clamp(1.8rem,4vw,2.5rem)", marginBottom: "0.5rem" }}>Simple, honest pricing</h1>
-        <p style={{ color: "var(--muted)", maxWidth: 480, margin: "0 auto" }}>
-          Start free with 2 devices. Upgrade when you need more. Cancel anytime with no penalties.
-        </p>
-      </div>
-
-      {/* Plan grid */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px,1fr))", gap: "1.25rem", marginBottom: "2.5rem" }}>
-        {PLANS.map(p => <PlanCard key={p.id} plan={p} currentPlan={currentPlan} onUpgrade={handleUpgrade} />)}
-      </div>
-
-      {/* Extra device callout */}
-      <div className="card" style={{ marginBottom: "1.5rem" }}>
-        <h2 style={{ marginBottom: "0.5rem" }}>Need extra devices on Free?</h2>
-        <p style={{ color: "var(--muted)", fontSize: "0.88rem", marginBottom: "1rem" }}>
-          Free plan includes 2 devices. Add extra slots without upgrading your plan.
-        </p>
-        <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-          {[
-            ["Free (included)", "2 devices", "var(--muted)"],
-            ["Extra device", "KES 150/mo each", "var(--amber)"],
-            ["Pro plan", "KES 799/mo · 10 devices", "var(--sky)"]
-          ].map(([t,v,c]) => (
-            <div key={t} style={{ background: "var(--surface)", borderRadius: 9, padding: "0.65rem 1.1rem", border: "1px solid var(--border)" }}>
-              <div style={{ fontSize: "0.72rem", color: "var(--muted)", marginBottom: 2 }}>{t}</div>
-              <div style={{ fontWeight: 700, color: c, fontSize: "0.92rem" }}>{v}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Telecom CTA */}
-      <div style={{ background: "linear-gradient(135deg,#0ea5e915,#6366f115)", border: "1px solid var(--sky)33", borderRadius: 14, padding: "2rem", textAlign: "center" }}>
-        <div style={{ fontSize: "1.8rem", marginBottom: "0.6rem" }}>🏛️</div>
-        <h2 style={{ marginBottom: "0.4rem" }}>Telecom operator or law enforcement?</h2>
-        <p style={{ color: "var(--muted)", fontSize: "0.88rem", marginBottom: "1.25rem", maxWidth: 500, margin: "0 auto 1.25rem" }}>
-          Get dedicated API access, bulk IMEI verification, webhooks, SLA-backed support, and a law enforcement portal.
-        </p>
-        <button className="btn-primary" onClick={() => router.push("/telecom-portal")}>Apply for Partner Access →</button>
-      </div>
-
-      {modal && <MpesaModal plan={modal} onClose={() => setModal(null)} />}
-    </div>
-  );
+  return <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    {user&&organizations.length>1&&<div className="mx-auto mb-5 max-w-md"><label className="mb-1 block text-xs font-semibold text-slate-600">Billing account</label><select value={selectedOrganizationId} onChange={e=>setSelectedOrganizationId(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm">{organizations.map(o=><option key={o.organization_id} value={o.organization_id}>{o.organization_name} · {o.role}</option>)}</select></div>}
+    <header className="mx-auto mb-8 max-w-2xl text-center"><p className="text-xs font-bold uppercase tracking-[.18em] text-sky-700">SIMTRACE plans</p><h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Simple, transparent service plans</h1><p className="mt-3 text-sm text-slate-600">Plans and prices are loaded from the active SIMTRACE commercial catalogue. Feature availability never overrides account permissions, consent or legal authority.</p></header>
+    {message&&<div role="status" className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">{message}</div>}
+    {error&&<div role="alert" className="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{error}</div>}
+    {loading?<p className="py-10 text-center text-sm text-slate-500">Loading current plan catalogue…</p>:plans.length===0?<div className="rounded-2xl border border-slate-200 bg-white p-8 text-center"><h2 className="font-bold">No published plans yet</h2><p className="mt-2 text-sm text-slate-500">The commercial team has not activated any customer-facing plans. Please check again later.</p></div>:<div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{plans.map(p=>{const isCurrent=current?.plan_code===p.code&&["active","trialing"].includes(current?.status);return <article key={p.id} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><div className="text-xs font-bold uppercase tracking-wider text-sky-700">{p.code}</div><h2 className="mt-2 text-xl font-black">{p.name}</h2><p className="mt-2 min-h-10 text-sm text-slate-500">{p.description||"SIMTRACE service package"}</p><div className="mt-5 text-3xl font-black">{price(p)}</div><div className="mt-1 text-xs text-slate-500">{p.billing_interval||"custom interval"}{p.interval_count>1?` · every ${p.interval_count}`:""}{p.trial_days?` · ${p.trial_days}-day trial where eligible`:""}</div><ul className="my-6 flex-1 space-y-2 text-sm text-slate-700">{featureList(p.features).map((f,i)=><li key={`${p.code}-${i}`} className="flex gap-2"><span className="text-emerald-600">✓</span><span>{f}</span></li>)}{Object.entries(p.limits||{}).map(([k,v])=><li key={k} className="text-xs text-slate-500">{k.replaceAll("_"," ")}: {String(v)}</li>)}</ul><button disabled={!!busy||isCurrent} onClick={()=>void selectPlan(p)} className="rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:bg-slate-300">{busy===p.id?"Processing…":isCurrent?"Current plan":p.price_minor==null?"Request a quote":Number(p.price_minor)===0?"Activate free plan":"Select plan / issue invoice"}</button><p className="mt-3 text-[11px] leading-5 text-slate-500">Paid plans remain inactive until payment is verified by an approved provider and subscription activation is recorded.</p></article>;})}</div>}
+    <section className="mt-8 rounded-2xl border border-slate-200 bg-slate-50 p-5"><h2 className="font-bold">Payment and tax readiness</h2><p className="mt-2 text-sm text-slate-600">Live M-Pesa, card and bank payments are not enabled in this release. Do not send money to unofficial payment numbers. Tax classification and electronic invoicing requirements must be confirmed by qualified finance and tax reviewers before production activation.</p></section>
+  </main>;
 }

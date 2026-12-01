@@ -1,0 +1,62 @@
+{
+  "migrationCount": 11,
+  "allVersions14Digits": true,
+  "uniqueVersions": true,
+  "migrations": [
+    {
+      "file": "20260917010000_postgres_canonical.sql",
+      "version": "20260917010000",
+      "bytes": 22659
+    },
+    {
+      "file": "20260917020000_infra03_persistence_hardening.sql",
+      "version": "20260917020000",
+      "bytes": 3105
+    },
+    {
+      "file": "20260917030000_infra06_index_correction.sql",
+      "version": "20260917030000",
+      "bytes": 765
+    },
+    {
+      "file": "20260917040000_infra08_resilience.sql",
+      "version": "20260917040000",
+      "bytes": 756
+    },
+    {
+      "file": "20260917045000_infra09_security_compliance.sql",
+      "version": "20260917045000",
+      "bytes": 1720
+    },
+    {
+      "file": "20260917050000_infra10_operations_governance.sql",
+      "version": "20260917050000",
+      "bytes": 5150
+    },
+    {
+      "file": "20260917060000_e2e_application_workflow_extensions.sql",
+      "version": "20260917060000",
+      "bytes": 1439
+    },
+    {
+      "file": "20260919010000_u03_central_intelligence_core.sql",
+      "version": "20260919010000",
+      "bytes": 6189
+    },
+    {
+      "file": "20261128010000_commercial_operations.sql",
+      "version": "20261128010000",
+      "bytes": 27037
+    },
+    {
+      "file": "20261128020000_commercial_runtime_certification.sql",
+      "version": "20261128020000",
+      "bytes": 15607
+    },
+    {
+      "file": "20261128030000_commercial_final_completion.sql",
+      "version": "20261128030000",
+      "bytes": 20791
+    }
+  ]
+}

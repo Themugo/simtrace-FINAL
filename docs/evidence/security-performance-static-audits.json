@@ -1,0 +1,160 @@
+{
+  "auditSuiteCount": 19,
+  "staticChecksPassed": 292,
+  "staticChecksFailed": 0,
+  "blockedChecks": 1,
+  "scripts": [
+    {
+      "script": "validate:institutional",
+      "exitCode": 0,
+      "passed": 31,
+      "failed": 0,
+      "blocked": 0,
+      "status": "PASS"
+    },
+    {
+      "script": "validate:ai-intelligence",
+      "exitCode": 0,
+      "passed": 25,
+      "failed": 0,
+      "blocked": 0,
+      "status": "PASS"
+    },
+    {
+      "script": "validate:runtime",
+      "exitCode": 0,
+      "passed": 4,
+      "failed": 0,
+      "blocked": 0,
+      "status": "PASS"
+    },
+    {
+      "script": "validate:commercial",
+      "exitCode": 0,
+      "passed": 32,
+      "failed": 0,
+      "blocked": 0,
+      "status": "PASS"
+    },
+    {
+      "script": "validate:commercial-runtime",
+      "exitCode": 0,
+      "passed": 30,
+      "failed": 0,
+      "blocked": 0,
+      "status": "PASS"
+    },
+    {
+      "script": "validate:web-mobile-commercial",
+      "exitCode": 0,
+      "passed": 12,
+      "failed": 0,
+      "blocked": 0,
+      "status": "PASS"
+    },
+    {
+      "script": "validate:payment-integrity",
+      "exitCode": 0,
+      "passed": 13,
+      "failed": 0,
+      "blocked": 0,
+      "status": "PASS"
+    },
+    {
+      "script": "validate:production-preflight",
+      "exitCode": 1,
+      "passed": 5,
+      "failed": 0,
+      "blocked": 1,
+      "status": "BLOCKED"
+    },
+    {
+      "script": "validate:platform-workspace",
+      "exitCode": 0,
+      "passed": 5,
+      "failed": 0,
+      "blocked": 0,
+      "status": "PASS"
+    },
+    {
+      "script": "validate:mobile-permissions",
+      "exitCode": 0,
+      "passed": 4,
+      "failed": 0,
+      "blocked": 0,
+      "status": "PASS"
+    },
+    {
+      "script": "validate:mobile-background-safety",
+      "exitCode": 0,
+      "passed": 8,
+      "failed": 0,
+      "blocked": 0,
+      "status": "PASS"
+    },
+    {
+      "script": "validate:auth-otp-security",
+      "exitCode": 0,
+      "passed": 21,
+      "failed": 0,
+      "blocked": 0,
+      "status": "PASS"
+    },
+    {
+      "script": "validate:onboarding-real-flow",
+      "exitCode": 0,
+      "passed": 10,
+      "failed": 0,
+      "blocked": 0,
+      "status": "PASS"
+    },
+    {
+      "script": "validate:enterprise-governance",
+      "exitCode": 0,
+      "passed": 10,
+      "failed": 0,
+      "blocked": 0,
+      "status": "PASS"
+    },
+    {
+      "script": "validate:public-trust-claims",
+      "exitCode": 0,
+      "passed": 10,
+      "failed": 0,
+      "blocked": 0,
+      "status": "PASS"
+    },
+    {
+      "script": "validate:unverified-prototype-routes",
+      "exitCode": 0,
+      "passed": 31,
+      "failed": 0,
+      "blocked": 0,
+      "status": "PASS"
+    },
+    {
+      "script": "validate:finance-reporting",
+      "exitCode": 0,
+      "passed": 4,
+      "failed": 0,
+      "blocked": 0,
+      "status": "PASS"
+    },
+    {
+      "script": "validate:mpesa-reversal-callback",
+      "exitCode": 0,
+      "passed": 7,
+      "failed": 0,
+      "blocked": 0,
+      "status": "PASS"
+    },
+    {
+      "script": "validate:security-performance",
+      "exitCode": 0,
+      "passed": 30,
+      "failed": 0,
+      "blocked": 0,
+      "status": "PASS"
+    }
+  ]
+}

@@ -49,13 +49,11 @@ router.post("/policies", authenticate, async (req: AuthRequest, res: Response, n
       endDate: z.date(),
     });
 
-    const data = schema.parse(req.body);
-    const policy = await createInsurancePolicy({
-      ...data,
-      userId: req.user!.id,
+    schema.parse(req.body);
+    return res.status(503).json({
+      error: "Policy issuance is unavailable: an insurer-authoritative verification and issuance integration has not been approved or certified.",
+      code: "INSURER_INTEGRATION_NOT_CERTIFIED",
     });
-
-    res.status(201).json(policy);
   } catch (err) {
     if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
     next(err);
@@ -65,7 +63,7 @@ router.post("/policies", authenticate, async (req: AuthRequest, res: Response, n
 router.get("/policies/:id", authenticate, async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
-    const policy = await getInsurancePolicy(id as string);
+    const policy = await getInsurancePolicy(id as string, req.user!.id);
 
     if (!policy) {
       return res.status(404).json({ error: "Policy not found" });
@@ -88,11 +86,11 @@ router.patch("/policies/:id/status", authenticate, requireAdmin, async (req: Aut
       status: z.enum(["active", "expired", "cancelled", "pending"]),
     });
 
-    const { id } = req.params;
-    const { status } = schema.parse(req.body);
-    const policy = await updatePolicyStatus(id as string, status);
-
-    res.json(policy);
+    schema.parse(req.body);
+    return res.status(503).json({
+      error: "Insurer policy administration is disabled until insurer organization tenancy, capability checks and maker-checker authorization are certified.",
+      code: "INSURER_TENANCY_NOT_CERTIFIED",
+    });
   } catch (err) {
     if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
     next(err);
@@ -105,11 +103,11 @@ router.post("/policies/:id/renew", authenticate, async (req: AuthRequest, res: R
       newEndDate: z.date(),
     });
 
-    const { id } = req.params;
-    const { newEndDate } = schema.parse(req.body);
-    const policy = await renewPolicy(id as string, newEndDate);
-
-    res.json(policy);
+    schema.parse(req.body);
+    return res.status(503).json({
+      error: "Policy renewal requires authoritative insurer approval and is not enabled.",
+      code: "INSURER_INTEGRATION_NOT_CERTIFIED",
+    });
   } catch (err) {
     if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
     next(err);
@@ -119,6 +117,10 @@ router.post("/policies/:id/renew", authenticate, async (req: AuthRequest, res: R
 // ── Claim Management ─────────────────────────────────────────────────────────────
 router.post("/claims", authenticate, async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
+    return res.status(503).json({
+      error: "Operational claim submission is disabled until insurer tenancy, identity, authorization, maker-checker and policy verification are independently certified.",
+      code: "INSURER_SECURITY_FOUNDATION_NOT_CERTIFIED",
+    });
     const schema = z.object({
       policyId: z.string(),
       deviceId: z.string(),
@@ -130,16 +132,11 @@ router.post("/claims", authenticate, async (req: AuthRequest, res: Response, nex
         address: z.string().optional(),
       }).optional(),
       description: z.string(),
-      evidence: z.array(z.object({
-        type: z.string(),
-        url: z.string(),
-        description: z.string(),
-      })).optional(),
       policeReportNumber: z.string().optional(),
       policeStation: z.string().optional(),
       claimedAmount: z.number(),
       currency: z.string().default("KES"),
-    });
+    }).strict();
 
     const data = schema.parse(req.body);
     const claim = await createInsuranceClaim({
@@ -157,7 +154,7 @@ router.post("/claims", authenticate, async (req: AuthRequest, res: Response, nex
 router.get("/claims/:id", authenticate, async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
-    const claim = await getInsuranceClaim(id as string);
+    const claim = await getInsuranceClaim(id as string, req.user!.id);
 
     if (!claim) {
       return res.status(404).json({ error: "Claim not found" });
@@ -182,11 +179,11 @@ router.patch("/claims/:id/status", authenticate, requireAdmin, async (req: AuthR
       approvedAmount: z.number().optional(),
     });
 
-    const { id } = req.params;
-    const { status, assessmentNotes, approvedAmount } = schema.parse(req.body);
-    const claim = await updateClaimStatus(String(id), status, req.user!.id, assessmentNotes, approvedAmount);
-
-    res.json(claim);
+    schema.parse(req.body);
+    return res.status(503).json({
+      error: "Insurer claim decisions are disabled until insurer tenancy, assigned-claim permissions and maker-checker controls are certified.",
+      code: "INSURER_TENANCY_NOT_CERTIFIED",
+    });
   } catch (err) {
     if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
     next(err);
@@ -196,16 +193,16 @@ router.patch("/claims/:id/status", authenticate, requireAdmin, async (req: AuthR
 router.post("/claims/:id/evidence", authenticate, async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const schema = z.object({
-      type: z.string(),
-      url: z.string(),
-      description: z.string(),
+      type: z.string().min(1).max(60),
+      storageKey: z.string().min(8).max(240).regex(/^[a-zA-Z0-9/_-]+$/),
+      description: z.string().min(1).max(500),
+    }).strict();
+
+    schema.parse(req.body);
+    return res.status(503).json({
+      error: "Evidence uploads are unavailable until private authenticated storage, content validation, malware scanning and controlled retrieval are deployed.",
+      code: "PRIVATE_EVIDENCE_STORAGE_NOT_CONFIGURED",
     });
-
-    const { id } = req.params;
-    const evidence = schema.parse(req.body);
-    const claim = await addClaimEvidence(id as string, evidence);
-
-    res.json(claim);
   } catch (err) {
     if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
     next(err);
@@ -214,8 +211,12 @@ router.post("/claims/:id/evidence", authenticate, async (req: AuthRequest, res: 
 
 router.post("/claims/:id/recovered", authenticate, async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
+    return res.status(503).json({
+      error: "Claim recovery mutation is disabled until insurer tenancy and assigned-claim authorization are certified.",
+      code: "INSURER_SECURITY_FOUNDATION_NOT_CERTIFIED",
+    });
     const { id } = req.params;
-    const claim = await markDeviceRecovered(id as string);
+    const claim = await markDeviceRecovered(id as string, req.user!.id);
     res.json(claim);
   } catch (err) { next(err); }
 });
@@ -223,22 +224,29 @@ router.post("/claims/:id/recovered", authenticate, async (req: AuthRequest, res:
 // ── Statistics ───────────────────────────────────────────────────────────────────
 router.get("/stats", authenticate, requireAdmin, async (_req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const stats = await getInsuranceStatistics();
-    res.json(stats);
+    return res.status(503).json({
+      error: "Insurer analytics are disabled until organization-scoped reporting is certified.",
+      code: "INSURER_TENANCY_NOT_CERTIFIED",
+    });
   } catch (err) { next(err); }
 });
 
 router.get("/stats/provider/:providerId", authenticate, async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const { providerId } = req.params;
-    const stats = await getProviderStatistics(providerId as string);
-    res.json(stats);
+    return res.status(503).json({
+      error: "Provider analytics are disabled until verified insurer identity and tenant-scoped reporting are available.",
+      code: "INSURER_TENANCY_NOT_CERTIFIED",
+    });
   } catch (err) { next(err); }
 });
 
 // ── Policy Expiry Check ─────────────────────────────────────────────────────────
 router.post("/check-expiry", authenticate, requireAdmin, async (_req: AuthRequest, res: Response, next: NextFunction) => {
   try {
+    return res.status(503).json({
+      error: "Policy expiry mutation is disabled until insurer-authoritative policy lifecycle management is certified.",
+      code: "INSURER_SECURITY_FOUNDATION_NOT_CERTIFIED",
+    });
     const result = await checkPolicyExpiry();
     res.json(result);
   } catch (err) { next(err); }

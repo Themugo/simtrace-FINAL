@@ -26,10 +26,7 @@ const DeviceReviewScreen: React.FC = () => {
     setEditableInfo({ ...editableInfo, [field]: value });
   };
 
-  const maskImei = (imei: string) => {
-    if (!imei || imei.length < 4) return imei;
-    return imei.substring(0, imei.length - 4).replace(/./g, '*') + imei.slice(-4);
-  };
+
 
   return (
     <SafeAreaView style={styles.container}>
@@ -65,12 +62,14 @@ const DeviceReviewScreen: React.FC = () => {
               <Text style={styles.sectionTitle}>Device Identification</Text>
               
               <View style={styles.infoItem}>
-                <Text style={styles.infoLabel}>IMEI 1</Text>
+                <Text style={styles.infoLabel}>IMEI (enter manually if available)</Text>
                 <TextInput
                   style={styles.infoValue}
-                  value={maskImei(editableInfo.imei)}
+                  value={editableInfo.imei || ''}
                   onChangeText={(text) => handleEdit('imei', text)}
-                  secureTextEntry
+                  placeholder="Enter device IMEI"
+                  keyboardType="number-pad"
+                  maxLength={17}
                 />
               </View>
 
@@ -79,7 +78,7 @@ const DeviceReviewScreen: React.FC = () => {
                   <Text style={styles.infoLabel}>IMEI 2</Text>
                   <TextInput
                     style={styles.infoValue}
-                    value={maskImei(editableInfo.imei2)}
+                    value={editableInfo.imei2 || ''}
                     onChangeText={(text) => handleEdit('imei2', text)}
                     secureTextEntry
                   />
@@ -96,9 +95,9 @@ const DeviceReviewScreen: React.FC = () => {
               </View>
 
               <View style={styles.infoItem}>
-                <Text style={styles.infoLabel}>Device DNA</Text>
+                <Text style={styles.infoLabel}>Device fingerprint</Text>
                 <Text style={styles.infoValueStatic}>
-                  {editableInfo.deviceDna}
+                  Not collected by this app build
                 </Text>
               </View>
             </View>
@@ -148,14 +147,14 @@ const DeviceReviewScreen: React.FC = () => {
               <View style={styles.infoItem}>
                 <Text style={styles.infoLabel}>Total Storage</Text>
                 <Text style={styles.infoValueStatic}>
-                  {(editableInfo.totalStorage / (1024 * 1024 * 1024)).toFixed(2)} GB
+                  {editableInfo.totalStorage ? `${(editableInfo.totalStorage / (1024 * 1024 * 1024)).toFixed(2)} GB` : 'Not exposed by operating system'}
                 </Text>
               </View>
 
               <View style={styles.infoItem}>
                 <Text style={styles.infoLabel}>Available Storage</Text>
                 <Text style={styles.infoValueStatic}>
-                  {(editableInfo.availableStorage / (1024 * 1024 * 1024)).toFixed(2)} GB
+                  {editableInfo.availableStorage ? `${(editableInfo.availableStorage / (1024 * 1024 * 1024)).toFixed(2)} GB` : 'Not exposed by operating system'}
                 </Text>
               </View>
 
@@ -193,8 +192,7 @@ const DeviceReviewScreen: React.FC = () => {
 
           {/* Privacy Note */}
           <Text style={styles.privacyNote}>
-            Your device information is encrypted and secure. We use it only for
-            device tracking and recovery.
+            Only operating-system-exposed device details are read automatically. Any IMEI or serial number shown here must be entered by you; it is not read from protected hardware interfaces.
           </Text>
         </View>
       </LinearGradient>

@@ -1,0 +1,10 @@
+-- Run ONLY against an isolated staging database using an authenticated Supabase/PostgREST
+-- session or a role that exercises RLS. Never run this script with the service-role key.
+-- The runner should provision two temporary users, two organizations, and one case per org,
+-- then execute the equivalent assertions with request.jwt.claim.sub set to each user.
+-- Expected invariant for user A:
+--   SELECT cases for org A -> 1 row
+--   SELECT cases for org B -> 0 rows
+--   INSERT/UPDATE into org B -> denied
+-- This file is a human-readable acceptance contract; the automated staging runner should
+-- execute it with temporary test identities rather than hard-coded credentials.
