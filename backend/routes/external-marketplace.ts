@@ -27,7 +27,7 @@ router.post("/verify/jiji", authenticate, async (req: AuthRequest, res: Response
     const verification = await verifyJijiListing(listingId, imei);
     res.json(verification);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -44,7 +44,7 @@ router.post("/verify/ebay", authenticate, async (req: AuthRequest, res: Response
     const verification = await verifyEbayListing(listingId, imei);
     res.json(verification);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -61,7 +61,7 @@ router.post("/verify/facebook", authenticate, async (req: AuthRequest, res: Resp
     const verification = await verifyFacebookListing(listingId, imei);
     res.json(verification);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -79,7 +79,7 @@ router.post("/verify/all", authenticate, async (req: AuthRequest, res: Response,
     const verifications = await verifyAcrossMarketplaces(listingId, imei, marketplaces);
     res.json({ verifications });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -111,7 +111,7 @@ router.post("/report", authenticate, async (req: AuthRequest, res: Response, nex
     const success = await reportSuspiciousListing(marketplace, listingId, reason);
     res.json({ success });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

@@ -8,7 +8,7 @@ import type { CanonicalRecordResolver } from "./canonicalReference.js";
 
 export function assertSessionBelongsToConnection(connection: Connection, session: ClientSession): void {
   if (connection.readyState !== 1) throw new Error("Authority connection is not ready.");
-  if (session.client !== connection.getClient()) {
+  if ((session as unknown as { client: unknown }).client !== connection.getClient()) {
     throw new Error("Database session belongs to a different MongoDB connection.");
   }
 }

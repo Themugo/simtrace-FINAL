@@ -75,7 +75,7 @@ router.post("/upgrade-mpesa", authenticate, async (req: AuthRequest, res: Respon
 
     res.json({ message: "STK push sent. Check your phone.", ...result });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -102,7 +102,7 @@ router.post("/extra-device-mpesa", authenticate, async (req: AuthRequest, res: R
 
     res.json({ message: `STK push sent — KES ${plan.extraDeviceKES} for 1 extra device slot`, ...result });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -146,7 +146,7 @@ router.post("/upgrade-stripe", authenticate, async (req: AuthRequest, res: Respo
     });
     res.json(result);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

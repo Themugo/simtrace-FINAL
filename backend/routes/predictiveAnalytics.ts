@@ -82,7 +82,7 @@ router.patch("/anomalies/:id/resolve", authenticate, requireAdmin, async (req: R
 
     res.json(anomaly);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

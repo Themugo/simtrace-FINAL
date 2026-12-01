@@ -72,7 +72,7 @@ router.post(
       });
     } catch (err) {
       if (err instanceof Error && err.name === "ZodError") {
-        return res.status(400).json({ error: (err as any).errors });
+        return res.status(400).json({ error: (err as any).issues });
       }
       next(err);
     }

@@ -9,7 +9,7 @@ import { predictiveMaintenanceService } from "../services/ai/predictiveMaintenan
 import { anomalyDetectionMLService } from "../services/ai/anomalyDetectionML.js";
 
 interface ZodErrorLike {
-  errors: Array<{ message: string; path: (string | number)[] }>;
+  issues: Array<{ message: string; path: (string | number)[] }>;
 }
 
 const router = Router();
@@ -42,7 +42,7 @@ router.post("/deep-learning/predict", authenticate, async (req: AuthRequest, res
     const prediction = await deepLearningService.predictTheftRisk(deviceId, imei, features);
     res.json({ prediction });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -104,7 +104,7 @@ router.post("/computer-vision/register", authenticate, async (req: AuthRequest, 
     const image = computerVisionService.registerDeviceImage(deviceId, imageData, metadata);
     res.json({ image });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -119,7 +119,7 @@ router.post("/computer-vision/identify", authenticate, async (req: AuthRequest, 
     const result = await computerVisionService.identifyDevice(imageData);
     res.json({ result });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -163,7 +163,7 @@ router.post("/nlp/document", authenticate, async (req: AuthRequest, res: Respons
     const document = nlpEvidenceAnalysisService.addDocument(deviceId, documentType, content, metadata || {});
     res.json({ document });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -223,7 +223,7 @@ router.post("/maintenance/metrics", authenticate, async (req: AuthRequest, res: 
     const metrics = predictiveMaintenanceService.recordHealthMetrics({ ...data, timestamp: Date.now() });
     res.json({ metrics });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -239,7 +239,7 @@ router.post("/maintenance/predict", authenticate, async (req: AuthRequest, res: 
     const predictions = await predictiveMaintenanceService.predictMaintenance(deviceId, imei);
     res.json({ predictions });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -266,7 +266,7 @@ router.post("/maintenance/schedule", authenticate, async (req: AuthRequest, res:
     );
     res.json({ schedule });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -300,7 +300,7 @@ router.post("/anomaly/detect", authenticate, async (req: AuthRequest, res: Respo
     const anomalies = await anomalyDetectionMLService.detectAnomalies(deviceId, imei, features);
     res.json({ anomalies });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });

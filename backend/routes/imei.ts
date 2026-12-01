@@ -65,7 +65,7 @@ router.post("/register", authenticate, async (req: AuthRequest, res: Response, n
       _keyWarning: "Store deviceKey securely on the device. It cannot be retrieved again.",
     });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -244,7 +244,7 @@ router.patch("/:imei/status", authenticate, requireAdmin, async (req: Request, r
 
     res.json(device);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

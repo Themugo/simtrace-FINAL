@@ -125,6 +125,23 @@ async function reserveRelationshipCapacity(role: "guardian" | "dependent", membe
     : "This guardian already has the maximum of 2 active dependants");
 }
 
+/**
+ * Early, non-reserving capacity check used before an invitation is created or accepted, so
+ * users get a clear error instead of a dangling invitation. The authoritative enforcement
+ * remains reserveRelationshipCapacity() (unique slot indexes) at acceptance time.
+ * (Restored: the routes called this helper but its definition had been removed, which made
+ * these endpoints throw ReferenceError at runtime.)
+ */
+async function assertRelationshipCapacity(role: "guardian" | "dependent", capacityOwner: string) {
+  const kind = role === "guardian" ? "guardian_for_person" : "dependant_for_guardian";
+  const used = await FamilyRelationshipSlot.countDocuments({ kind, userId: capacityOwner });
+  if (used >= 2) {
+    throw AppError.badRequest(role === "guardian"
+      ? "This person already has the maximum of 2 active guardians"
+      : "This guardian already has the maximum of 2 active dependants");
+  }
+}
+
 async function releaseRelationshipCapacity(membershipId: string) {
   await FamilyRelationshipSlot.deleteOne({ membershipId });
 }
@@ -301,7 +318,7 @@ router.post("/invitations/:invitationId/respond", route(async (req, res) => {
 }));
 
 router.get("/admin/safeguarding-reviewers", route(async (req, res) => {
-  const userId = actor(req);
+  actor(req); // asserts an authenticated account
   if (String(req.user?.role).toLowerCase() !== "super_admin") throw AppError.forbidden("Only Super Admin can view safeguarding reviewer grants");
   const grants = await SafeguardingReviewerGrant.find({}).sort({ grantedAt: -1 }).limit(200).lean();
   res.json({ grants });
@@ -574,7 +591,7 @@ router.get("/admin/pending-reviews", route(async (req, res) => {
     FamilyConsent.find({ _id: { $in: consentIds } }).select("purpose permissions status userId grantedToUserId").lean(),
     User.find({ _id: { $in: memberships.map((item) => item.userId) } }).select("name").lean(),
   ]);
-  const familyMap = new Map(families.map((item: any) => [String(item._id), item]));
+  const familyMap = new Map<string, any>(families.map((item: any) => [String(item._id), item]));
   const consentMap = new Map(consents.map((item: any) => [String(item._id), item]));
   const userMap = new Map(users.map((item: any) => [String(item._id), item.name]));
   res.json({ reviews: memberships.map((item) => ({

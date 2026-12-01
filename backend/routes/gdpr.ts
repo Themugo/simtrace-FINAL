@@ -41,7 +41,7 @@ router.post("/requests", authenticate, async (req: AuthRequest, res: Response, n
 
     res.status(201).json(request);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -86,7 +86,7 @@ router.post("/requests/:id/reject", authenticate, requireAdmin, async (req: Requ
 
     res.json(request);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -119,7 +119,7 @@ router.post("/residency", authenticate, async (req: AuthRequest, res: Response, 
 
     res.status(201).json(residency);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

@@ -97,10 +97,10 @@ const federationEventSchema = new Schema({
 federationEventSchema.index({ sourceParticipantId: 1, idempotencyKey: 1 }, { unique: true });
 federationEventSchema.index({ targetParticipantId: 1, status: 1, createdAt: 1 });
 
-export const FederationParticipant = mongoose.models.FederationParticipant || mongoose.model("FederationParticipant", participantSchema);
-export const FederationCapabilityGrant = mongoose.models.FederationCapabilityGrant || mongoose.model("FederationCapabilityGrant", capabilityGrantSchema);
-export const DetectionResource = mongoose.models.DetectionResource || mongoose.model("DetectionResource", detectionResourceSchema);
-export const FederationEvent = mongoose.models.FederationEvent || mongoose.model("FederationEvent", federationEventSchema);
+export const FederationParticipant: mongoose.Model<Record<string, any>> = mongoose.models.FederationParticipant || mongoose.model("FederationParticipant", participantSchema);
+export const FederationCapabilityGrant: mongoose.Model<Record<string, any>> = mongoose.models.FederationCapabilityGrant || mongoose.model("FederationCapabilityGrant", capabilityGrantSchema);
+export const DetectionResource: mongoose.Model<Record<string, any>> = mongoose.models.DetectionResource || mongoose.model("DetectionResource", detectionResourceSchema);
+export const FederationEvent: mongoose.Model<Record<string, any>> = mongoose.models.FederationEvent || mongoose.model("FederationEvent", federationEventSchema);
 
 export type FederationParticipantDocument = mongoose.Document & {
   _id: Types.ObjectId; participantType: FederationParticipantType; ownerUserId?: string; organizationId?: Types.ObjectId;

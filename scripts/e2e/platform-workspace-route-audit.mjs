@@ -5,7 +5,7 @@ const api = read('lib/api.ts');
 const routes = read('backend/src/routes/index.ts');
 const platform = read('backend/src/routes/platform-integration.routes.ts');
 const checks = [
-  ['telecom compatibility route has a registered lazy page', /const TelecomDashboardPage = lazy\(/.test(app) && /PageComponent = TelecomDashboardPage/.test(app)],
+  ['telecom compatibility route has a registered lazy page', /const TelecomDashboardPage = lazy(?:Page)?\(/.test(app) && /PageComponent = TelecomDashboardPage/.test(app)],
   ['unified workspace API client exists', /platformWorkspace: \(\) => request\('\/api\/platform\/workspace'\)/.test(api)],
   ['platform integration router is mounted', /platformIntegrationRoutes/.test(routes) && /apiRouter\.use\("\/", platformIntegrationRoutes\)/.test(routes)],
   ['workspace route requires authentication and organization context', /router\.get\("\/platform\/workspace", authenticate, requireOrganization/.test(platform)],

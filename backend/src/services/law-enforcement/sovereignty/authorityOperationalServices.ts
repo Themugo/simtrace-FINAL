@@ -1,4 +1,3 @@
-import crypto from "node:crypto";
 import type { ClientSession } from "mongoose";
 import type { AuthorityRepositories } from "../../../repositories/authority/authorityRepositories.js";
 import type { CanonicalOpaqueReference, CanonicalRecordResolver } from "./canonicalReference.js";
@@ -14,9 +13,6 @@ export interface AuthorityCaseActor {
   scopeUnitIds: string[];
   assignmentId: string;
 }
-const id = () => crypto.randomUUID();
-const allowedCategories = new Set(["REPORTED_LOST","REPORTED_THEFT","DEVICE_RECOVERY","OWNERSHIP_DISPUTE","DEVICE_FRAUD","OTHER"]);
-const allowedPriorities = new Set(["LOW","NORMAL","HIGH","URGENT"]);
 
 function assertActorScope(actor: AuthorityCaseActor, unitId: string) {
   if (!actor.authorityId || !actor.officerId || !actor.assignmentId || !actor.scopeUnitIds.includes(unitId)) {
@@ -39,7 +35,7 @@ export function createAuthorityOperationalServices(input: {
   canonicalResolver: CanonicalRecordResolver;
   withTransaction: AuthorityTransactionRunner;
 }) {
-  const { repositories, canonicalResolver, withTransaction } = input;
+  const { repositories, canonicalResolver } = input;
 
   return {
     adoption: {

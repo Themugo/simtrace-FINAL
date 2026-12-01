@@ -221,10 +221,10 @@ export default function Nav() {
           transition: 'background-color 0.2s, border-color 0.2s',
         }}
       >
-        <div style={{ width: '100%', maxWidth: '1280px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyBetween: 'space-between', gap: '1rem' }}>
+        <div style={{ width: '100%', maxWidth: '1280px', margin: '0 auto', display: 'flex', alignItems: 'center', gap: '1rem' }}>
           
           {/* Brand Area (Left) */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', shrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem'}}>
             <Link href="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
               <SimTraceLogo size={34} showText={false} />
               <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -320,7 +320,7 @@ export default function Nav() {
                         onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'rgba(30, 41, 59, 0.8)')}
                         onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                       >
-                        <div style={{ padding: '6px', borderRadius: '8px', backgroundColor: `${sub.color}15`, color: sub.color, shrink: 0, marginTop: '2px' }}>
+                        <div style={{ padding: '6px', borderRadius: '8px', backgroundColor: `${sub.color}15`, color: sub.color, marginTop: '2px' }}>
                           <SubIcon size={14} />
                         </div>
                         <div>
@@ -398,7 +398,7 @@ export default function Nav() {
                         onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'rgba(30, 41, 59, 0.8)')}
                         onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                       >
-                        <div style={{ padding: '6px', borderRadius: '8px', backgroundColor: `${sub.color}15`, color: sub.color, shrink: 0, marginTop: '2px' }}>
+                        <div style={{ padding: '6px', borderRadius: '8px', backgroundColor: `${sub.color}15`, color: sub.color, marginTop: '2px' }}>
                           <SubIcon size={14} />
                         </div>
                         <div>
@@ -476,7 +476,7 @@ export default function Nav() {
                         onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'rgba(30, 41, 59, 0.8)')}
                         onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                       >
-                        <div style={{ padding: '6px', borderRadius: '8px', backgroundColor: `${sub.color}15`, color: sub.color, shrink: 0, marginTop: '2px' }}>
+                        <div style={{ padding: '6px', borderRadius: '8px', backgroundColor: `${sub.color}15`, color: sub.color, marginTop: '2px' }}>
                           <SubIcon size={14} />
                         </div>
                         <div>
@@ -554,7 +554,7 @@ export default function Nav() {
                         onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'rgba(30, 41, 59, 0.8)')}
                         onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                       >
-                        <div style={{ padding: '6px', borderRadius: '8px', backgroundColor: `${sub.color}15`, color: sub.color, shrink: 0, marginTop: '2px' }}>
+                        <div style={{ padding: '6px', borderRadius: '8px', backgroundColor: `${sub.color}15`, color: sub.color, marginTop: '2px' }}>
                           <SubIcon size={14} />
                         </div>
                         <div>
@@ -714,7 +714,7 @@ export default function Nav() {
           </div>
 
           {/* Right Side Controls: Network Status & Auth Actions */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginLeft: 'auto', shrink: 0 }} className="nav-desktop">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginLeft: 'auto'}} className="nav-desktop">
             
             {/* Status Indicator */}
             <button
@@ -937,7 +937,7 @@ export default function Nav() {
           }}
         >
           {/* Mobile Status Bar */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyBetween: 'space-between', padding: '10px 12px', backgroundColor: '#071A35', border: '1px solid #1e293b', borderRadius: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', padding: '10px 12px', backgroundColor: '#071A35', border: '1px solid #1e293b', borderRadius: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#34d399', fontSize: '0.75rem', fontFamily: 'monospace', fontWeight: 700 }}>
               <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#10b981' }} />
               <span>NETWORK OPERATIONAL</span>
@@ -1125,29 +1125,29 @@ export default function Nav() {
             fontFamily: 'monospace',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', justifyBetween: 'space-between', borderBottom: '1px solid #1e293b', pb: '10px', mb: '10px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', borderBottom: '1px solid #1e293b' }}>
             <span style={{ color: '#38bdf8', fontWeight: 700 }}>SIMTRACE NETWORK STATUS</span>
             <button onClick={() => setStatusModalOpen(false)} style={{ background: 'transparent', border: 'none', color: '#94a3b8', cursor: 'pointer' }}><X size={14} /></button>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', color: '#cbd5e1' }}>
-            <div style={{ display: 'flex', justifyBetween: 'space-between' }}>
+            <div style={{ display: 'flex'}}>
               <span>● Core SS7 Services</span>
               <span style={{ color: '#34d399', fontWeight: 700 }}>Operational</span>
             </div>
-            <div style={{ display: 'flex', justifyBetween: 'space-between' }}>
+            <div style={{ display: 'flex'}}>
               <span>● Device Intelligence</span>
               <span style={{ color: '#34d399', fontWeight: 700 }}>Operational</span>
             </div>
-            <div style={{ display: 'flex', justifyBetween: 'space-between' }}>
+            <div style={{ display: 'flex'}}>
               <span>● Recovery Network</span>
               <span style={{ color: '#34d399', fontWeight: 700 }}>Operational</span>
             </div>
-            <div style={{ display: 'flex', justifyBetween: 'space-between' }}>
+            <div style={{ display: 'flex'}}>
               <span>● Developer API</span>
               <span style={{ color: '#34d399', fontWeight: 700 }}>Operational</span>
             </div>
           </div>
-          <div style={{ marginTop: '12px', pt: '8px', borderTop: '1px solid #1e293b', fontSize: '0.68rem', color: '#64748b', textAlign: 'right' }}>
+          <div style={{ marginTop: '12px', borderTop: '1px solid #1e293b', fontSize: '0.68rem', color: '#64748b', textAlign: 'right' }}>
             Last checked: Just now
           </div>
         </div>

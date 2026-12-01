@@ -59,7 +59,7 @@ router.post("/", authenticate, async (req: AuthRequest, res: Response, next: Nex
     const admin = await createAdmin(data);
     res.status(201).json(admin);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -157,7 +157,7 @@ router.post("/:adminId/layer-access", authenticate, async (req: AuthRequest, res
     const admin = await addLayerAccess(adminId as string, data.layer, data.permissions);
     res.json(admin);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -181,7 +181,7 @@ router.patch("/:adminId/layer-access/:layer", authenticate, async (req: AuthRequ
     const admin = await updateLayerPermissions(adminId as string, layer as string, data.permissions);
     res.json(admin);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -200,7 +200,7 @@ router.patch("/:adminId/role", authenticate, async (req: AuthRequest, res: Respo
     const admin = await updateAdminRole(adminId as string, data.role, (data.roleLevel ? roleLevelMap[data.roleLevel] : undefined) as number);
     res.json(admin);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -219,7 +219,7 @@ router.post("/:adminId/login", async (req: Request, res: Response, next: NextFun
     const admin = await recordAdminLogin(adminId as string, data.ipAddress, data.userAgent, data.success);
     res.json(admin);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

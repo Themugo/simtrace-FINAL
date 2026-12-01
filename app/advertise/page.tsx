@@ -140,7 +140,7 @@ export default function AdvertisePage() {
       {/* Audience stats */}
       <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:"0.6rem", marginBottom:"2rem" }}>
         {AUDIENCE_STATS.map(([v,l]) => (
-          <div key={l} className="stat-card" style={{ "--accent":"var(--sky)", textAlign:"center" }}>
+          <div key={l} className="stat-card" style={{ "--accent": "var(--sky)", textAlign:"center" } as React.CSSProperties}>
             <div style={{ fontSize:"1.4rem", fontWeight:900, color:"var(--sky)" }}>{v}</div>
             <div className="text-muted" style={{ fontSize:"0.75rem", marginTop:2 }}>{l}</div>
           </div>

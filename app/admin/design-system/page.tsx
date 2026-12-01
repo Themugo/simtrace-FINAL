@@ -427,7 +427,7 @@ function DesignSystemShowcaseContent() {
                 <Badge variant="indigo">POLICE WARRANT</Badge>
                 <Badge variant="purple">EXECUTIVE REPORT</Badge>
                 <Badge variant="neutral">ARCHIVED</Badge>
-                <Badge variant="outline font-mono">EPSG:4326</Badge>
+                <Badge variant="outline" className="font-mono">EPSG:4326</Badge>
                 <Badge variant="dot">LIVE STREAM</Badge>
                 <Badge variant="module" module={selectedModule}>
                   {selectedModule.toUpperCase()}

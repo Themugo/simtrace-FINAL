@@ -24,7 +24,7 @@ import {
 } from "../services/security/securityAudit.js";
 
 interface ZodErrorLike {
-  errors: Array<{ message: string; path: (string | number)[] }>;
+  issues: Array<{ message: string; path: (string | number)[] }>;
 }
 
 const router = Router();
@@ -61,7 +61,7 @@ router.post("/zk/ownership-proof", authenticate, async (req: AuthRequest, res: R
 
     res.json({ proof });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -93,7 +93,7 @@ router.post("/zk/verify-proof", authenticate, async (req: AuthRequest, res: Resp
 
     res.json({ result });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -121,7 +121,7 @@ router.post("/quantum/generate-keypair", authenticate, async (req: AuthRequest, 
 
     res.json({ keyPair });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -149,7 +149,7 @@ router.post("/quantum/encrypt", authenticate, async (req: AuthRequest, res: Resp
 
     res.json({ result });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -181,7 +181,7 @@ router.post("/quantum/decrypt", authenticate, async (req: AuthRequest, res: Resp
 
     res.json({ result });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -211,7 +211,7 @@ router.post("/enclave/generate-key", authenticate, async (req: AuthRequest, res:
 
     res.json({ key });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -239,7 +239,7 @@ router.post("/enclave/encrypt", authenticate, async (req: AuthRequest, res: Resp
 
     res.json({ result });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -280,7 +280,7 @@ router.post("/enclave/decrypt", authenticate, async (req: AuthRequest, res: Resp
       metadata: {}
     });
     
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -327,7 +327,7 @@ router.post("/blockchain/add-evidence", authenticate, async (req: AuthRequest, r
 
     res.json({ result });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -400,7 +400,7 @@ router.post("/biometrics/enroll-face", authenticate, async (req: AuthRequest, re
 
     res.json({ result });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -428,7 +428,7 @@ router.post("/biometrics/enroll-voice", authenticate, async (req: AuthRequest, r
 
     res.json({ result });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -456,7 +456,7 @@ router.post("/biometrics/enroll-fingerprint", authenticate, async (req: AuthRequ
 
     res.json({ result });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -484,7 +484,7 @@ router.post("/biometrics/authenticate-face", authenticate, async (req: AuthReque
 
     res.json({ result });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -512,7 +512,7 @@ router.post("/biometrics/authenticate-voice", authenticate, async (req: AuthRequ
 
     res.json({ result });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -540,7 +540,7 @@ router.post("/biometrics/authenticate-fingerprint", authenticate, async (req: Au
 
     res.json({ result });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -573,7 +573,7 @@ router.post("/biometrics/multi-factor", authenticate, async (req: AuthRequest, r
 
     res.json({ result });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });

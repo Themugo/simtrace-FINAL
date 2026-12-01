@@ -44,7 +44,7 @@ router.post("/subscriptions", authenticate, async (req: AuthRequest, res: Respon
 
     res.status(201).json(subscription);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -131,7 +131,7 @@ router.post("/trigger", authenticate, requireAdmin, async (req: AuthRequest, res
 
     res.json({ deliveries, count: deliveries.length });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

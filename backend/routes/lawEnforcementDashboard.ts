@@ -61,7 +61,7 @@ router.post("/", authenticate, async (req: AuthRequest, res: Response, next: Nex
     const dashboard = await createLawEnforcementDashboard({ ...data, createdBy: req.user!.id });
     res.status(201).json(dashboard);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -110,7 +110,7 @@ router.patch("/:dashboardId/widgets", authenticate, async (req: AuthRequest, res
     const dashboard = await updateLawEnforcementDashboardWidgets(dashboardId as string, data.widgets as unknown as Record<string, unknown>, req.user!.id);
     res.json(dashboard);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -131,7 +131,7 @@ router.patch("/:dashboardId/settings", authenticate, async (req: AuthRequest, re
     const dashboard = await updateLawEnforcementDashboardSettings(dashboardId as string, data.settings, req.user!.id);
     res.json(dashboard);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -147,7 +147,7 @@ router.post("/:dashboardId/users", authenticate, async (req: AuthRequest, res: R
     const dashboard = await addLawEnforcementDashboardUser(dashboardId as string, data.userId, req.user!.id);
     res.json(dashboard);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

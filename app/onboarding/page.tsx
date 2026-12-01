@@ -514,7 +514,7 @@ export default function OnboardingPage() {
               <Button
                 size="lg"
                 variant="module"
-                module="device"
+                module="device-dna"
                 onClick={handleFinish}
                 rightIcon={<ArrowRight className="w-4 h-4" />}
               >

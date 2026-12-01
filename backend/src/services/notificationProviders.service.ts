@@ -63,12 +63,14 @@ export async function sendPushToTokens(input:{
     const payload:any=await response.json().catch(()=>({}));
     if(!response.ok) return {status:"failed",providerIds:[],invalidTokens:[],tickets:[],reason:`expo_push_http_${response.status}`};
     const tickets=Array.isArray(payload.data)?payload.data:[payload.data].filter(Boolean);
-    const ticketRows=tickets.map((t:any,index:number)=>({
+    const ticketRows:Array<{token:string;ticketId?:string;status:string;error?:string;errorCode?:string;[key:string]:unknown}>=tickets.map((t:any,index:number)=>({
       token:input.tokens[index],ticketId:t.status==="ok"&&t.id?String(t.id):undefined,
       status:String(t.status||"error"),error:t.message?String(t.message):t.details?.error?String(t.details.error):undefined,
+      // Expo's machine-readable error lives in details.error; message is human text.
+      errorCode:t.details?.error?String(t.details.error):undefined,
     }));
     const providerIds=ticketRows.filter(t=>t.ticketId).map(t=>String(t.ticketId));
-    const invalidTokens=ticketRows.filter(t=>t.error==="DeviceNotRegistered").map(t=>t.token);
+    const invalidTokens=ticketRows.filter(t=>t.errorCode==="DeviceNotRegistered"||t.error==="DeviceNotRegistered").map(t=>t.token);
     const errors=ticketRows.filter(t=>t.status==="error");
     return providerIds.length?{status:"accepted",providerIds,invalidTokens,tickets:ticketRows}:{status:errors.length?"failed":"unconfigured",providerIds,invalidTokens,tickets:ticketRows,reason:errors[0]?.error||"expo_push_no_accepted_tickets"};
   } catch(error:any) {

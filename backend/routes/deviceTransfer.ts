@@ -47,7 +47,7 @@ router.post("/", authenticate, async (req: AuthRequest, res: Response, next: Nex
     const transfer = await initiateDeviceTransfer({ ...data, createdBy: req.user!.id });
     res.status(201).json(transfer);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -79,7 +79,7 @@ router.post("/:transferId/cancel", authenticate, requireRecordOwner({ model: Dev
     const transfer = await cancelDeviceTransfer(transferId as string, req.user!.id, data.reason);
     res.json(transfer);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -95,7 +95,7 @@ router.post("/:transferId/dispute", authenticate, requireRecordOwner({ model: De
     const transfer = await raiseDispute(transferId as string, req.user!.id, data.reason);
     res.json(transfer);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -111,7 +111,7 @@ router.post("/:transferId/resolve", authenticate, requireRole("admin", "super_ad
     const transfer = await resolveDispute(transferId as string, data.resolution, req.user!.id);
     res.json(transfer);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

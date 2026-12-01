@@ -23,4 +23,4 @@ const aiReviewSchema = new Schema<IAIReview>(
   }
 );
 
-export const AIReviewModel = mongoose.models.AIReview || mongoose.model<IAIReview>("AIReview", aiReviewSchema);
+export const AIReviewModel = (mongoose.models.AIReview as mongoose.Model<IAIReview> | undefined) || mongoose.model<IAIReview>("AIReview", aiReviewSchema);

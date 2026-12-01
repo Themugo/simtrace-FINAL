@@ -1,5 +1,5 @@
 import mongoose, { Schema } from "mongoose";
-const timestamps = { timestamps: true, versionKey: false };
+const timestamps = { timestamps: true, versionKey: false } as const;
 
 const organizationMappingSchema = new Schema({
   partnerId: { type: Schema.Types.ObjectId, ref: "InstitutionalPartner", required: true, unique: true },
@@ -45,7 +45,7 @@ const reportArtifactSchema = new Schema({
 }, timestamps);
 reportArtifactSchema.index({ organizationId: 1, createdAt: -1 });
 
-export const BusinessOrganizationMapping = mongoose.models.BusinessOrganizationMapping || mongoose.model("BusinessOrganizationMapping", organizationMappingSchema);
-export const InstitutionalBranch = mongoose.models.InstitutionalBranch || mongoose.model("InstitutionalBranch", branchSchema);
-export const BusinessVerificationProvider = mongoose.models.BusinessVerificationProvider || mongoose.model("BusinessVerificationProvider", providerSchema);
-export const BusinessReportArtifact = mongoose.models.BusinessReportArtifact || mongoose.model("BusinessReportArtifact", reportArtifactSchema);
+export const BusinessOrganizationMapping: mongoose.Model<Record<string, any>> = mongoose.models.BusinessOrganizationMapping || mongoose.model("BusinessOrganizationMapping", organizationMappingSchema);
+export const InstitutionalBranch: mongoose.Model<Record<string, any>> = mongoose.models.InstitutionalBranch || mongoose.model("InstitutionalBranch", branchSchema);
+export const BusinessVerificationProvider: mongoose.Model<Record<string, any>> = mongoose.models.BusinessVerificationProvider || mongoose.model("BusinessVerificationProvider", providerSchema);
+export const BusinessReportArtifact: mongoose.Model<Record<string, any>> = mongoose.models.BusinessReportArtifact || mongoose.model("BusinessReportArtifact", reportArtifactSchema);

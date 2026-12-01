@@ -49,7 +49,7 @@ router.post("/collect", authenticate, async (req: Request, res: Response, next: 
 
     res.status(201).json({ dna, message: "Device DNA collected successfully" });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -92,7 +92,7 @@ router.post("/verify", authenticate, async (req: Request, res: Response, next: N
 
     res.json(result);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -125,7 +125,7 @@ router.post("/search", authenticate, requireAdmin, async (req: Request, res: Res
 
     res.json({ matches, count: matches.length });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -142,7 +142,7 @@ router.post("/batch-verify", authenticate, async (req: Request, res: Response, n
 
     res.json({ results });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

@@ -20,7 +20,7 @@ import {
 } from "../services/insurance.js";
 
 interface ZodErrorLike {
-  errors: Array<{ message: string; path: (string | number)[] }>;
+  issues: Array<{ message: string; path: (string | number)[] }>;
 }
 
 const router = Router();
@@ -55,7 +55,7 @@ router.post("/policies", authenticate, async (req: AuthRequest, res: Response, n
       code: "INSURER_INTEGRATION_NOT_CERTIFIED",
     });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -92,7 +92,7 @@ router.patch("/policies/:id/status", authenticate, requireAdmin, async (req: Aut
       code: "INSURER_TENANCY_NOT_CERTIFIED",
     });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -109,7 +109,7 @@ router.post("/policies/:id/renew", authenticate, async (req: AuthRequest, res: R
       code: "INSURER_INTEGRATION_NOT_CERTIFIED",
     });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -146,7 +146,7 @@ router.post("/claims", authenticate, async (req: AuthRequest, res: Response, nex
 
     res.status(201).json(claim);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -185,7 +185,7 @@ router.patch("/claims/:id/status", authenticate, requireAdmin, async (req: AuthR
       code: "INSURER_TENANCY_NOT_CERTIFIED",
     });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -204,7 +204,7 @@ router.post("/claims/:id/evidence", authenticate, async (req: AuthRequest, res: 
       code: "PRIVATE_EVIDENCE_STORAGE_NOT_CONFIGURED",
     });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });

@@ -21,4 +21,4 @@ const systemEventSchema = new Schema<ISystemEvent>(
   }
 );
 
-export const SystemEvent = mongoose.models.SystemEvent || mongoose.model<ISystemEvent>("SystemEvent", systemEventSchema);
+export const SystemEvent = (mongoose.models.SystemEvent as mongoose.Model<ISystemEvent> | undefined) || mongoose.model<ISystemEvent>("SystemEvent", systemEventSchema);

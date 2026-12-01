@@ -21,6 +21,7 @@ import { stat } from "node:fs/promises";
 import { resolveBusinessEntitlement } from "../services/businessEntitlements.service.js";
 import { aggregateDeviceHistory } from "../services/deviceHistory.service.js";
 import { BusinessCustomer, BusinessTransaction, BusinessInventoryItem, BusinessStockMovement } from "../models/businessOperations.model.js";
+import { BusinessSupplier, BusinessPurchaseOrder, BusinessStockTransfer } from "../models/businessProcurement.model.js";
 
 const router = Router();
 router.use(authenticate, requirePersistedAccount);
@@ -70,31 +71,9 @@ function resultFor(device: any) {
   if (status === "active" && ownership === "verified") return { result: "no_adverse_record" as const, sourceRecordFound: true, deviceStatus: status, ownershipVerification: ownership, message: "A SIMTRACE device record exists with active status and verified ownership. This is not universal registry clearance." };
   return { result: "incomplete" as const, sourceRecordFound: true, deviceStatus: status, ownershipVerification: ownership, message: "A SIMTRACE record exists, but its status or ownership verification is incomplete. Do not treat this as cleared." };
 }
-async function consumeUsage(organizationId: any, userId: string, inspectionId: any, key: string) {
-  const day = dayKey(); const limit = dailyLimit();
-  try { await BusinessInspectionDailyUsage.updateOne({ organizationId, day }, { $setOnInsert: { organizationId, day, used: 0 } }, { upsert: true }); }
-  catch (e: any) { if (e?.code !== 11000) throw e; }
-  const counter: any = await BusinessInspectionDailyUsage.findOneAndUpdate(
-    { organizationId, day, used: { $lt: limit } },
-    { $inc: { used: 1 }, $set: { updatedAt: new Date() } },
-    { new: true },
-  ).lean();
-  if (!counter) throw new AppError(`Business daily verification allowance reached (${limit}).`, 429, "BUSINESS_INSPECTION_LIMIT_REACHED");
-  try {
-    const ledger: any = await BusinessInspectionUsage.create({ organizationId, userId, inspectionId, day, idempotencyKey: `${String(inspectionId)}:${key}`, units: 1, outcome: "consumed" });
-    return { ledger, used: counter.used, limit, remaining: Math.max(0, limit-counter.used) };
-  } catch (e: any) {
-    await BusinessInspectionDailyUsage.updateOne({ organizationId, day, used: { $gt: 0 } }, { $inc: { used: -1 } });
-    if (e?.code === 11000) {
-      const existing: any = await BusinessInspectionUsage.findOne({ organizationId, idempotencyKey: key }).lean();
-      if (existing) return { ledger: existing, used: counter.used, limit, remaining: Math.max(0,limit-counter.used) };
-    }
-    throw e;
-  }
-}
 
 router.get("/dashboard", route(async (req,res) => {
-  const { partner, userId, member } = await context(req, "business.inspection.read", false);
+  const { partner, member } = await context(req, "business.inspection.read", false);
   const orgId = partner._id; const scoped = applyBranchScope({ organizationId: orgId }, member, req); const now = new Date(); const dayStart = new Date(`${dayKey()}T00:00:00.000Z`); const monthStart = new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),1));
   const visibleInspectionIds = await BusinessInspection.find(scoped).distinct("_id");
   const customerScope = applyBranchScope({ organizationId: orgId }, member, req);
@@ -210,12 +189,14 @@ router.post("/inspections/:inspectionId/verify", route(async (req,res) => {
   }
   const inspection: any = claimed;
   let usage: any;
+  // Declared outside the try block: it is used for the audit, case and notification steps below.
+  let outcome: ReturnType<typeof resultFor> & { result: string };
   try {
     usage = await consumeBusinessEntitlement({ partnerId: String(partner._id), featureKey: "business.device_verification", operation: "internal_verification", actorUserId: userId, resourceReference: String(inspection._id), idempotencyKey: `${String(inspection._id)}:${input.idempotencyKey}`, branchId: inspection.branchId ? String(inspection.branchId) : undefined });
     const device: any = inspection.matchedDeviceId ? await Device.findById(inspection.matchedDeviceId).select("status ownershipVerificationStatus securityHold locked activeDisputeId").lean() : null;
     const incidentRows: any[] = inspection.matchedDeviceId ? await LostDeviceReport.find({ deviceId: inspection.matchedDeviceId }).select("_id caseReference classification status active createdAt updatedAt history recoveryUpdates").sort({ createdAt: 1 }).lean() : [];
     const incidentSnapshot = incidentRows.map((r: any) => ({ reportId: String(r._id), reportRef: r.caseReference, classification: r.classification, statusAtInspection: r.status, activeAtInspection: Boolean(r.active), submittedAt: r.createdAt, updatedAt: r.updatedAt, chronology: (r.history || []).map((h: any) => ({ action: h.action, fromStatus: h.fromStatus, toStatus: h.toStatus, occurredAt: h.occurredAt })), recoveryEvents: (r.recoveryUpdates || []).map((h: any) => ({ submittedAt: h.submittedAt, possessionStatus: h.possessionStatus })) }));
-    let outcome = resultFor(device);
+    outcome = resultFor(device);
     const activeIncident = incidentRows.find((r: any) => r.active && !['REJECTED','WITHDRAWN','CLOSED','RECOVERED_CONFIRMED'].includes(String(r.status)));
     if (activeIncident && outcome.result === 'no_adverse_record') { const incidentResult = ['UNDER_REVIEW','ESCALATED'].includes(String(activeIncident.status)) ? 'suspicious' as const : activeIncident.classification === 'confirmed_theft' ? 'reported_stolen' as const : 'reported_lost' as const; outcome = { result: incidentResult, sourceRecordFound: true, deviceStatus: device?.status, ownershipVerification: device?.ownershipVerificationStatus, message: 'SIMTRACE has an active lost-device or theft report linked to this device. The report status and review history are shown without disclosing owner identity. An unreviewed report is not a confirmed theft finding.' }; }
     inspection.incidentSnapshot = incidentSnapshot;
@@ -488,7 +469,7 @@ router.get("/inventory/movements", route(async(req,res)=>{
 
 // Procurement extends the existing BusinessInventoryItem/BusinessStockMovement ledger.
 router.get("/suppliers", route(async (req,res) => {
-  const {partner,member}=await context(req,"business.suppliers.read",false);
+  const {partner}=await context(req,"business.suppliers.read",false);
   const suppliers=await BusinessSupplier.find({organizationId:partner._id,status:{$ne:"closed"}}).sort({name:1}).limit(500).lean();
   res.json({suppliers});
 }));

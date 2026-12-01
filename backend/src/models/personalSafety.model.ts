@@ -33,5 +33,5 @@ const incidentSchema = new Schema({
 incidentSchema.index({ subjectUserId: 1, createdAt: -1 });
 incidentSchema.index({ reporterUserId: 1, createdAt: -1 });
 
-export const PersonalPreferences = mongoose.models.PersonalPreferences || mongoose.model("PersonalPreferences", preferencesSchema);
-export const PersonalSafetyIncident = mongoose.models.PersonalSafetyIncident || mongoose.model("PersonalSafetyIncident", incidentSchema);
+export const PersonalPreferences: mongoose.Model<Record<string, any>> = mongoose.models.PersonalPreferences || mongoose.model("PersonalPreferences", preferencesSchema);
+export const PersonalSafetyIncident: mongoose.Model<Record<string, any>> = mongoose.models.PersonalSafetyIncident || mongoose.model("PersonalSafetyIncident", incidentSchema);

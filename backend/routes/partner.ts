@@ -61,7 +61,7 @@ router.post("/register", authenticate, async (req: AuthRequest, res: Response, n
       apiKey,                // show once
     });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -82,7 +82,7 @@ router.post("/imei/check", partnerAuth, async (req: Request, res: Response, next
     const [result] = await bulkImeiCheck([imei]);
     res.json(result);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -101,7 +101,7 @@ router.post("/imei/bulk", partnerAuth, async (req: Request, res: Response, next:
       results,
     });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -126,7 +126,7 @@ router.patch("/:id/webhook", authenticate, async (req: AuthRequest, res: Respons
     if (!partner) return res.status(404).json({ error: "Partner not found" });
     res.json({ webhookUrl: partner.webhookUrl, webhookSecret: partner.webhookSecret });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

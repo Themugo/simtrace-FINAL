@@ -94,8 +94,8 @@ const searchDispatchSchema = new Schema({
 }, timestamps);
 searchDispatchSchema.index({ searchId: 1, participantId: 1 }, { unique: true });
 
-export const FederationMembershipInvitation = mongoose.models.FederationMembershipInvitation || mongoose.model("FederationMembershipInvitation", membershipInvitationSchema);
-export const FederationManagedKey = mongoose.models.FederationManagedKey || mongoose.model("FederationManagedKey", managedKeySchema);
-export const FederationResourceIdentity = mongoose.models.FederationResourceIdentity || mongoose.model("FederationResourceIdentity", resourceIdentitySchema);
-export const FederationOutbox = mongoose.models.FederationOutbox || mongoose.model("FederationOutbox", federationOutboxSchema);
-export const FederationSearchDispatch = mongoose.models.FederationSearchDispatch || mongoose.model("FederationSearchDispatch", searchDispatchSchema);
+export const FederationMembershipInvitation: mongoose.Model<Record<string, any>> = mongoose.models.FederationMembershipInvitation || mongoose.model("FederationMembershipInvitation", membershipInvitationSchema);
+export const FederationManagedKey: mongoose.Model<Record<string, any>> = mongoose.models.FederationManagedKey || mongoose.model("FederationManagedKey", managedKeySchema);
+export const FederationResourceIdentity: mongoose.Model<Record<string, any>> = mongoose.models.FederationResourceIdentity || mongoose.model("FederationResourceIdentity", resourceIdentitySchema);
+export const FederationOutbox: mongoose.Model<Record<string, any>> = mongoose.models.FederationOutbox || mongoose.model("FederationOutbox", federationOutboxSchema);
+export const FederationSearchDispatch: mongoose.Model<Record<string, any>> = mongoose.models.FederationSearchDispatch || mongoose.model("FederationSearchDispatch", searchDispatchSchema);

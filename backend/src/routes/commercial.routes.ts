@@ -1877,8 +1877,6 @@ org.post("/admin/reconciliation/import", requireCommercialWrite, async (req: Aut
             observedMinor: row.amountMinor,
             observedCurrency: row.currency,
           });
-      const amountOk = BigInt(attempt.amount_minor) === BigInt(row.amountMinor);
-      const currencyOk = String(attempt.currency).toUpperCase() === row.currency;
       await client.query(
         `update commercial_provider_settlement_rows
             set matched_payment_attempt_id=$2,match_status=$3

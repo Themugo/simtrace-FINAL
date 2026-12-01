@@ -55,7 +55,7 @@ router.post("/", authenticate, async (req: AuthRequest, res: Response, next: Nex
     const dashboard = await createAdminDashboard(data);
     res.status(201).json(dashboard);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -104,7 +104,7 @@ router.patch("/:dashboardId/widgets", authenticate, async (req: AuthRequest, res
     const dashboard = await updateAdminDashboardWidgets(dashboardId as string, data.widgets as unknown as Record<string, unknown>);
     res.json(dashboard);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -125,7 +125,7 @@ router.patch("/:dashboardId/settings", authenticate, async (req: AuthRequest, re
     const dashboard = await updateAdminDashboardSettings(dashboardId as string, data.settings);
     res.json(dashboard);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

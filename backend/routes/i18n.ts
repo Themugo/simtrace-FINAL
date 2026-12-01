@@ -85,7 +85,7 @@ router.post("/translations", authenticate, requireAdmin, async (req: AuthRequest
     const translation = multiLanguageService.addTranslation(data.languageCode, data.key, data.value, data.context);
     res.json({ translation });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -132,7 +132,7 @@ router.put("/translations/:languageCode/:key", authenticate, requireAdmin, async
 
     res.json({ translation });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -182,7 +182,7 @@ router.post("/translations/import", authenticate, requireAdmin, async (req: Auth
     const imported = multiLanguageService.importTranslations(translations);
     res.json({ imported });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -204,7 +204,7 @@ router.post("/preferences/language", authenticate, async (req: AuthRequest, res:
     const preference = multiLanguageService.setUserLanguage(userId, languageCode);
     res.json({ preference });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

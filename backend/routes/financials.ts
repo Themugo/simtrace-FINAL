@@ -42,7 +42,7 @@ router.post("/projections", authenticate, requireAdmin, async (req: AuthRequest,
 
     res.status(201).json(projection);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -104,7 +104,7 @@ router.get("/revenue", authenticate, requireAdmin, async (req: AuthRequest, res:
 
     res.json(revenue);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -121,7 +121,7 @@ router.get("/metrics/users", authenticate, requireAdmin, async (req: AuthRequest
 
     res.json(metrics);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

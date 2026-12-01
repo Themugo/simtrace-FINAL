@@ -1,4 +1,4 @@
-import mongoose, { Schema, Document } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
 export type FamilyRole = "owner" | "guardian" | "dependent" | "adult_member" | "trusted_contact";
 export type FamilyPermission = "receive_safety_alerts" | "receive_checkin_alerts" | "request_checkin" | "view_location" | "manage_dependent_safety";
@@ -137,12 +137,12 @@ const accessAuditSchema = new Schema({
   createdAt: { type: Date, default: Date.now, index: true },
 }, { versionKey: false });
 
-export const Family = mongoose.models.Family || mongoose.model("Family", familySchema);
-export const FamilyMembership = mongoose.models.FamilyMembership || mongoose.model("FamilyMembership", membershipSchema);
-export const FamilyInvitation = mongoose.models.FamilyInvitation || mongoose.model("FamilyInvitation", invitationSchema);
-export const FamilyConsent = mongoose.models.FamilyConsent || mongoose.model("FamilyConsent", consentSchema);
-export const FamilyRelationshipSlot = mongoose.models.FamilyRelationshipSlot || mongoose.model("FamilyRelationshipSlot", relationshipSlotSchema);
-export const FamilyCheckIn = mongoose.models.FamilyCheckIn || mongoose.model("FamilyCheckIn", checkInSchema);
-export const SafeguardingReport = mongoose.models.SafeguardingReport || mongoose.model("SafeguardingReport", safeguardingSchema);
-export const SafeguardingReviewerGrant = mongoose.models.SafeguardingReviewerGrant || mongoose.model("SafeguardingReviewerGrant", safeguardingReviewerGrantSchema);
-export const FamilyAccessAudit = mongoose.models.FamilyAccessAudit || mongoose.model("FamilyAccessAudit", accessAuditSchema);
+export const Family: mongoose.Model<Record<string, any>> = mongoose.models.Family || mongoose.model("Family", familySchema);
+export const FamilyMembership: mongoose.Model<Record<string, any>> = mongoose.models.FamilyMembership || mongoose.model("FamilyMembership", membershipSchema);
+export const FamilyInvitation: mongoose.Model<Record<string, any>> = mongoose.models.FamilyInvitation || mongoose.model("FamilyInvitation", invitationSchema);
+export const FamilyConsent: mongoose.Model<Record<string, any>> = mongoose.models.FamilyConsent || mongoose.model("FamilyConsent", consentSchema);
+export const FamilyRelationshipSlot: mongoose.Model<Record<string, any>> = mongoose.models.FamilyRelationshipSlot || mongoose.model("FamilyRelationshipSlot", relationshipSlotSchema);
+export const FamilyCheckIn: mongoose.Model<Record<string, any>> = mongoose.models.FamilyCheckIn || mongoose.model("FamilyCheckIn", checkInSchema);
+export const SafeguardingReport: mongoose.Model<Record<string, any>> = mongoose.models.SafeguardingReport || mongoose.model("SafeguardingReport", safeguardingSchema);
+export const SafeguardingReviewerGrant: mongoose.Model<Record<string, any>> = mongoose.models.SafeguardingReviewerGrant || mongoose.model("SafeguardingReviewerGrant", safeguardingReviewerGrantSchema);
+export const FamilyAccessAudit: mongoose.Model<Record<string, any>> = mongoose.models.FamilyAccessAudit || mongoose.model("FamilyAccessAudit", accessAuditSchema);

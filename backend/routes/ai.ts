@@ -13,7 +13,7 @@ import {
 import { PLANS, getUserSubscription } from "../services/billing.js";
 
 interface ZodErrorLike {
-  errors: Array<{ message: string; path: (string | number)[] }>;
+  issues: Array<{ message: string; path: (string | number)[] }>;
 }
 
 const router = Router();
@@ -103,7 +103,7 @@ router.post("/imei-report", async (req: Request, res: Response, next: NextFuncti
 
     res.json({ report, riskScore });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -141,7 +141,7 @@ router.post("/explain-alert", authenticate, async (req: AuthRequest, res: Respon
 
     res.json({ explanation });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -200,7 +200,7 @@ router.post("/chat", async (req: Request, res: Response, next: NextFunction) => 
 
     res.json({ reply });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -302,7 +302,7 @@ router.post("/chat/stream", async (req: Request, res: Response, next: NextFuncti
     if (userId) await recordAiCall(userId, "chat");
     res.end();
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     if (!res.headersSent) next(err);
     else res.end();
   }

@@ -94,7 +94,8 @@ export async function withAuthorityTransaction<T>(work: (session: import("mongoo
 
 export function assertAuthoritySession(session: import("mongoose").ClientSession): void {
   const connection = getAuthorityDataPlaneConnection();
-  if (session.client !== connection.getClient()) throw new Error("Transaction session does not belong to the authority connection.");
+  // `client` is present at runtime on the driver ClientSession but not in its public typings.
+  if ((session as unknown as { client: unknown }).client !== connection.getClient()) throw new Error("Transaction session does not belong to the authority connection.");
 }
 
 export function getAuthorityDataPlaneConnection(): Connection {

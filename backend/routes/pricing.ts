@@ -90,7 +90,7 @@ router.post("/admin/custom", authenticate, requireAdmin, async (req: AuthRequest
 
     res.status(201).json({ message: "Custom pricing created", customPricing });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -122,7 +122,7 @@ router.patch("/admin/custom/:id", authenticate, requireAdmin, async (req: AuthRe
 
     res.json({ message: "Custom pricing updated", customPricing });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -173,7 +173,7 @@ router.post("/admin/waiver", authenticate, requireAdmin, async (req: AuthRequest
 
     res.status(201).json({ message: "Price waiver applied", customPricing });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -210,7 +210,7 @@ router.post("/admin/discount", authenticate, requireAdmin, async (req: AuthReque
 
     res.status(201).json({ message: "Discount applied", customPricing });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

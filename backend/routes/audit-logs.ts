@@ -43,7 +43,7 @@ router.get("/", authenticate, requireAdmin, async (req: AuthRequest, res: Respon
 
     res.json({ logs, total: logs.length });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -138,7 +138,7 @@ router.get("/export", authenticate, requireAdmin, async (req: AuthRequest, res: 
     res.setHeader("Content-Disposition", `attachment; filename=audit-logs-${Date.now()}.csv`);
     res.send(header + rows);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

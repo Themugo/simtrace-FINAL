@@ -8,7 +8,7 @@ import PersonalAccountNav from "../../components/PersonalAccountNav";
 
 type Family = { _id: string; name: string; status: string };
 type Membership = { _id: string; familyId: string; userId: string; role: string; status: string; permissions: string[] };
-type Invitation = { _id: string; familyId: string; invitedBy: string; role: string; purpose: string; requestedPermissions: string[]; expiresAt: string };
+type Invitation = { _id: string; familyId: string; invitedBy: string; role: string; purpose: string; requestedPermissions: string[]; expiresAt: string; status?: string };
 type FamilyMember = { id: string; userId: string; name: string; role: string; status: string; permissions: string[]; consentId?: string | null; consentSubjectUserId?: string | null; consentRecipientUserId?: string | null; consentStatus?: string; consentExpiresAt?: string | null };
 type CheckIn = { _id: string; subjectUserId: string; title: string; expectedAt: string; status: string; gracePeriodMinutes: number };
 type RelationshipCapacity = { guardians: { active: number; maximum: number; remaining: number }; dependants: { active: number; maximum: number; remaining: number } };

@@ -49,7 +49,7 @@ router.post("/", authenticate, requireRole("super_admin"), async (req: Request, 
     const superAdmin = await createSuperAdmin(data);
     res.status(201).json(superAdmin);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -118,7 +118,7 @@ router.post("/:superAdminId/official-emails", authenticate, async (req: AuthRequ
     const superAdmin = await addOfficialEmail(superAdminId as string, data);
     res.json(superAdmin);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -169,7 +169,7 @@ router.patch("/:superAdminId/system-settings", authenticate, async (req: AuthReq
     const superAdmin = await updateSystemSettings(superAdminId as string, data);
     res.json(superAdmin);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -213,7 +213,7 @@ router.post("/:superAdminId/login", async (req: Request, res: Response, next: Ne
     const superAdmin = await recordLogin(superAdminId as string, data.ipAddress, data.userAgent, data.success);
     res.json(superAdmin);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

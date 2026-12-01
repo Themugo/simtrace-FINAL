@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-const opts = { timestamps: true, versionKey: false };
+const opts = { timestamps: true, versionKey: false } as const;
 const verificationSchema = new Schema({
   source: { type: String, enum: ["simtrace_internal"], default: "simtrace_internal" },
   result: { type: String, enum: ["no_adverse_record", "reported_lost", "reported_stolen", "suspicious", "disputed", "restricted", "incomplete", "unavailable", "invalid"], required: true },
@@ -87,8 +87,8 @@ const reportSchema = new Schema({
 }, opts);
 reportSchema.index({ organizationId: 1, createdAt: -1 });
 
-export const BusinessInspection = mongoose.models.BusinessInspection || mongoose.model("BusinessInspection", inspectionSchema);
-export const BusinessInspectionUsage = mongoose.models.BusinessInspectionUsage || mongoose.model("BusinessInspectionUsage", usageSchema);
-export const BusinessInspectionCase = mongoose.models.BusinessInspectionCase || mongoose.model("BusinessInspectionCase", caseSchema);
-export const BusinessInspectionDailyUsage = mongoose.models.BusinessInspectionDailyUsage || mongoose.model("BusinessInspectionDailyUsage", dailyUsageSchema);
-export const BusinessInspectionReport = mongoose.models.BusinessInspectionReport || mongoose.model("BusinessInspectionReport", reportSchema);
+export const BusinessInspection: mongoose.Model<Record<string, any>> = mongoose.models.BusinessInspection || mongoose.model("BusinessInspection", inspectionSchema);
+export const BusinessInspectionUsage: mongoose.Model<Record<string, any>> = mongoose.models.BusinessInspectionUsage || mongoose.model("BusinessInspectionUsage", usageSchema);
+export const BusinessInspectionCase: mongoose.Model<Record<string, any>> = mongoose.models.BusinessInspectionCase || mongoose.model("BusinessInspectionCase", caseSchema);
+export const BusinessInspectionDailyUsage: mongoose.Model<Record<string, any>> = mongoose.models.BusinessInspectionDailyUsage || mongoose.model("BusinessInspectionDailyUsage", dailyUsageSchema);
+export const BusinessInspectionReport: mongoose.Model<Record<string, any>> = mongoose.models.BusinessInspectionReport || mongoose.model("BusinessInspectionReport", reportSchema);

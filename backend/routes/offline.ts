@@ -102,7 +102,7 @@ router.post("/storage/store", authenticate, async (req: AuthRequest, res: Respon
     const result = offlineStorageService.store(deviceId, userId, entityType, data, ttl);
     res.json({ result });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -153,7 +153,7 @@ router.put("/storage/:dataId", authenticate, async (req: AuthRequest, res: Respo
 
     res.json({ result });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -270,7 +270,7 @@ router.post("/import", authenticate, async (req: AuthRequest, res: Response, nex
     const result = offlineManager.importOfflineData(queue, storage);
     res.json({ result });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

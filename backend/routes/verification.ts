@@ -38,7 +38,7 @@ router.post("/send", async (req: Request, res: Response, next: NextFunction) => 
 
     res.json({ sent: true, channel: result.channel, ttlSeconds: result.ttlSeconds, deliveryState: "provider_accepted" });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -100,7 +100,7 @@ router.post("/check", async (req: Request, res: Response, next: NextFunction) =>
       },
     });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

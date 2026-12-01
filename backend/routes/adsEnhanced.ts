@@ -92,7 +92,7 @@ router.post("/campaigns", authenticate, async (req: AuthRequest, res: Response, 
 
     res.status(201).json(campaign);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -117,7 +117,7 @@ router.post("/campaigns/:id/review", authenticate, requireAdmin, async (req: Aut
     const campaign = await reviewCampaign(id as string, approved, rejectionReason);
     res.json(campaign);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -133,7 +133,7 @@ router.patch("/campaigns/:id/status", authenticate, async (req: AuthRequest, res
     const campaign = await updateCampaignStatus(id as string, status);
     res.json(campaign);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -195,7 +195,7 @@ router.post("/select", async (req: Request, res: Response, next: NextFunction) =
 
     res.json({ campaign });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -242,7 +242,7 @@ router.post("/track", async (req: Request, res: Response, next: NextFunction) =>
     const event = await trackAdEvent(data);
     res.status(201).json(event);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

@@ -69,7 +69,7 @@ router.patch("/bulk-status", authenticate, requireAdmin, async (req: AuthRequest
     const result = await Device.updateMany({ _id: { $in: ids } }, { status });
     res.json({ updated: result.modifiedCount, status });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

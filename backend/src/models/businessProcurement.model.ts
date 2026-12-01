@@ -1,5 +1,5 @@
 import mongoose, { Schema } from "mongoose";
-const timestamps = { timestamps: true, versionKey: false };
+const timestamps = { timestamps: true, versionKey: false } as const;
 const supplierSchema = new Schema({
   organizationId: { type: Schema.Types.ObjectId, ref: "InstitutionalPartner", required: true, index: true },
   supplierRef: { type: String, required: true, unique: true },
@@ -38,6 +38,6 @@ const transferSchema = new Schema({
 }, timestamps);
 transferSchema.index({ organizationId: 1, idempotencyKey: 1 }, { unique: true });
 transferSchema.index({ organizationId: 1, sourceBranchId: 1, status: 1 });
-export const BusinessSupplier = mongoose.models.BusinessSupplier || mongoose.model("BusinessSupplier", supplierSchema);
-export const BusinessPurchaseOrder = mongoose.models.BusinessPurchaseOrder || mongoose.model("BusinessPurchaseOrder", purchaseOrderSchema);
-export const BusinessStockTransfer = mongoose.models.BusinessStockTransfer || mongoose.model("BusinessStockTransfer", transferSchema);
+export const BusinessSupplier: mongoose.Model<Record<string, any>> = mongoose.models.BusinessSupplier || mongoose.model("BusinessSupplier", supplierSchema);
+export const BusinessPurchaseOrder: mongoose.Model<Record<string, any>> = mongoose.models.BusinessPurchaseOrder || mongoose.model("BusinessPurchaseOrder", purchaseOrderSchema);
+export const BusinessStockTransfer: mongoose.Model<Record<string, any>> = mongoose.models.BusinessStockTransfer || mongoose.model("BusinessStockTransfer", transferSchema);

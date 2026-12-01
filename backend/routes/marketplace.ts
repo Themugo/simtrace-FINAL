@@ -69,7 +69,7 @@ interface AppDashboard {
 }
 
 interface ZodErrorLike {
-  errors: Array<{ message: string; path: (string | number)[] }>;
+  issues: Array<{ message: string; path: (string | number)[] }>;
 }
 
 const router = Router();
@@ -148,7 +148,7 @@ router.post("/extensions", authenticate, requireAdmin, async (req: AuthRequest, 
 
     res.status(201).json(extension);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -167,7 +167,7 @@ router.post("/install", authenticate, async (req: AuthRequest, res: Response, ne
 
     res.status(201).json(installation);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -212,7 +212,7 @@ router.post("/reviews", authenticate, async (req: AuthRequest, res: Response, ne
 
     res.status(201).json(review);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -251,7 +251,7 @@ router.post("/workflows", authenticate, async (req: AuthRequest, res: Response, 
     const workflow = createAppWorkflow(data);
     res.status(201).json(workflow);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -294,7 +294,7 @@ router.post("/dashboards", authenticate, async (req: AuthRequest, res: Response,
     const dashboard = createAppDashboard(data as Omit<AppDashboard, 'id' | 'createdAt' | 'updatedAt'>);
     res.status(201).json(dashboard);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });

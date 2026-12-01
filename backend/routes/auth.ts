@@ -13,7 +13,7 @@ import { sendOtpCode } from "../services/otp.js";
 const router = Router();
 
 interface ZodErrorLike {
-  errors: Array<{ message: string; path: (string | number)[] }>;
+  issues: Array<{ message: string; path: (string | number)[] }>;
 }
 
 interface SanitizedUser {
@@ -58,7 +58,7 @@ router.post("/register", async (req: Request, res: Response, next: NextFunction)
       verificationRequired: true,
     });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -115,7 +115,7 @@ router.post("/login", async (req: Request, res: Response, next: NextFunction) =>
     resetIpFailedLogins(req.ip || req.socket.remoteAddress || "unknown");
     res.json({ token: await issueSessionToken(user as unknown as { _id: string; role: string; email: string; tokenVersion?: number }, req), user: sanitize(user as unknown as Record<string, unknown>) });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -143,7 +143,7 @@ router.patch("/update-profile", authenticate, async (req: Request, res: Response
     if (!user) return res.status(404).json({ error: "User not found" });
     res.json(user);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -167,7 +167,7 @@ router.post("/change-password", authenticate, async (req: Request, res: Response
     await UserSession.deleteMany({ userId: String(user._id) });
     res.json({ message: "Password updated successfully", token: await issueSessionToken(user as unknown as { _id: string; role: string; email: string; tokenVersion?: number }, req) });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -201,7 +201,7 @@ router.post("/forgot-password", async (req: Request, res: Response, next: NextFu
       }
     });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -232,7 +232,7 @@ router.post("/reset-password", async (req: Request, res: Response, next: NextFun
     // Sign new token so user is logged in immediately after reset
     res.json({ message: "Password reset successfully.", token: await issueSessionToken(user as unknown as { _id: string; role: string; email: string; tokenVersion?: number }, req), user: sanitize(user as unknown as Record<string, unknown>) });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });

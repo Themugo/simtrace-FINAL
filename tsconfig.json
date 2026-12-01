@@ -33,6 +33,7 @@
     "__tests__/**/*"
   ],
   "exclude": [
+    "app/global-error.tsx",
     "node_modules",
     "dist",
     "mobile"

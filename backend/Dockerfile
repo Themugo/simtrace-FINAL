@@ -1,5 +1,5 @@
 # Install all dependencies and compile the TypeScript backend.
-FROM node:20-alpine AS build-deps
+FROM node:24-alpine AS build-deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -9,13 +9,13 @@ COPY . .
 RUN npm run build
 
 # Install production dependencies only for the runtime image.
-FROM node:20-alpine AS production-deps
+FROM node:24-alpine AS production-deps
 WORKDIR /app
 ENV NODE_ENV=production
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
-FROM node:20-alpine AS runtime
+FROM node:24-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=4000

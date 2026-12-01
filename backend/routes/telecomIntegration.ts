@@ -52,7 +52,7 @@ router.post("/sim-cards", authenticate, async (req: AuthRequest, res: Response, 
     const tracking = await registerSimCard({ ...data, createdBy: req.user!.id });
     res.status(201).json(tracking);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -73,7 +73,7 @@ router.patch("/sim-cards/:trackingId/location", authenticate, async (req: AuthRe
     const tracking = await updateSimCardLocation(String(trackingId), data.location, data.cellTowerId);
     res.json(tracking);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -173,7 +173,7 @@ router.post("/network-activity", authenticate, async (req: AuthRequest, res: Res
     const activity = await recordNetworkActivity({ ...data, createdBy: req.user?.id });
     res.status(201).json(activity);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -222,7 +222,7 @@ router.get("/network-activity/company/:companyId/date-range", authenticate, asyn
     const activities = await getNetworkActivityByDateRange(companyId as string, data.startDate, data.endDate);
     res.json({ activities, count: activities.length });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -248,7 +248,7 @@ router.post("/commission/:companyId/:deviceId", authenticate, async (req: AuthRe
     const commission = await calculateCommission(companyId as string, deviceId as string, data.recovery);
     res.json({ commission });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

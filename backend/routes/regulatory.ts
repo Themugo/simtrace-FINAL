@@ -50,7 +50,7 @@ router.post("/blocks", authenticate, requireRole("telecom", "admin", "super_admi
 
     res.status(201).json(block);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -103,7 +103,7 @@ router.patch("/blocks/:id/status", authenticate, requireRole("telecom", "admin",
 
     res.json(block);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -138,7 +138,7 @@ router.post("/blocks/:id/appeal", authenticate, async (req: AuthRequest, res: Re
 
     res.json(block);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -155,7 +155,7 @@ router.patch("/blocks/:id/appeal", authenticate, requireRole("telecom", "admin",
 
     res.json(block);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -182,7 +182,7 @@ router.post("/ceir/blacklist", authenticate, requireRole("telecom", "admin", "su
 
     res.status(201).json(block);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

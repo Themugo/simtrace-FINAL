@@ -10,7 +10,7 @@ import type { LawEnforcementAgency } from "../services/infrastructure/globalLawE
 const router = Router();
 
 interface ZodErrorLike {
-  errors: Array<{ message: string; path: (string | number)[] }>;
+  issues: Array<{ message: string; path: (string | number)[] }>;
 }
 
 type AuthRequest = Request & {
@@ -34,7 +34,7 @@ router.post("/satellite/register", authenticate, async (req: AuthRequest, res: R
     const device = satelliteCommunicationService.registerDevice(deviceId, imei, networkId);
     res.json({ device });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -57,7 +57,7 @@ router.post("/satellite/send", authenticate, async (req: AuthRequest, res: Respo
     const message = await satelliteCommunicationService.sendMessage(deviceId, userId, messageType, payload, priority);
     res.json({ message });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -100,7 +100,7 @@ router.put("/satellite/device/:deviceId/signal", authenticate, async (req: AuthR
     satelliteCommunicationService.updateDeviceSignal(deviceId as string, signalStrength, batteryLevel);
     res.json({ success: true });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -143,7 +143,7 @@ router.post("/data-residency/rules", authenticate, async (req: AuthRequest, res:
     const rule = multiRegionDataService.setResidencyRule(userId, entityType, requiredRegion, deviceId, ttl);
     res.json({ rule });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -195,7 +195,7 @@ router.post("/data-residency/store", authenticate, async (req: AuthRequest, res:
     const result = multiRegionDataService.storeData(dataId, userId, entityType, data, deviceId);
     res.json({ result });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -227,7 +227,7 @@ router.post("/data-residency/transfer", authenticate, async (req: AuthRequest, r
     const transfer = await multiRegionDataService.initiateTransfer(dataId, destinationRegion, transferType);
     res.json({ transfer });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -287,7 +287,7 @@ router.post("/law-enforcement/register", authenticate, requireAdmin, async (req:
     const agency = globalLawEnforcementService.registerAgency(data as unknown as Omit<LawEnforcementAgency, 'agencyId'>);
     res.json({ agency });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -316,7 +316,7 @@ router.post("/law-enforcement/request", authenticate, async (req: AuthRequest, r
     );
     res.json({ request });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -370,7 +370,7 @@ router.post("/law-enforcement/request/:requestId/reject", authenticate, requireA
 
     res.json({ success });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });
@@ -393,7 +393,7 @@ router.post("/law-enforcement/response", authenticate, async (req: AuthRequest, 
     );
     res.json({ response });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as ZodErrorLike).issues });
     next(err);
   }
 });

@@ -54,7 +54,7 @@ router.post("/agents", authenticate, requireRole("admin"), async (req: AuthReque
 
     res.status(201).json(agent);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -100,7 +100,7 @@ router.post("/cases", authenticate, async (req: AuthRequest, res: Response, next
 
     res.status(201).json(recoveryCase);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -154,7 +154,7 @@ router.patch("/cases/:id/status", authenticate, async (req: AuthRequest, res: Re
 
     res.json(recoveryCase);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -174,7 +174,7 @@ router.post("/cases/:id/communications", authenticate, async (req: AuthRequest, 
 
     res.json(recoveryCase);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -193,7 +193,7 @@ router.patch("/cases/:id/location", authenticate, async (req: AuthRequest, res: 
 
     res.json(recoveryCase);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

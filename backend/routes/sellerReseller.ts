@@ -56,7 +56,7 @@ router.post("/", authenticate, requireAdmin, async (req: AuthRequest, res: Respo
     const seller = await createSellerReseller({ ...data, createdBy: req.user!.id });
     res.status(201).json(seller);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -140,7 +140,7 @@ router.post("/registrations", authenticate, async (req: AuthRequest, res: Respon
     const registration = await registerDevice({ ...data, createdBy: req.user!.id });
     res.status(201).json(registration);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -188,7 +188,7 @@ router.post("/registrations/:registrationId/transfer", authenticate, async (req:
     const registration = await transferDeviceRegistration(registrationId as string, data.newSellerId, req.user!.id);
     res.json(registration);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -213,7 +213,7 @@ router.post("/:sellerId/check-permission", authenticate, async (req: AuthRequest
     const result = await checkSellerPermission(sellerId as string, data.permission);
     res.json(result);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

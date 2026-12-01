@@ -17,4 +17,4 @@ repairJobSchema.index({ organizationId: 1, createdAt: -1 });
 repairJobSchema.index({ organizationId: 1, status: 1, createdAt: -1 });
 repairJobSchema.index({ organizationId: 1, branchId: 1, status: 1 });
 repairJobSchema.index({ organizationId: 1, 'customer.phone': 1 });
-export const RepairJob = mongoose.models.RepairJob || mongoose.model('RepairJob', repairJobSchema);
+export const RepairJob: mongoose.Model<Record<string, any>> = mongoose.models.RepairJob || mongoose.model('RepairJob', repairJobSchema);

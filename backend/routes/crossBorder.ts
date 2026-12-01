@@ -63,7 +63,7 @@ router.post("/requests", authenticate, async (req: AuthRequest, res: Response, n
 
     res.status(201).json(request);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -127,7 +127,7 @@ router.patch("/requests/:id/status", authenticate, requireRole("admin"), async (
 
     res.json(request);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -146,7 +146,7 @@ router.post("/requests/:id/evidence", authenticate, async (req: AuthRequest, res
 
     res.json(request);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -188,7 +188,7 @@ router.post("/check-compliance", authenticate, async (req: AuthRequest, res: Res
 
     res.json(compliance);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

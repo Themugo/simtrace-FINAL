@@ -36,4 +36,4 @@ const entitySchema = new Schema<IEntity>(
 
 entitySchema.index({ entityType: 1, externalId: 1 }, { unique: true });
 
-export const EntityModel = mongoose.models.Entity || mongoose.model<IEntity>("Entity", entitySchema);
+export const EntityModel = (mongoose.models.Entity as mongoose.Model<IEntity> | undefined) || mongoose.model<IEntity>("Entity", entitySchema);

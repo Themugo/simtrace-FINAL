@@ -178,7 +178,7 @@ router.get("/dashboard", route(async (req, res) => {
     isAdmin(req) ? InstitutionalLegalAuthority.find({ verificationStatus: { $in: ["submitted", "under_review", "verified"] } }).sort({ createdAt: -1 }).limit(100).lean() : Promise.resolve([]),
     isAdmin(req) ? InstitutionalComplianceCase.find({ status: { $in: ["submitted", "triage", "under_review", "more_information_required", "escalated", "overdue"] } }).sort({ createdAt: -1 }).limit(100).lean() : Promise.resolve([]),
   ]);
-  res.json({ partners, agreements, requests, grants, providers, authorities, complianceCases, counts: { partners: partners.length, verified: partners.filter(p => p.verificationStatus === "verified").length, activeAgreements: agreements.filter(a => a.status === "active").length, pendingRequests: requests.filter(q => ["submitted", "authorization_review", "legal_review"].includes(q.status)).length } });
+  res.json({ partners, agreements, requests, grants, providers, authorities, complianceCases, counts: { partners: partners.length, verified: partners.filter(p => p.verificationStatus === "verified").length, activeAgreements: agreements.filter((a: any) => a.status === "active").length, pendingRequests: requests.filter(q => ["submitted", "authorization_review", "legal_review"].includes(q.status)).length } });
 }));
 
 router.post("/partners", route(async (req, res) => {
@@ -532,7 +532,7 @@ router.post("/partners/:partnerId/authorizations", route(async (req, res) => {
     if (input.basis === "verified_guardian_authorization") {
       if (verifiedAuthority.authorityType !== "guardian_authority") throw AppError.forbidden("Authority record is not a verified guardian authorization");
       if (input.evidenceReference !== verifiedAuthority.evidenceReference) throw AppError.forbidden("Guardian authorization evidence must match the independently verified authority record");
-      await requireInstitutionalEvidence(partner._id, input.evidenceReference);
+      await requireInstitutionalEvidence(partner._id, input.evidenceReference ?? "");
     }
     if (input.basis === "emergency_review" && verifiedAuthority.authorityType !== "emergency_basis") throw AppError.forbidden("Authority record is not a verified emergency authority");
   }
