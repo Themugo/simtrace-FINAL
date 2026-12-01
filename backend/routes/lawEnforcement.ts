@@ -60,7 +60,7 @@ router.post("/", authenticate, requireAdmin, async (req: AuthRequest, res: Respo
     const agency = await createLawEnforcementAgency({ ...data, createdBy: req.user!.id });
     res.status(201).json(agency);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -142,7 +142,7 @@ router.post("/:agencyId/api-keys", authenticate, async (req: AuthRequest, res: R
     const apiKey = await generateLawEnforcementApiKey(agencyId as string, data.permissions, data.expiresAt);
     res.json({ apiKey });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -165,7 +165,7 @@ router.post("/validate-api-key", authenticate, async (req: AuthRequest, res: Res
     const result = await validateLawEnforcementApiKey(data.apiKey);
     res.json(result);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -182,7 +182,7 @@ router.post("/:agencyId/check-permission", authenticate, async (req: AuthRequest
     const result = await checkLawEnforcementPermission(agencyId as string, data.permission);
     res.json(result);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

@@ -80,7 +80,7 @@ router.put("/", authenticate, async (req: AuthRequest, res: Response, next: Next
 
     res.json(prefs);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -110,7 +110,7 @@ router.patch("/channels", authenticate, async (req: AuthRequest, res: Response, 
 
     res.json(prefs);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -142,7 +142,7 @@ router.patch("/alert-types", authenticate, async (req: AuthRequest, res: Respons
 
     res.json(prefs);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -172,7 +172,7 @@ router.patch("/quiet-hours", authenticate, async (req: AuthRequest, res: Respons
 
     res.json(prefs);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

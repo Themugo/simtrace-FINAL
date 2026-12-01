@@ -89,6 +89,12 @@ export async function runCommercialRenewalSweep(lookaheadDays = 3): Promise<Rene
         await client.query("rollback");
         continue;
       }
+      // Resolved before the tax-rule lookup, which filters by currency (previously used before
+      // initialisation → ReferenceError on every renewal).
+      const versionSnapshot=sub.plan_snapshot||{};
+      const planCode=String(versionSnapshot.code||sub.current_plan_code);
+      const planName=String(versionSnapshot.name||sub.current_plan_name);
+      const currency=String(versionSnapshot.currency||sub.current_currency||"KES").toUpperCase();
       const taxRule = await client.query(
         `select id,tax_type,rate_basis_points,legal_reference
            from commercial_tax_rules
@@ -116,10 +122,6 @@ export async function runCommercialRenewalSweep(lookaheadDays = 3): Promise<Rene
         continue;
       }
 
-      const versionSnapshot=sub.plan_snapshot||{};
-      const planCode=String(versionSnapshot.code||sub.current_plan_code);
-      const planName=String(versionSnapshot.name||sub.current_plan_name);
-      const currency=String(versionSnapshot.currency||sub.current_currency||"KES").toUpperCase();
       const unitMinor=BigInt(versionSnapshot.priceMinor??sub.current_price_minor);
       const quantity = BigInt(Math.max(1, Number(sub.quantity || 1)));
       const subtotal = unitMinor * quantity;

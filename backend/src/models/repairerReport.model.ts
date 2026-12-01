@@ -13,4 +13,4 @@ const repairerReportArtifactSchema = new Schema({
   status: { type: String, enum: ['available','expired','deleted'], default: 'available', index: true }
 }, { timestamps: true, versionKey: false });
 repairerReportArtifactSchema.index({ organizationId: 1, branchId: 1, createdAt: -1 });
-export const RepairerReportArtifact = mongoose.models.RepairerReportArtifact || mongoose.model('RepairerReportArtifact', repairerReportArtifactSchema);
+export const RepairerReportArtifact: mongoose.Model<Record<string, any>> = mongoose.models.RepairerReportArtifact || mongoose.model('RepairerReportArtifact', repairerReportArtifactSchema);

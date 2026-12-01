@@ -26,10 +26,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Node 20
+      - name: Set up Node 24
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
 
       - name: Install frontend dependencies from lockfile
@@ -66,9 +66,17 @@ jobs:
     needs: [frontend, backend, security, e2e, backend-container]
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    env:
+      HAS_VERCEL_SECRETS: ${{ secrets.VERCEL_TOKEN != '' && secrets.VERCEL_ORG_ID != '' && secrets.VERCEL_PROJECT_ID != '' }}
     steps:
       - uses: actions/checkout@v4
+      # When the Vercel Git integration deploys this repository, these secrets are
+      # normally absent; skip instead of failing the pipeline after all gates passed.
+      - name: Vercel secrets not configured — Git integration handles deploys
+        if: env.HAS_VERCEL_SECRETS != 'true'
+        run: echo "::notice::VERCEL_TOKEN/VERCEL_ORG_ID/VERCEL_PROJECT_ID not set; skipping Actions-driven Vercel deploy."
       - name: Deploy to Vercel
+        if: env.HAS_VERCEL_SECRETS == 'true'
         uses: amondnet/vercel-action@v25
         with:
           vercel-token: ${{ secrets.VERCEL_TOKEN }}

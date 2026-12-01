@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { SaaSManagementService } from "../services/saas.service";
 import { BillingService } from "../services/billing.service";
 
@@ -12,12 +12,17 @@ describe("Phase 8: Multi-Tenant SaaS, Billing & Subscription Platform", () => {
   });
 
   it("manages tenant usage records and metering", () => {
+    // The seeded usage ledger is for the 2026-08 billing period; recording usage targets the
+    // current period, so pin the clock to that period (the test previously broke every month).
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-08-15T12:00:00Z"));
     const orgId = "org-police-01";
     const initialUsage = SaaSManagementService.getUsage(orgId);
     expect(initialUsage.length).toBeGreaterThan(0);
 
     const updated = SaaSManagementService.recordUsage(orgId, "SEARCHES", 50);
     expect(updated.quantity).toBeGreaterThanOrEqual(12500);
+    vi.useRealTimers();
   });
 
   it("provisions API keys with permissions and prefix masking", () => {

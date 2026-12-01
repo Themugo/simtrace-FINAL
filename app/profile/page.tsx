@@ -28,6 +28,13 @@ interface Subscription {
 
 interface Invoice {
   _id?: string;
+  // Commercial ledger (PostgreSQL) invoice fields returned by /api/commercial.
+  invoice_number?: string;
+  due_at?: string;
+  issued_at?: string;
+  currency?: string;
+  total_minor?: string | number;
+  amount_paid_minor?: string | number;
   description?: string;
   type?: string;
   method?: string;

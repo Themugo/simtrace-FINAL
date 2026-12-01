@@ -1,11 +1,24 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import request from "supertest";
+
+// Live-operations routes are restricted to persisted super_admin sessions.
+vi.mock("../db/index.js", async (importOriginal) => {
+  const { userModelStub } = await import("./helpers/persistedSessionAuth.js");
+  return { ...(await importOriginal<Record<string, unknown>>()), User: userModelStub };
+});
+vi.mock("../src/models/userSession.model.js", async () => {
+  const { userSessionStub } = await import("./helpers/persistedSessionAuth.js");
+  return { UserSession: userSessionStub };
+});
 import { createApp } from "../src/app.js";
+import { signSessionToken } from "./helpers/persistedSessionAuth.js";
 import { queueManager } from "../src/jobs/queues.js";
 import { createDeviceLocationEvent } from "../src/events/device.events.js";
 import { RedisService } from "../src/config/redis.js";
 
 const app = createApp();
+const superAdmin = `Bearer ${signSessionToken({ _id: "live-ops-super-admin", role: "super_admin" })}`;
+const operator = `Bearer ${signSessionToken({ _id: "live-ops-operator", role: "user" })}`;
 
 describe("Phase 3 Real-Time Infrastructure Tests", () => {
   it("Redis Service — should store and retrieve key-value data", async () => {
@@ -37,7 +50,7 @@ describe("Phase 3 Real-Time Infrastructure Tests", () => {
   });
 
   it("GET /api/live/status — should return active connections and system health", async () => {
-    const res = await request(app).get("/api/live/status");
+    const res = await request(app).get("/api/live/status").set("Authorization", superAdmin);
     expect(res.status).toBe(200);
     expect(res.body).toHaveProperty("success", true);
     expect(res.body.data).toHaveProperty("activeUsers");
@@ -45,16 +58,21 @@ describe("Phase 3 Real-Time Infrastructure Tests", () => {
   });
 
   it("GET /api/live/events — should return recent real-time event logs", async () => {
-    const res = await request(app).get("/api/live/events");
+    const res = await request(app).get("/api/live/events").set("Authorization", superAdmin);
     expect(res.status).toBe(200);
     expect(res.body).toHaveProperty("success", true);
     expect(res.body.data).toHaveProperty("events");
   });
 
   it("GET /api/live/connections — should return active socket connections breakdown", async () => {
-    const res = await request(app).get("/api/live/connections");
+    const res = await request(app).get("/api/live/connections").set("Authorization", superAdmin);
     expect(res.status).toBe(200);
     expect(res.body).toHaveProperty("success", true);
     expect(res.body.data).toHaveProperty("totalConnections");
+  });
+
+  it("GET /api/live/* — rejects anonymous and non-super-admin callers", async () => {
+    expect((await request(app).get("/api/live/status")).status).toBe(401);
+    expect((await request(app).get("/api/live/status").set("Authorization", operator)).status).toBe(403);
   });
 });

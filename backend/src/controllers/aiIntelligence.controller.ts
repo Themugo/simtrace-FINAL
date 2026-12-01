@@ -10,7 +10,7 @@ function actor(req: AuthenticatedRequest): AIActor {
 }
 
 export class AIIntelligenceController {
-  static async capabilities(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+  static async capabilities(_req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
     try { sendSuccess(res, { capabilities: AIIntelligenceService.catalog(), externalProviderProcessing: false }, "AI capability catalogue retrieved"); }
     catch (error) { next(error); }
   }

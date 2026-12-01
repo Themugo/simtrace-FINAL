@@ -40,7 +40,7 @@ const deliverySchema = new Schema({
 deliverySchema.index({ sourceParticipantId: 1, idempotencyKey: 1 }, { unique: true });
 deliverySchema.index({ status: 1, nextAttemptAt: 1, expiresAt: 1 });
 
-export const FederationMembership = mongoose.models.FederationMembership || mongoose.model("FederationMembership", membershipSchema);
-export const FederationSigningKey = mongoose.models.FederationSigningKey || mongoose.model("FederationSigningKey", signingKeySchema);
-export const FederationSearch = mongoose.models.FederationSearch || mongoose.model("FederationSearch", searchSchema);
-export const FederationDelivery = mongoose.models.FederationDelivery || mongoose.model("FederationDelivery", deliverySchema);
+export const FederationMembership: mongoose.Model<Record<string, any>> = mongoose.models.FederationMembership || mongoose.model("FederationMembership", membershipSchema);
+export const FederationSigningKey: mongoose.Model<Record<string, any>> = mongoose.models.FederationSigningKey || mongoose.model("FederationSigningKey", signingKeySchema);
+export const FederationSearch: mongoose.Model<Record<string, any>> = mongoose.models.FederationSearch || mongoose.model("FederationSearch", searchSchema);
+export const FederationDelivery: mongoose.Model<Record<string, any>> = mongoose.models.FederationDelivery || mongoose.model("FederationDelivery", deliverySchema);

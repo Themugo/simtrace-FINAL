@@ -10,4 +10,4 @@ const schema = new Schema<INotificationPreference>({
   quietHours: { enabled: { type: Boolean, default: false }, start: { type: String, default: "22:00" }, end: { type: String, default: "07:00" }, timezone: { type: String, default: "Africa/Nairobi" } },
   updatedAt: { type: Date, default: Date.now },
 }, { versionKey: false });
-export const NotificationPreference = mongoose.models.NotificationPreference || mongoose.model<INotificationPreference>("NotificationPreference", schema);
+export const NotificationPreference = (mongoose.models.NotificationPreference as mongoose.Model<INotificationPreference> | undefined) || mongoose.model<INotificationPreference>("NotificationPreference", schema);

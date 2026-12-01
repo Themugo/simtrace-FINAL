@@ -30,7 +30,7 @@ router.post("/metrics", authenticate, async (req: AuthRequest, res: Response, ne
     const metric = realTimeAnalyticsService.recordMetric(name, value, unit, deviceId, userId, metadata);
     res.json({ metric });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -97,7 +97,7 @@ router.post("/dashboards", authenticate, async (req: AuthRequest, res: Response,
     const dashboard = realTimeAnalyticsService.createDashboard(name, userId, widgets, layout, isPublic || false);
     res.json({ dashboard });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -193,7 +193,7 @@ router.post("/alert-rules", authenticate, async (req: AuthRequest, res: Response
     const rule = realTimeAnalyticsService.createAlertRule(userId, data.metricName, data.condition, data.threshold, data.severity, data.notificationChannels);
     res.json({ rule });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

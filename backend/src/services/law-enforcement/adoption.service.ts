@@ -36,7 +36,7 @@ export function verifySignedAdoptionArtifact(artifact: SignedAdoptionArtifact, p
   const approvals = p.approvals || [];
   const required = ["LEGAL_VERIFIER", "SECURITY_APPROVER", "PRODUCTION_AUTHORIZER"];
   const actors = new Set(approvals.map(a => a.actorId));
-  const roles = new Set(approvals.map(a => a.role));
+  const roles = new Set<string>(approvals.map(a => a.role));
   if (required.some(role => !roles.has(role)) || actors.size !== approvals.length || approvals.some(a => a.decision !== "APPROVE" || !a.actorId || !/^[a-f0-9]{64}$/.test(a.evidenceDigest))) throw new Error("Independent legal, security and production approvals are incomplete");
   const approvalKeyDirectory = process.env.GOVERNMENT_APPROVAL_KEYS_DIR;
   if (!approvalKeyDirectory) throw new Error("Independent government approval public-key directory is not provisioned");

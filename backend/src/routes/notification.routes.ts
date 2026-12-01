@@ -66,7 +66,7 @@ router.post("/push-tokens", route(async (req,res)=>{
     {$set:{userId:id,platform:input.platform,projectId:input.projectId,installationId:input.installationId,status:"active",lastSeenAt:new Date()}},
     {upsert:true,new:true,setDefaultsOnInsert:true,runValidators:true},
   ).select("platform projectId installationId status lastSeenAt").lean();
-  await AuditLog.create({userId:id,action:"push_token.registered",resource:"push_device_token",resourceId:String(token?._id),ipAddress:req.ip});
+  await AuditLog.create({userId:id,action:"push_token.registered",resource:"push_device_token",resourceId:String((token as any)?._id),ipAddress:req.ip});
   res.status(201).json({registered:true,token});
 }));
 router.post("/push-tokens/revoke", route(async (req,res)=>{

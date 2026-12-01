@@ -29,7 +29,7 @@ router.post("/triangulate", authenticate, async (req: Request, res: Response, ne
     const location = await triangulateFromCellTowers(data);
     res.json(location);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -80,7 +80,7 @@ router.post("/ping", authenticate, async (req: Request, res: Response, next: Nex
     const ping = await recordSatellitePing(data as any);
     res.status(201).json(ping);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

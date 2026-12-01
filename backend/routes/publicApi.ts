@@ -40,7 +40,7 @@ router.post("/keys", authenticate, async (req: AuthRequest, res: Response, next:
 
     res.status(201).json(apiKey);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

@@ -23,4 +23,4 @@ const userSessionSchema = new Schema<IUserSession>(
   }
 );
 
-export const UserSession = mongoose.models.UserSession || mongoose.model<IUserSession>("UserSession", userSessionSchema);
+export const UserSession = (mongoose.models.UserSession as mongoose.Model<IUserSession> | undefined) || mongoose.model<IUserSession>("UserSession", userSessionSchema);

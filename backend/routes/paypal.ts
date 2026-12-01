@@ -43,7 +43,7 @@ router.post("/orders", authenticate, async (req: AuthRequest, res: Response, nex
 
     res.status(201).json(order);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -88,7 +88,7 @@ router.post("/payments/:id/refund", authenticate, async (req: Request, res: Resp
 
     res.json(payment);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -124,7 +124,7 @@ router.post("/currency/convert", authenticate, async (req: Request, res: Respons
 
     res.json({ amount, fromCurrency, toCurrency, converted });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -143,7 +143,7 @@ router.post("/currency/rates", authenticate, requireAdmin, async (req: Request, 
 
     res.status(201).json(rate);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

@@ -51,7 +51,7 @@ router.post("/", authenticate, requireAdmin, async (req: AuthRequest, res: Respo
     const company = await createTelecomCompany({ ...data, createdBy: req.user!.id });
     res.status(201).json(company);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -125,7 +125,7 @@ router.post("/:companyId/api-keys", authenticate, async (req: Request, res: Resp
     const apiKey = await generateApiKey(String(companyId), data.permissions, data.expiresAt);
     res.json({ apiKey });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -148,7 +148,7 @@ router.post("/validate-api-key", async (req: Request, res: Response, next: NextF
     const result = await validateApiKey(data.apiKey);
     res.json(result);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -165,7 +165,7 @@ router.post("/:companyId/check-permission", authenticate, async (req: Request, r
     const result = await checkTelecomPermission(String(companyId), data.permission);
     res.json(result);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

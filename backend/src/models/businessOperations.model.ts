@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-const common = { timestamps: true, versionKey: false };
+const common = { timestamps: true, versionKey: false } as const;
 const customerSchema = new Schema({
   organizationId: { type: Schema.Types.ObjectId, ref: "InstitutionalPartner", required: true, index: true },
   branchId: { type: Schema.Types.ObjectId, ref: "InstitutionalBranch", default: null, index: true },
@@ -80,8 +80,8 @@ const stockMovementSchema = new Schema({
 stockMovementSchema.index({ organizationId: 1, idempotencyKey: 1 }, { unique: true });
 stockMovementSchema.index({ organizationId: 1, branchId: 1, createdAt: -1 });
 
-export const BusinessCustomer = mongoose.models.BusinessCustomer || mongoose.model("BusinessCustomer", customerSchema);
-export const BusinessTransaction = mongoose.models.BusinessTransaction || mongoose.model("BusinessTransaction", transactionSchema);
-export const BusinessQuotation = mongoose.models.BusinessQuotation || mongoose.model("BusinessQuotation", quotationSchema);
-export const BusinessInventoryItem = mongoose.models.BusinessInventoryItem || mongoose.model("BusinessInventoryItem", inventoryItemSchema);
-export const BusinessStockMovement = mongoose.models.BusinessStockMovement || mongoose.model("BusinessStockMovement", stockMovementSchema);
+export const BusinessCustomer: mongoose.Model<Record<string, any>> = mongoose.models.BusinessCustomer || mongoose.model("BusinessCustomer", customerSchema);
+export const BusinessTransaction: mongoose.Model<Record<string, any>> = mongoose.models.BusinessTransaction || mongoose.model("BusinessTransaction", transactionSchema);
+export const BusinessQuotation: mongoose.Model<Record<string, any>> = mongoose.models.BusinessQuotation || mongoose.model("BusinessQuotation", quotationSchema);
+export const BusinessInventoryItem: mongoose.Model<Record<string, any>> = mongoose.models.BusinessInventoryItem || mongoose.model("BusinessInventoryItem", inventoryItemSchema);
+export const BusinessStockMovement: mongoose.Model<Record<string, any>> = mongoose.models.BusinessStockMovement || mongoose.model("BusinessStockMovement", stockMovementSchema);

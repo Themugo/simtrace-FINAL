@@ -66,7 +66,7 @@ router.post("/", requireDeviceKeyForCapture, async (req: AuthRequest, res: Respo
     const capture = await captureSelfie({ ...data, createdBy: req.user?.id });
     res.status(201).json(capture);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -142,7 +142,7 @@ router.post("/reports", authenticate, async (req: AuthRequest, res: Response, ne
     const report = await reportThief({ ...data, createdBy: req.user!.id });
     res.status(201).json(report);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -166,7 +166,7 @@ router.post("/reports/:reportId/resolve", authenticate, requireRecordOwner({ mod
     const report = await resolveThiefReport(reportId as string, data.resolution, req.user!.id);
     res.json(report);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

@@ -59,7 +59,7 @@ router.post("/", authenticate, requireAdmin, async (req: AuthRequest, res: Respo
     const shop = await createRepairShop({ ...data, createdBy: req.user!.id });
     res.status(201).json(shop);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -148,7 +148,7 @@ router.post("/repairs", authenticate, async (req: AuthRequest, res: Response, ne
     const repair = await createRepairRecord({ ...data, createdBy: req.user!.id });
     res.status(201).json(repair);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -199,7 +199,7 @@ router.post("/repairs/:repairId/complete", authenticate, async (req: AuthRequest
     const repair = await completeRepairRecord(repairId as string, data, req.user!.id);
     res.json(repair);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -224,7 +224,7 @@ router.post("/:shopId/check-permission", authenticate, async (req: AuthRequest, 
     const result = await checkRepairShopPermission(shopId as string, data.permission);
     res.json(result);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -241,7 +241,7 @@ router.post("/repairs/:repairId/recovery-contribution", authenticate, async (req
     const repair = await reportRecoveryContribution(repairId as string, data, req.user!.id);
     res.json(repair);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

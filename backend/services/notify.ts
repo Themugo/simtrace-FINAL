@@ -136,7 +136,7 @@ export async function sendSMS(phone: string | undefined, text: string): Promise<
       body,
     });
 
-    const json = await res.json();
+    const json: any = await res.json();
 
     if (!res.ok) throw new Error(`SMS provider rejected the request (${res.status})`);
     const recipients = json?.SMSMessageData?.Recipients;

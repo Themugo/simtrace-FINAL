@@ -19,4 +19,4 @@ const schema = new Schema<INotificationOutbox>({
   nextAttemptAt: { type: Date, default: Date.now, index: true }, lockedAt: Date, lockToken: String, lastError: { type: String, maxlength: 500 }, processedAt: Date, createdAt: { type: Date, default: Date.now, index: true },
 }, { versionKey: false });
 schema.index({ status: 1, nextAttemptAt: 1, createdAt: 1 });
-export const NotificationOutbox = mongoose.models.NotificationOutbox || mongoose.model<INotificationOutbox>("NotificationOutbox", schema);
+export const NotificationOutbox = (mongoose.models.NotificationOutbox as mongoose.Model<INotificationOutbox> | undefined) || mongoose.model<INotificationOutbox>("NotificationOutbox", schema);

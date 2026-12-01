@@ -5,6 +5,8 @@ const validProductionEnv = {
   NODE_ENV: "production",
   PORT: "4000",
   MONGO_URI: "mongodb+srv://simtrace:example@cluster.example.mongodb.net/simtrace",
+  // Production also requires the PostgreSQL commercial ledger over TLS.
+  POSTGRES_URL: "postgresql://simtrace:example@db.example.com:5432/simtrace?sslmode=require",
   JWT_SECRET: "a-production-secret-that-is-at-least-32-characters-long",
   DEVICE_IDENTIFIER_HMAC_KEY: "a-separate-device-identifier-hmac-key-32-chars-minimum",
   FRONTEND_URL: "https://simtrace.example.com",
@@ -13,7 +15,9 @@ const validProductionEnv = {
 
 describe("environment validation", () => {
   it("requires an explicit MongoDB URI and strong JWT secret in production", () => {
-    expect(() => validateEnvironment({ NODE_ENV: "production" })).toThrow(/requires DATABASE_URL or MONGO_URI/);
+    expect(() => validateEnvironment({ NODE_ENV: "production" })).toThrow(/requires POSTGRES_URL/);
+    expect(() => validateEnvironment({ NODE_ENV: "production", POSTGRES_URL: validProductionEnv.POSTGRES_URL })).toThrow(/requires DATABASE_URL or MONGO_URI/);
+    expect(() => validateEnvironment({ ...validProductionEnv, POSTGRES_URL: "postgresql://u:p@db.example.com/simtrace" })).toThrow(/sslmode/);
     expect(() => validateEnvironment({
       ...validProductionEnv,
       JWT_SECRET: "too-short",

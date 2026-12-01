@@ -18,7 +18,7 @@ const consentSchema = new Schema({
   history: [{ state: String, actorId: Schema.Types.ObjectId, at: { type: Date, default: Date.now }, reason: String }]
 }, { timestamps: true, collection: "location_consents" });
 consentSchema.index({ deviceId: 1, recipientId: 1, status: 1 });
-export const LocationConsent = mongoose.models.LocationConsent || mongoose.model("LocationConsent", consentSchema);
+export const LocationConsent: mongoose.Model<Record<string, any>> = mongoose.models.LocationConsent || mongoose.model("LocationConsent", consentSchema);
 
 const sessionSchema = new Schema({
   deviceId: { type: Schema.Types.ObjectId, ref: "Device", required: true, index: true },
@@ -34,7 +34,7 @@ const sessionSchema = new Schema({
 sessionSchema.index({ ownerId: 1, deviceId: 1, status: 1 });
 sessionSchema.index({ deviceId: 1, ownerId: 1 }, { unique: true, partialFilterExpression: { status: "ACTIVE" } });
 sessionSchema.index({ ownerId: 1, idempotencyKey: 1 }, { unique: true });
-export const TrackingSession = mongoose.models.TrackingSession || mongoose.model("TrackingSession", sessionSchema);
+export const TrackingSession: mongoose.Model<Record<string, any>> = mongoose.models.TrackingSession || mongoose.model("TrackingSession", sessionSchema);
 
 const locationSchema = new Schema({
   deviceId: { type: Schema.Types.ObjectId, ref: "Device", required: true, index: true },
@@ -56,7 +56,7 @@ const locationSchema = new Schema({
 locationSchema.index({ deviceId: 1, capturedAt: -1 });
 locationSchema.index({ sessionId: 1, idempotencyKey: 1 }, { unique: true });
 // Retention is enforced by an explicit, auditable job so legal/recovery holds can be respected.
-export const LocationRecord = mongoose.models.LocationRecord || mongoose.model("LocationRecord", locationSchema);
+export const LocationRecord: mongoose.Model<Record<string, any>> = mongoose.models.LocationRecord || mongoose.model("LocationRecord", locationSchema);
 
 const eventSchema = new Schema({
   actorId: Schema.Types.ObjectId, deviceId: Schema.Types.ObjectId, action: { type: String, required: true },
@@ -64,4 +64,4 @@ const eventSchema = new Schema({
   metadata: { type: Schema.Types.Mixed, select: false }, createdAt: { type: Date, default: Date.now, index: true }
 }, { collection: "location_access_audits", versionKey: false });
 eventSchema.index({ deviceId: 1, createdAt: -1 });
-export const LocationAccessAudit = mongoose.models.LocationAccessAudit || mongoose.model("LocationAccessAudit", eventSchema);
+export const LocationAccessAudit: mongoose.Model<Record<string, any>> = mongoose.models.LocationAccessAudit || mongoose.model("LocationAccessAudit", eventSchema);

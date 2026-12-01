@@ -45,7 +45,7 @@ router.post("/rewards", authenticate, requireAdmin, async (req: Request, res: Re
 
     res.status(201).json(reward);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -92,7 +92,7 @@ router.post("/rewards/:id/claim", authenticate, async (req: AuthRequest, res: Re
 
     res.json(reward);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -111,7 +111,7 @@ router.post("/rewards/:id/pay", authenticate, requireAdmin, async (req: Request,
 
     res.json(reward);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

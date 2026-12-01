@@ -1,0 +1,7 @@
+{
+  "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE3oHCT+agzg2GICnLPLhVtFkARk7X/bOBlc4OpnNVY84ZOw9RA4TOh/jLJA1Bh5zeDQOZtD4zGLGxlOvBVS1UnA==",
+  "keyId": "5nJ9jZv8h3sCRMBGLFEVrq5vrjjlKhetn2oRl51ExBc",
+  "body": "{\"identifierType\":\"imei1\",\"value\":\"356938035643809\"}",
+  "canonical": "SIMTRACE-REQ-V1\nPOST\n/api/enrollment/consumer/identifiers\n3ad5de73-7e40-4f1c-9938-db21ad0be0e7\n5nJ9jZv8h3sCRMBGLFEVrq5vrjjlKhetn2oRl51ExBc\n1796107861725\nabcdefghijklmnopqrstuv\nuOXfRTo-wR8fDeDBpq0GmNL4EjF7OOzbB--uUleiIeI",
+  "pop": "SIMTRACE-POP-V1\n3ad5de73-7e40-4f1c-9938-db21ad0be0e7\ninstallation_registration\nchallenge-0123456789abcdef\n5nJ9jZv8h3sCRMBGLFEVrq5vrjjlKhetn2oRl51ExBc"
+}

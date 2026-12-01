@@ -39,7 +39,7 @@ const requiredDependencies = [
  * owning adapter and supplied by the authority runtime composition root.
  */
 export function assessAuthorityReadiness(input: AuthorityReadinessInput) {
-  const blockers = requiredDependencies
+  const blockers: Array<{ dependency: string; state: string; detailCode: string }> = requiredDependencies
     .filter((name) => input.dependencies[name].state !== "READY")
     .map((name) => ({
       dependency: name,

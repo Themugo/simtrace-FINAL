@@ -21,7 +21,6 @@ import { createWriteStream } from 'node:fs';
 import { mkdir, stat, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import PDFDocument from 'pdfkit';
-import { createHash } from 'node:crypto';
 import { RepairerReportArtifact } from '../models/repairerReport.model.js';
 
 const router = Router();

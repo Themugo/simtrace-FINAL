@@ -15,5 +15,5 @@ const usageSchema = new Schema({
 }, { versionKey: false });
 usageSchema.index({ userId: 1, day: 1 }, { unique: true });
 
-export const DeviceVerificationPolicy = mongoose.models.DeviceVerificationPolicy || mongoose.model("DeviceVerificationPolicy", policySchema);
-export const DeviceVerificationUsage = mongoose.models.DeviceVerificationUsage || mongoose.model("DeviceVerificationUsage", usageSchema);
+export const DeviceVerificationPolicy: mongoose.Model<Record<string, any>> = mongoose.models.DeviceVerificationPolicy || mongoose.model("DeviceVerificationPolicy", policySchema);
+export const DeviceVerificationUsage: mongoose.Model<Record<string, any>> = mongoose.models.DeviceVerificationUsage || mongoose.model("DeviceVerificationUsage", usageSchema);

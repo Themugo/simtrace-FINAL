@@ -45,7 +45,7 @@ router.post("/", authenticate, async (req: AuthRequest, res: Response, next: Nex
     const rolePermission = await createAdminRolePermission(data);
     res.status(201).json(rolePermission);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -84,7 +84,7 @@ router.patch("/:role/layer/:layer", authenticate, async (req: AuthRequest, res: 
     const rolePermission = await updateLayerPermissions(role as string, layer as string, data.permissions);
     res.json(rolePermission);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -100,7 +100,7 @@ router.patch("/:role/system-permissions", authenticate, async (req: AuthRequest,
     const rolePermission = await updateSystemPermissions(role as string, data.systemPermissions);
     res.json(rolePermission);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -134,7 +134,7 @@ router.post("/:role/check-permission", authenticate, async (req: AuthRequest, re
     const result = await checkAdminPermission(role as string, data.layer, data.permission);
     res.json(result);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -150,7 +150,7 @@ router.post("/:role/check-system-permission", authenticate, async (req: AuthRequ
     const result = await checkSystemPermission(role as string, data.permission);
     res.json(result);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

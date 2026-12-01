@@ -41,7 +41,7 @@ router.post("/", authenticate, async (req: AuthRequest, res: Response, next: Nex
     const lock = await lockDevice({ ...data, createdBy: req.user!.id });
     res.status(201).json(lock);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });
@@ -85,7 +85,7 @@ router.post("/:lockId/record-attempt", requireDeviceKeyForLock, async (req: Auth
     const lock = await recordUnlockAttempt(lockId as string, data.location);
     res.json(lock);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

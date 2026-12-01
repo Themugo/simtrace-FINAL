@@ -17,4 +17,4 @@ const notificationSchema = new Schema<INotification>({
 }, { timestamps: false });
 notificationSchema.index({ userId: 1, eventId: 1 }, { unique: true, partialFilterExpression: { eventId: { $type: "string" } } });
 notificationSchema.index({ userId: 1, read: 1, createdAt: -1 });
-export const NotificationModel = mongoose.models.Notification || mongoose.model<INotification>("Notification", notificationSchema);
+export const NotificationModel = (mongoose.models.Notification as mongoose.Model<INotification> | undefined) || mongoose.model<INotification>("Notification", notificationSchema);

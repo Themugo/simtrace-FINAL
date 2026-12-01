@@ -23,4 +23,4 @@ const anomalySchema = new Schema<IAnomaly>(
   }
 );
 
-export const AnomalyModel = mongoose.models.Anomaly || mongoose.model<IAnomaly>("Anomaly", anomalySchema);
+export const AnomalyModel = (mongoose.models.Anomaly as mongoose.Model<IAnomaly> | undefined) || mongoose.model<IAnomaly>("Anomaly", anomalySchema);

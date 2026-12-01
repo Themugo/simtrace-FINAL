@@ -150,7 +150,7 @@ export default function AdminAdsPage() {
               { label:"MRR (USD)",   value:`USD ${(revenue.monthlyRevUSD||0).toLocaleString()}`, color:"var(--sky)",     spark:null },
               { label:"Payments",    value:revenue.totalPayments || 0,                           color:"var(--violet)",  spark:null },
             ].map(({ label, value, color, spark }) => (
-              <div key={label} className="stat-card" style={{ "--accent":color }}>
+              <div key={label} className="stat-card" style={{ "--accent": color } as React.CSSProperties}>
                 <div style={{ fontSize:"0.7rem", color:"var(--muted)", fontWeight:600, textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:8 }}>{label}</div>
                 <div style={{ fontSize:"1.5rem", fontWeight:800, color, letterSpacing:"-0.02em" }}>{value}</div>
                 {spark && <Sparkline data={spark as number[]} color={color} />}

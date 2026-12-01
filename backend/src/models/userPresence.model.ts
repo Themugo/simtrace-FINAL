@@ -23,4 +23,4 @@ const userPresenceSchema = new Schema<IUserPresence>(
   }
 );
 
-export const UserPresence = mongoose.models.UserPresence || mongoose.model<IUserPresence>("UserPresence", userPresenceSchema);
+export const UserPresence = (mongoose.models.UserPresence as mongoose.Model<IUserPresence> | undefined) || mongoose.model<IUserPresence>("UserPresence", userPresenceSchema);

@@ -86,7 +86,7 @@ router.post("/sightings", authenticate, sightingLimiter, async (req: AuthRequest
 
     res.status(201).json({ id: sighting._id, message: "Sighting recorded. Thank you for helping the community." });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

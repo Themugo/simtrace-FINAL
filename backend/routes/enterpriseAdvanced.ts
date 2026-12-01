@@ -27,7 +27,7 @@ router.post("/tenants", authenticate, requireAdmin, async (req: Request & { user
     const tenant = multiTenantService.createTenant(data.name, data.slug, data.domain, data.plan || 'free');
     res.json({ tenant });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).issues });
     next(err);
   }
 });
@@ -101,7 +101,7 @@ router.post("/tenants/:tenantId/users", authenticate, requireAdmin, async (req: 
     const user = multiTenantService.addUserToTenant(data.userId, tenantId as string, data.email, data.role || 'user');
     res.json({ user });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).issues });
     next(err);
   }
 });
@@ -169,7 +169,7 @@ router.post("/sso/providers", authenticate, requireAdmin, async (req: Request & 
     const provider = ssoIntegrationService.registerProvider(data);
     res.json({ provider });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).issues });
     next(err);
   }
 });
@@ -240,7 +240,7 @@ router.post("/sso/oauth2/:providerId/url", async (req: Request, res: Response, n
     const url = ssoIntegrationService.generateOAuth2Url(providerId as string, data.redirectUri, data.state);
     res.json({ url });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).issues });
     next(err);
   }
 });
@@ -257,7 +257,7 @@ router.post("/sso/oauth2/:providerId/token", async (req: Request, res: Response,
     const tokens = await ssoIntegrationService.exchangeOAuth2Code(providerId as string, data.code, data.redirectUri);
     res.json({ tokens });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).issues });
     next(err);
   }
 });
@@ -286,7 +286,7 @@ router.post("/rbac/roles", authenticate, requireAdmin, async (req: Request & { u
     const role = rbacService.createRole(data.tenantId, data.name, data.description, data.permissions);
     res.json({ role });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).issues });
     next(err);
   }
 });
@@ -345,7 +345,7 @@ router.post("/rbac/assign", authenticate, requireAdmin, async (req: Request & { 
     const userRole = rbacService.assignRole(data.userId, data.tenantId, data.roleId, req.user!.id);
     res.json({ userRole });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).issues });
     next(err);
   }
 });
@@ -419,7 +419,7 @@ router.post("/rate-limits/rules", authenticate, requireAdmin, async (req: Reques
     );
     res.json({ rule });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).issues });
     next(err);
   }
 });
@@ -538,7 +538,7 @@ router.post("/reports", authenticate, async (req: Request & { user?: { id: strin
     );
     res.json({ report });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).issues });
     next(err);
   }
 });
@@ -621,7 +621,7 @@ router.post("/reports/templates", authenticate, async (req: Request & { user?: {
     const template = enterpriseReportingService.createTemplate(data.tenantId, data.name, data.description, data.layout);
     res.json({ template });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).issues });
     next(err);
   }
 });
@@ -687,7 +687,7 @@ router.post("/white-label/config", authenticate, async (req: Request & { user?: 
     );
     res.json({ config });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).issues });
     next(err);
   }
 });
@@ -744,7 +744,7 @@ router.post("/white-label/assets", authenticate, async (req: Request & { user?: 
     );
     res.json({ asset });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).issues });
     next(err);
   }
 });
@@ -785,7 +785,7 @@ router.post("/white-label/themes", authenticate, async (req: Request & { user?: 
     );
     res.json({ theme });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).issues });
     next(err);
   }
 });
@@ -860,7 +860,7 @@ router.post("/sla", authenticate, requireAdmin, async (req: Request & { user?: {
     );
     res.json({ sla });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).issues });
     next(err);
   }
 });
@@ -931,7 +931,7 @@ router.post("/sla/:slaId/metrics", authenticate, async (req: Request & { user?: 
     );
     res.json({ metric });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).issues });
     next(err);
   }
 });
@@ -974,7 +974,7 @@ router.post("/sla/:slaId/report", authenticate, async (req: Request & { user?: {
     const report = slaMonitoringService.generateSLAReport(slaId as string, data);
     res.json({ report });
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as unknown as Record<string, unknown>).issues });
     next(err);
   }
 });

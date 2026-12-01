@@ -79,7 +79,7 @@ export default function EvidencePage() {
       setUploadMessage("Uploading to private quarantine storage…");
       await new Promise<void>((resolve, reject) => {
         const xhr = new XMLHttpRequest(); xhr.open("PUT", intent.uploadUrl);
-        Object.entries(intent.requiredHeaders || { "Content-Type": uploadFile.type }).forEach(([key, value]) => xhr.setRequestHeader(key, value));
+        Object.entries(intent.requiredHeaders || { "Content-Type": uploadFile.type }).forEach(([key, value]) => xhr.setRequestHeader(key, String(value)));
         xhr.upload.onprogress = event => { if (event.lengthComputable) setUploadProgress(Math.round((event.loaded / event.total) * 100)); };
         xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(`Private storage upload failed (${xhr.status}).`));
         xhr.onerror = () => reject(new Error("Private storage upload failed because the storage endpoint could not be reached."));

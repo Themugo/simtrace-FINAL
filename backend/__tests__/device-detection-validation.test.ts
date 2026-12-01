@@ -45,8 +45,9 @@ describe("device detection submission validation", () => {
   });
 
   it("rejects partial and out-of-range coordinates", () => {
-    const partial = validateDetectionSubmission({ ...base, latitude: 1.2 });
-    const invalid = validateDetectionSubmission({ ...base, latitude: 91, longitude: 37 });
+    const now = new Date("2026-11-30T10:01:00.000Z");
+    const partial = validateDetectionSubmission({ ...base, latitude: 1.2 }, scanner, now);
+    const invalid = validateDetectionSubmission({ ...base, latitude: 91, longitude: 37 }, scanner, now);
     expect(partial).toMatchObject({ ok: false, code: "INCOMPLETE_COORDINATES" });
     expect(invalid).toMatchObject({ ok: false, code: "INVALID_COORDINATES" });
   });
@@ -54,7 +55,7 @@ describe("device detection submission validation", () => {
   it("accepts valid coordinates and bounded signal metadata", () => {
     const result = validateDetectionSubmission({
       ...base, latitude: -1.2864, longitude: 36.8172, horizontalAccuracyM: 18, rssiDbm: -72, rangingDistanceM: 4.2,
-    });
+    }, scanner, new Date("2026-11-30T10:01:00.000Z"));
     expect(result.ok).toBe(true);
   });
 });

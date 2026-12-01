@@ -46,7 +46,7 @@ router.post('/unlock/:userId', authenticate, requireAdmin, async (req: AuthReque
     res.json({ message: 'Account unlocked successfully' });
   } catch (err) {
     if (err instanceof Error && err.name === 'ZodError') {
-      return res.status(400).json({ error: (err as any).errors });
+      return res.status(400).json({ error: (err as any).issues });
     }
     next(err);
   }
@@ -89,7 +89,7 @@ router.post('/reset/:userId', authenticate, requireAdmin, async (req: AuthReques
     res.json({ message: 'Login attempts reset successfully' });
   } catch (err) {
     if (err instanceof Error && err.name === 'ZodError') {
-      return res.status(400).json({ error: (err as any).errors });
+      return res.status(400).json({ error: (err as any).issues });
     }
     next(err);
   }

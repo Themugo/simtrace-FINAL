@@ -28,7 +28,8 @@ vi.mock('../../lib/auth', () => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mockPathname.mockReturnValue('/');
+  // The home page renders its own header; Nav is shown on inner routes.
+  mockPathname.mockReturnValue('/pricing');
   globalThis.fetch = vi.fn().mockResolvedValue({ json: () => ({ count: 0 }) });
   Object.defineProperty(window, 'scrollY', { value: 0, writable: true });
   const storage: Record<string, string> = {};
@@ -43,30 +44,26 @@ beforeEach(() => {
 });
 
 describe('Nav', () => {
-  it('renders logo and brand name', () => {
+  // Updated to the approved six-workspace navigation (brand lock-up and grouped menus);
+  // the previous assertions targeted a retired header ("SIM"/"TRACE", flat IMEI/Pricing links).
+  it('renders the SIMTRACE brand lock-up linking home', () => {
     render(<Nav />);
-    expect(screen.getByText('SIM')).toBeInTheDocument();
-    expect(screen.getByText('TRACE')).toBeInTheDocument();
+    const home = screen.getAllByRole('link').find((a) => a.getAttribute('href') === '/')!;
+    expect(home).toBeDefined();
+    expect(home.textContent).toMatch(/SIMTRACE/);
+    expect(home.textContent).toMatch(/CONNECT · PROTECT · RECOVER/);
   });
 
-  it('shows login and register links when no user', () => {
+  it('shows login and get-started links when no user', () => {
     render(<Nav />);
-    expect(screen.getByText('Log in')).toBeInTheDocument();
-    expect(screen.getByText('Get Started')).toBeInTheDocument();
+    expect(screen.getByText('Log in').closest('a')?.getAttribute('href')).toBe('/login');
+    expect(screen.getByText('Get Started').closest('a')?.getAttribute('href')).toBe('/register');
   });
 
-  it('shows nav links for public routes', () => {
+  it('shows the grouped public navigation', () => {
     render(<Nav />);
-    expect(screen.getByText('IMEI Check')).toBeInTheDocument();
-    expect(screen.getByText('Community')).toBeInTheDocument();
-    expect(screen.getByText('Pricing')).toBeInTheDocument();
-  });
-
-  it('applies active style to current path', () => {
-    mockPathname.mockReturnValue('/pricing');
-    render(<Nav />);
-    const pricingLinks = screen.getAllByText('Pricing');
-    const desktopLink = pricingLinks[0].closest('a')!;
-    expect(desktopLink.style.color).toBe('var(--sky)');
+    for (const label of ['Security', 'Devices', 'Recovery', 'Business']) {
+      expect(screen.getByText(label)).toBeInTheDocument();
+    }
   });
 });

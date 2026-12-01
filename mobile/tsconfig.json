@@ -17,6 +17,7 @@
       "@components/*": ["components/*"],
       "@screens/*": ["screens/*"],
       "@navigation/*": ["navigation/*"],
+      "@store": ["store"],
       "@store/*": ["store/*"],
       "@utils/*": ["utils/*"],
       "@types/*": ["types/*"],

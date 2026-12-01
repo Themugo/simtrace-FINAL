@@ -251,14 +251,14 @@ const auditSchema = new Schema({
 }, { versionKey: false });
 auditSchema.index({ partnerId: 1, occurredAt: -1 });
 
-export const InstitutionalPartner = mongoose.models.InstitutionalPartner || mongoose.model("InstitutionalPartner", partnerSchema);
-export const InstitutionalMember = mongoose.models.InstitutionalMember || mongoose.model("InstitutionalMember", institutionalMemberSchema);
-export const InstitutionalAgreement = mongoose.models.InstitutionalAgreement || mongoose.model("InstitutionalAgreement", agreementSchema);
-export const InstitutionalScopeGrant = mongoose.models.InstitutionalScopeGrant || mongoose.model("InstitutionalScopeGrant", scopeGrantSchema);
-export const InstitutionalAuthorization = mongoose.models.InstitutionalAuthorization || mongoose.model("InstitutionalAuthorization", authorizationSchema);
-export const InstitutionalLegalAuthority = mongoose.models.InstitutionalLegalAuthority || mongoose.model("InstitutionalLegalAuthority", legalAuthoritySchema);
-export const InstitutionalAccessRequest = mongoose.models.InstitutionalAccessRequest || mongoose.model("InstitutionalAccessRequest", accessRequestSchema);
-export const TelecomProviderIntegration = mongoose.models.TelecomProviderIntegration || mongoose.model("TelecomProviderIntegration", providerSchema);
-export const InstitutionalEvidence = mongoose.models.InstitutionalEvidence || mongoose.model("InstitutionalEvidence", institutionalEvidenceSchema);
-export const InstitutionalComplianceCase = mongoose.models.InstitutionalComplianceCase || mongoose.model("InstitutionalComplianceCase", complianceCaseSchema);
-export const InstitutionalAuditEvent = mongoose.models.InstitutionalAuditEvent || mongoose.model("InstitutionalAuditEvent", auditSchema);
+export const InstitutionalPartner: mongoose.Model<Record<string, any>> = mongoose.models.InstitutionalPartner || mongoose.model("InstitutionalPartner", partnerSchema);
+export const InstitutionalMember: mongoose.Model<Record<string, any>> = mongoose.models.InstitutionalMember || mongoose.model("InstitutionalMember", institutionalMemberSchema);
+export const InstitutionalAgreement: mongoose.Model<Record<string, any>> = mongoose.models.InstitutionalAgreement || mongoose.model("InstitutionalAgreement", agreementSchema);
+export const InstitutionalScopeGrant: mongoose.Model<Record<string, any>> = mongoose.models.InstitutionalScopeGrant || mongoose.model("InstitutionalScopeGrant", scopeGrantSchema);
+export const InstitutionalAuthorization: mongoose.Model<Record<string, any>> = mongoose.models.InstitutionalAuthorization || mongoose.model("InstitutionalAuthorization", authorizationSchema);
+export const InstitutionalLegalAuthority: mongoose.Model<Record<string, any>> = mongoose.models.InstitutionalLegalAuthority || mongoose.model("InstitutionalLegalAuthority", legalAuthoritySchema);
+export const InstitutionalAccessRequest: mongoose.Model<Record<string, any>> = mongoose.models.InstitutionalAccessRequest || mongoose.model("InstitutionalAccessRequest", accessRequestSchema);
+export const TelecomProviderIntegration: mongoose.Model<Record<string, any>> = mongoose.models.TelecomProviderIntegration || mongoose.model("TelecomProviderIntegration", providerSchema);
+export const InstitutionalEvidence: mongoose.Model<Record<string, any>> = mongoose.models.InstitutionalEvidence || mongoose.model("InstitutionalEvidence", institutionalEvidenceSchema);
+export const InstitutionalComplianceCase: mongoose.Model<Record<string, any>> = mongoose.models.InstitutionalComplianceCase || mongoose.model("InstitutionalComplianceCase", complianceCaseSchema);
+export const InstitutionalAuditEvent: mongoose.Model<Record<string, any>> = mongoose.models.InstitutionalAuditEvent || mongoose.model("InstitutionalAuditEvent", auditSchema);

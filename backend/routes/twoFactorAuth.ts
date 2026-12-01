@@ -64,7 +64,7 @@ router.post('/enable', authenticate, async (req: AuthRequest, res: Response, nex
     res.json({ message: '2FA enabled successfully' });
   } catch (err) {
     if (err instanceof Error && err.name === 'ZodError') {
-      return res.status(400).json({ error: (err as any).errors });
+      return res.status(400).json({ error: (err as any).issues });
     }
     next(err);
   }
@@ -90,7 +90,7 @@ router.post('/disable', authenticate, async (req: AuthRequest, res: Response, ne
     res.json({ message: '2FA disabled successfully' });
   } catch (err) {
     if (err instanceof Error && err.name === 'ZodError') {
-      return res.status(400).json({ error: (err as any).errors });
+      return res.status(400).json({ error: (err as any).issues });
     }
     next(err);
   }
@@ -114,7 +114,7 @@ router.post('/verify', authenticate, async (req: AuthRequest, res: Response, nex
     }
   } catch (err) {
     if (err instanceof Error && err.name === 'ZodError') {
-      return res.status(400).json({ error: (err as any).errors });
+      return res.status(400).json({ error: (err as any).issues });
     }
     next(err);
   }
@@ -151,7 +151,7 @@ router.post('/regenerate-backup-codes', authenticate, async (req: AuthRequest, r
     res.json({ backupCodes: newCodes });
   } catch (err) {
     if (err instanceof Error && err.name === 'ZodError') {
-      return res.status(400).json({ error: (err as any).errors });
+      return res.status(400).json({ error: (err as any).issues });
     }
     next(err);
   }

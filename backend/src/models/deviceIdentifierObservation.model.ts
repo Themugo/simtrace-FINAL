@@ -19,4 +19,4 @@ const schema = new Schema({
 }, { timestamps: true, versionKey: false });
 schema.index({ organizationId: 1, idempotencyKey: 1 }, { unique: true, partialFilterExpression: { organizationId: { $exists: true } } });
 schema.index({ identifierHash: 1, identifierType: 1, createdAt: -1 });
-export const DeviceIdentifierObservation = mongoose.models.DeviceIdentifierObservation || mongoose.model('DeviceIdentifierObservation', schema);
+export const DeviceIdentifierObservation: mongoose.Model<Record<string, any>> = mongoose.models.DeviceIdentifierObservation || mongoose.model('DeviceIdentifierObservation', schema);

@@ -101,7 +101,7 @@ router.post("/instances", authenticate, async (req: AuthRequest, res: Response, 
 
     res.status(201).json(instance);
   } catch (err) {
-    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).errors });
+    if (err instanceof Error && err.name === "ZodError") return res.status(400).json({ error: (err as any).issues });
     next(err);
   }
 });

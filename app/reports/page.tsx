@@ -80,7 +80,7 @@ export default function ReportsPage() {
           ["Investigating", counts.investigating,  "var(--amber)"  ],
           ["Recovered",     counts.recovered,      "var(--emerald)"],
         ] as const).map(([l,v,c]) => (
-          <div key={l} className="stat-card" style={{ "--accent":c, textAlign:"center", cursor:"pointer" }}
+          <div key={l} className="stat-card" style={{ "--accent": c, textAlign:"center", cursor:"pointer" } as React.CSSProperties}
             onClick={() => { setFilter(l.toLowerCase()); setPage(1); }}>
             <div style={{ fontSize:"2rem", fontWeight:900, color:c }}>{v}</div>
             <div className="text-muted" style={{ fontSize:"0.82rem" }}>{l}</div>
