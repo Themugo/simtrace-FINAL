@@ -67,16 +67,11 @@ export default function LawEnforcementPage() {
           <h1 style={{ marginBottom: "0.15rem" }}>Law Enforcement Portal</h1>
           <p className="text-muted">Verified access to SimTrace device intelligence for investigations</p>
         </div>
-        <div style={{ marginLeft: "auto", display: "flex", gap: "0.5rem", alignItems: "center" }}>
-          <a href="/law-enforcement-compliance" className="btn-ghost" style={{ padding: "6px 14px", fontSize: "0.82rem", border: "1px solid var(--border)", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
-            ⚖️ Data Residency & Compliance Monitor
-          </a>
-          {isPartner && (
-            <span style={{ background: "rgba(52,211,153,0.1)", color: "var(--emerald)", padding: "4px 14px", borderRadius: 20, fontSize: "0.75rem", fontWeight: 700 }}>
-              ✓ VERIFIED PARTNER
-            </span>
-          )}
-        </div>
+        {isPartner && (
+          <span style={{ marginLeft: "auto", background: "rgba(52,211,153,0.1)", color: "var(--emerald)", padding: "4px 14px", borderRadius: 20, fontSize: "0.75rem", fontWeight: 700 }}>
+            ✓ VERIFIED PARTNER
+          </span>
+        )}
       </div>
 
       {/* Not approved yet */}

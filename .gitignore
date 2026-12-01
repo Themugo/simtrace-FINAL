@@ -5,12 +5,7 @@ node_modules/
 .env
 .env.local
 .env.production
-.env.development
-.env.staging
 .env.*.local
-
-# credentials
-USER_CREDENTIALS.md
 
 # logs
 logs/

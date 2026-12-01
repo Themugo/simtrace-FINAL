@@ -1,81 +1,148 @@
 "use client";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { api } from "../../../lib/api";
+import { useAuth } from "../../../lib/auth";
 
-import React, { useState } from "react";
-import { Users, Shield, Lock, Search, UserPlus, CheckCircle, AlertCircle } from "lucide-react";
+interface User {
+  _id: string;
+  name?: string;
+  email: string;
+  phone?: string;
+  role: string;
+  subscription?: {
+    plan: string;
+  };
+  deviceCount?: number;
+  createdAt: string;
+}
+
+interface SparklineProps {
+  data?: number[];
+  color?: string;
+  height?: number;
+  fill?: boolean;
+}
+
+function Sparkline({ data = [], color = "var(--sky)", height = 48, fill = true }: SparklineProps) {
+  if (!data.length) return null;
+  const max = Math.max(...data, 1);
+  const pts = data.map((v, i) => {
+    const x = (i / Math.max(data.length - 1, 1)) * 200;
+    const y = height - (v / max) * (height - 6) + 3;
+    return `${x},${y}`;
+  }).join(" ");
+  return (
+    <svg viewBox={`0 0 200 ${height}`} style={{ width:"100%", height, display:"block" }} preserveAspectRatio="none">
+      {fill && <polyline points={`0,${height} ${pts} 200,${height}`} fill={color} fillOpacity="0.12" stroke="none"/>}
+      <polyline points={pts} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+  );
+}
+
+const PLAN_COLOR: Record<string, string> = { free:"var(--muted)", pro:"var(--sky)", business:"var(--violet)", enterprise:"var(--amber)" };
 
 export default function AdminUsersPage() {
-  const [users, setUsers] = useState([
-    { id: "u1", name: "Inspector Jane Doe", email: "j.doe@police.gov.ke", role: "investigator", org: "National Police Service", status: "Active" },
-    { id: "u2", name: "Agent Alex Smith", email: "a.smith@telecom.co.ke", role: "telecom_admin", org: "Safaricom Intelligence", status: "Active" },
-    { id: "u3", name: "Supervisor John Tan", email: "j.tan@simtrace.io", role: "admin", org: "SimTrace Enterprise HQ", status: "Active" },
-  ]);
+  const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
+  const [users,   setUsers]   = useState<User[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search,  setSearch]  = useState("");
 
-  const [search, setSearch] = useState("");
+  useEffect(() => {
+    if (!authLoading && (!user || user.role !== "admin")) { router.push("/login"); return; }
+    if (user?.role === "admin") load();
+  }, [user, authLoading]);
+
+  async function load() {
+    try {
+      const data = await api.get("/api/admin/users");
+      setUsers(data);
+    } catch { /* silent */ }
+    finally { setLoading(false); }
+  }
+
+  async function setRole(id: string, role: string) {
+    await api.patch(`/api/admin/users/${id}/role`, { role });
+    setUsers(u => u.map(x => x._id === id ? { ...x, role } : x));
+  }
+
+  const ROLE_COLOR: Record<string, string> = { admin: "var(--rose)", telecom: "var(--sky)", law_enforcement: "var(--amber)", user: "var(--muted)" };
+
+  function exportCSV() {
+    const header = "Name,Email,Phone,Role,Plan,Devices,Joined";
+    const rows   = filtered.map(u => [
+      u.name, u.email, u.phone||"", u.role,
+      u.subscription?.plan||"free", u.deviceCount||0,
+      new Date(u.createdAt).toLocaleDateString()
+    ].join(","));
+    const blob = new Blob([header+"\n"+rows.join("\n")], { type:"text/csv" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = `simtrace-users-${Date.now()}.csv`; a.click();
+  }
+
+  const filtered = users.filter(u =>
+    !search || u.name?.toLowerCase().includes(search.toLowerCase()) || u.email?.toLowerCase().includes(search.toLowerCase())
+  );
+
+  if (authLoading || loading) return <p className="text-muted">Loading…</p>;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 p-6">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-slate-800 gap-4">
+    <div>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.25rem", flexWrap: "wrap", gap: "0.75rem" }}>
         <div>
-          <div className="flex items-center gap-2">
-            <Users className="w-6 h-6 text-blue-400" />
-            <h1 className="text-2xl font-bold tracking-tight text-white">Governance & Access Control Desk</h1>
+          <h1 style={{ marginBottom: "0.15rem" }}>User Management</h1>
+          <p className="text-muted">{users.length} registered users</p>
+        </div>
+        <div style={{ display:"flex", gap:"0.5rem", alignItems:"center" }}>
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search name or email…" style={{ maxWidth: 260 }} />
+          <button onClick={exportCSV} className="btn-ghost" style={{ fontSize:"0.82rem", padding:"5px 14px", whiteSpace:"nowrap" }}>
+            ↓ CSV ({filtered.length})
+          </button>
+        </div>
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+        {filtered.length === 0 && <p className="text-muted">No users found.</p>}
+        {filtered.map(u => (
+          <div key={u._id} className="card" style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
+            <div style={{ width: 36, height: 36, borderRadius: "50%", background: "linear-gradient(135deg,var(--sky),var(--indigo))", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: "0.9rem", color: "#fff", flexShrink: 0 }}>
+              {u.name?.[0]?.toUpperCase() || "?"}
+            </div>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontWeight: 600 }}>{u.name}</div>
+              <div style={{ fontSize: "0.8rem", color: "var(--muted)" }}>{u.email}</div>
+              {u.phone && <div style={{ fontSize: "0.72rem", color: "var(--dim)" }}>{u.phone}</div>}
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+              <span style={{ fontSize: "0.72rem", background: ROLE_COLOR[u.role] + "22", color: ROLE_COLOR[u.role], padding: "2px 10px", borderRadius: 20, fontWeight: 700, textTransform: "capitalize" }}>
+                {u.role?.replace(/_/g, " ")}
+              </span>
+              {u.subscription && (
+                <span style={{ fontSize: "0.72rem", background: PLAN_COLOR[u.subscription.plan] + "22", color: PLAN_COLOR[u.subscription.plan], padding: "2px 10px", borderRadius: 20, fontWeight: 700 }}>
+                  {u.subscription.plan}
+                </span>
+              )}
+              {u.deviceCount != null && (
+                <span style={{ fontSize: "0.72rem", color: "var(--dim)" }}>📱 {u.deviceCount} devices</span>
+              )}
+              <div style={{ fontSize: "0.72rem", color: "var(--muted)" }}>{new Date(u.createdAt).toLocaleDateString()}</div>
+
+              {u.role !== "admin" && (
+                <select
+                  value={u.role}
+                  onChange={e => setRole(u._id, e.target.value)}
+                  style={{ fontSize: "0.75rem", padding: "3px 8px", width: "auto", background: "var(--bg)", border: "1px solid var(--border2)", color: "var(--text2)", borderRadius: 6 }}
+                >
+                  <option value="user">user</option>
+                  <option value="telecom">telecom</option>
+                  <option value="law_enforcement">law_enforcement</option>
+                  <option value="admin">admin</option>
+                </select>
+              )}
+            </div>
           </div>
-          <p className="text-sm text-slate-400 mt-1">Organization data isolation, investigator permissions, and role management</p>
-        </div>
-        <button className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-semibold transition">
-          <UserPlus className="w-4 h-4" /> Provision New User
-        </button>
-      </div>
-
-      {/* Filter and Search */}
-      <div className="flex items-center justify-between my-6">
-        <div className="relative w-80">
-          <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Search by name, email, or agency..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-slate-900 border border-slate-800 rounded-lg pl-9 pr-4 py-2 text-sm text-slate-200 focus:outline-none focus:border-blue-500"
-          />
-        </div>
-        <div className="text-xs text-slate-400 font-mono">Total Users: {users.length}</div>
-      </div>
-
-      {/* Users Table */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
-        <table className="w-full text-left text-xs">
-          <thead className="bg-slate-950 text-slate-400 border-b border-slate-800 uppercase tracking-wider font-semibold">
-            <tr>
-              <th className="py-3.5 px-4">User</th>
-              <th className="py-3.5 px-4">Role</th>
-              <th className="py-3.5 px-4">Organization Isolation</th>
-              <th className="py-3.5 px-4">Status</th>
-              <th className="py-3.5 px-4 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-800">
-            {users.map((u) => (
-              <tr key={u.id} className="hover:bg-slate-800/50 transition">
-                <td className="py-3.5 px-4">
-                  <div className="font-semibold text-slate-200">{u.name}</div>
-                  <div className="text-slate-400">{u.email}</div>
-                </td>
-                <td className="py-3.5 px-4 font-mono text-blue-400 font-semibold">{u.role}</td>
-                <td className="py-3.5 px-4 text-slate-300">{u.org}</td>
-                <td className="py-3.5 px-4">
-                  <span className="inline-flex items-center gap-1.5 text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full font-semibold">
-                    <CheckCircle className="w-3 h-3" /> {u.status}
-                  </span>
-                </td>
-                <td className="py-3.5 px-4 text-right">
-                  <button className="text-slate-400 hover:text-white font-semibold transition">Edit Role</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        ))}
       </div>
     </div>
   );

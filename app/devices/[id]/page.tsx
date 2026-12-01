@@ -6,7 +6,6 @@ import Link from "next/link";
 import { api } from "../../../lib/api";
 import { useAuth } from "../../../lib/auth";
 import { useToast } from "../../../components/ToastProvider";
-import HardwareHealthSection from "../../../components/HardwareHealthSection";
 
 const LiveMap = dynamic(() => import("../../../components/LiveMap"), { ssr: false });
 
@@ -142,7 +141,7 @@ export default function DeviceDetailPage() {
   );
   if (!device) return null;
 
-  const tabs = ["overview","hardware","map","pings","reports"];
+  const tabs = ["overview","map","pings","reports"];
 
   return (
     <div style={{ maxWidth:900, margin:"0 auto" }}>
@@ -197,86 +196,76 @@ export default function DeviceDetailPage() {
 
       {/* Overview tab */}
       {tab === "overview" && (
-        <div style={{ display:"flex", flexDirection:"column", gap:"1.25rem" }}>
-          <div style={{ display:"grid", gridTemplateColumns:"200px 1fr", gap:"1.25rem", alignItems:"start" }}>
-            {/* Risk gauge */}
-            <div className="card" style={{ textAlign:"center" }}>
-              <div style={{ fontSize:"0.72rem", color:"var(--muted)", marginBottom:"0.75rem", textTransform:"uppercase", letterSpacing:"0.08em" }}>Risk Score</div>
-              <RiskGauge score={device.riskScore || 0} />
-              <div style={{ marginTop:"1rem", display:"flex", flexDirection:"column", gap:"0.4rem" }}>
-                {[
-                  ["Status",    device.status,                    STATUS_COLOR[device.status]],
-                  ["Make",      device.make || "—",               "var(--text2)"],
-                  ["Model",     device.model || "—",              "var(--text2)"],
-                  ["Serial",    device.serialNumber || "—",       "var(--dim)"],
-                ].map(([k,v,c]) => (
-                  <div key={k} style={{ display:"flex", justifyContent:"space-between", fontSize:"0.78rem" }}>
-                    <span style={{ color:"var(--muted)" }}>{k}</span>
-                    <span style={{ color:c, fontWeight:500 }}>{v}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Recent activity */}
-            <div style={{ display:"flex", flexDirection:"column", gap:"0.85rem" }}>
-              {/* Last ping */}
-              {device.lastPings?.[0] && (
-                <div className="card">
-                  <div style={{ fontSize:"0.72rem", color:"var(--muted)", marginBottom:"0.5rem", textTransform:"uppercase", letterSpacing:"0.06em" }}>Last Known Location</div>
-                  <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:"0.5rem" }}>
-                    {[
-                      ["Coordinates", `${device.lastPings[0].lat?.toFixed(5)}, ${device.lastPings[0].lng?.toFixed(5)}`],
-                      ["Carrier",     device.lastPings[0].networkOp || "—"],
-                      ["Time",        new Date(device.lastPings[0].ts).toLocaleString("en-KE")],
-                    ].map(([k,v]) => (
-                      <div key={k} style={{ background:"var(--bg)", borderRadius:7, padding:"0.5rem 0.75rem" }}>
-                        <div style={{ fontSize:"0.68rem", color:"var(--muted)", marginBottom:2 }}>{k}</div>
-                        <div style={{ fontSize:"0.82rem", color:"var(--text2)", fontFamily: k==="Coordinates"?"var(--mono)":"inherit" }}>{v}</div>
-                      </div>
-                    ))}
-                  </div>
+        <div style={{ display:"grid", gridTemplateColumns:"200px 1fr", gap:"1.25rem", alignItems:"start" }}>
+          {/* Risk gauge */}
+          <div className="card" style={{ textAlign:"center" }}>
+            <div style={{ fontSize:"0.72rem", color:"var(--muted)", marginBottom:"0.75rem", textTransform:"uppercase", letterSpacing:"0.08em" }}>Risk Score</div>
+            <RiskGauge score={device.riskScore || 0} />
+            <div style={{ marginTop:"1rem", display:"flex", flexDirection:"column", gap:"0.4rem" }}>
+              {[
+                ["Status",    device.status,                    STATUS_COLOR[device.status]],
+                ["Make",      device.make || "—",               "var(--text2)"],
+                ["Model",     device.model || "—",              "var(--text2)"],
+                ["Serial",    device.serialNumber || "—",       "var(--dim)"],
+              ].map(([k,v,c]) => (
+                <div key={k} style={{ display:"flex", justifyContent:"space-between", fontSize:"0.78rem" }}>
+                  <span style={{ color:"var(--muted)" }}>{k}</span>
+                  <span style={{ color:c, fontWeight:500 }}>{v}</span>
                 </div>
-              )}
-
-              {/* Fingerprint */}
-              {device.fingerprint && Object.keys(device.fingerprint).some(k => device.fingerprint![k]) && (
-                <div className="card">
-                  <div style={{ fontSize:"0.72rem", color:"var(--muted)", marginBottom:"0.75rem", textTransform:"uppercase", letterSpacing:"0.06em" }}>Device Fingerprint</div>
-                  <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"0.4rem" }}>
-                    {Object.entries(device.fingerprint).filter(([,v])=>v).map(([k,v]) => (
-                      <div key={k} style={{ background:"var(--bg)", borderRadius:7, padding:"0.45rem 0.75rem" }}>
-                        <div style={{ fontSize:"0.65rem", color:"var(--muted)", textTransform:"capitalize" }}>{k.replace(/([A-Z])/g," $1")}</div>
-                        <div style={{ fontSize:"0.78rem", color:"var(--text2)", fontFamily:"var(--mono)", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{String(v)}</div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Alerts summary */}
-              <div className="card" style={{ display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-                <div>
-                  <div style={{ fontSize:"0.72rem", color:"var(--muted)", marginBottom:4, textTransform:"uppercase", letterSpacing:"0.06em" }}>Open Alerts</div>
-                  <div style={{ fontSize:"1.6rem", fontWeight:800, color:"var(--rose)" }}>
-                    {device.reports?.length || 0}
-                  </div>
-                </div>
-                <Link href={`/alerts?imei=${device.imei}`} style={{ color:"var(--sky)", fontSize:"0.85rem" }}>
-                  View alerts →
-                </Link>
-              </div>
+              ))}
             </div>
           </div>
 
-          {/* Hardware Health Visualizer */}
-          <HardwareHealthSection fingerprint={device.fingerprint} make={device.make} model={device.model} />
-        </div>
-      )}
+          {/* Recent activity */}
+          <div style={{ display:"flex", flexDirection:"column", gap:"0.85rem" }}>
+            {/* Last ping */}
+            {device.lastPings?.[0] && (
+              <div className="card">
+                <div style={{ fontSize:"0.72rem", color:"var(--muted)", marginBottom:"0.5rem", textTransform:"uppercase", letterSpacing:"0.06em" }}>Last Known Location</div>
+                <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:"0.5rem" }}>
+                  {[
+                    ["Coordinates", `${device.lastPings[0].lat?.toFixed(5)}, ${device.lastPings[0].lng?.toFixed(5)}`],
+                    ["Carrier",     device.lastPings[0].networkOp || "—"],
+                    ["Time",        new Date(device.lastPings[0].ts).toLocaleString("en-KE")],
+                  ].map(([k,v]) => (
+                    <div key={k} style={{ background:"var(--bg)", borderRadius:7, padding:"0.5rem 0.75rem" }}>
+                      <div style={{ fontSize:"0.68rem", color:"var(--muted)", marginBottom:2 }}>{k}</div>
+                      <div style={{ fontSize:"0.82rem", color:"var(--text2)", fontFamily: k==="Coordinates"?"var(--mono)":"inherit" }}>{v}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
-      {/* Dedicated Hardware tab */}
-      {tab === "hardware" && (
-        <HardwareHealthSection fingerprint={device.fingerprint} make={device.make} model={device.model} />
+            {/* Fingerprint */}
+            {device.fingerprint && Object.keys(device.fingerprint).some(k => device.fingerprint![k]) && (
+              <div className="card">
+                <div style={{ fontSize:"0.72rem", color:"var(--muted)", marginBottom:"0.75rem", textTransform:"uppercase", letterSpacing:"0.06em" }}>Device Fingerprint</div>
+                <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"0.4rem" }}>
+                  {Object.entries(device.fingerprint).filter(([,v])=>v).map(([k,v]) => (
+                    <div key={k} style={{ background:"var(--bg)", borderRadius:7, padding:"0.45rem 0.75rem" }}>
+                      <div style={{ fontSize:"0.65rem", color:"var(--muted)", textTransform:"capitalize" }}>{k.replace(/([A-Z])/g," $1")}</div>
+                      <div style={{ fontSize:"0.78rem", color:"var(--text2)", fontFamily:"var(--mono)", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{v}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Alerts summary */}
+            <div className="card" style={{ display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+              <div>
+                <div style={{ fontSize:"0.72rem", color:"var(--muted)", marginBottom:4, textTransform:"uppercase", letterSpacing:"0.06em" }}>Open Alerts</div>
+                <div style={{ fontSize:"1.6rem", fontWeight:800, color:"var(--rose)" }}>
+                  {device.reports?.length || 0}
+                </div>
+              </div>
+              <Link href={`/alerts?imei=${device.imei}`} style={{ color:"var(--sky)", fontSize:"0.85rem" }}>
+                View alerts →
+              </Link>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Map tab */}

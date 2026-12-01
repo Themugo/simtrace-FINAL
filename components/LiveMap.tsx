@@ -125,8 +125,8 @@ export default function LiveMap({ token, deviceImeis = [], showAll = false, styl
     };
   }, [token, showAll, deviceImeis.join(",")]);
 
-  const markerList: [string, Position][] = Object.entries(positions).filter((entry): entry is [string, Position] => Boolean(entry[1] && entry[1].lat && entry[1].lng));
-  const stolenList: [string, Position][] = markerList.filter(([, p]) => p.status === "stolen" || p.status === "blacklisted");
+  const markerList = Object.entries(positions).filter(([, p]) => p.lat && p.lng);
+  const stolenList = markerList.filter(([, p]) => p.status === "stolen" || p.status === "blacklisted");
 
   return (
     <div style={{ position: "relative" }}>

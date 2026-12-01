@@ -19,8 +19,8 @@ interface Plan {
 
 const PLANS: Plan[] = [
   {
-    id: "free", name: "Free", priceKES: 0, priceUSD: 0, deviceLimit: 1, extraDeviceKES: 260,
-    features: ["1 free device included", "$2/mo per additional device", "5 IMEI checks/day", "3 AI reports/month", "Email alerts", "Community support"],
+    id: "free", name: "Free", priceKES: 0, priceUSD: 0, deviceLimit: 2, extraDeviceKES: 150,
+    features: ["2 devices included", "5 IMEI checks/day", "3 AI reports/month", "Email alerts", "Community support"],
     cta: "Current plan", color: "var(--muted)",
   },
   {
@@ -307,7 +307,7 @@ export default function PricingPage() {
         <div className="badge badge-info" style={{ marginBottom: "0.75rem" }}>Transparent pricing · No hidden fees</div>
         <h1 style={{ fontSize: "clamp(1.8rem,4vw,2.5rem)", marginBottom: "0.5rem" }}>Simple, honest pricing</h1>
         <p style={{ color: "var(--muted)", maxWidth: 480, margin: "0 auto" }}>
-          Every user gets 1 device free. Additional devices incur a $2 / KES 260 monthly fee set by the System Admin.
+          Start free with 2 devices. Upgrade when you need more. Cancel anytime with no penalties.
         </p>
       </div>
 
@@ -318,15 +318,15 @@ export default function PricingPage() {
 
       {/* Extra device callout */}
       <div className="card" style={{ marginBottom: "1.5rem" }}>
-        <h2 style={{ marginBottom: "0.5rem" }}>Need extra devices on Free plan?</h2>
+        <h2 style={{ marginBottom: "0.5rem" }}>Need extra devices on Free?</h2>
         <p style={{ color: "var(--muted)", fontSize: "0.88rem", marginBottom: "1rem" }}>
-          1 device is 100% free per user account. System Admin introduces a fee of $2 (KES 260)/month for each additional registered device slot.
+          Free plan includes 2 devices. Add extra slots without upgrading your plan.
         </p>
         <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
           {[
-            ["1st Device (Free)", "1 device slot included", "var(--emerald)"],
-            ["Additional Device Fee", "$2.00 / KES 260 per month", "var(--amber)"],
-            ["Pro Plan Upgrade", "KES 799/mo · 10 devices", "var(--sky)"]
+            ["Free (included)", "2 devices", "var(--muted)"],
+            ["Extra device", "KES 150/mo each", "var(--amber)"],
+            ["Pro plan", "KES 799/mo · 10 devices", "var(--sky)"]
           ].map(([t,v,c]) => (
             <div key={t} style={{ background: "var(--surface)", borderRadius: 9, padding: "0.65rem 1.1rem", border: "1px solid var(--border)" }}>
               <div style={{ fontSize: "0.72rem", color: "var(--muted)", marginBottom: 2 }}>{t}</div>

@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "../../../lib/api";
 import { useAuth } from "../../../lib/auth";
-import { Modal } from "../../../components/ui/Modal";
 
 interface Device {
   _id: string;
@@ -34,41 +33,6 @@ export default function AdminDevicesPage() {
   const [filter,  setFilter]  = useState("all");
   const [stats,   setStats]   = useState<DeviceStats>({});
 
-  // System Admin Device Fee State
-  const [extraDeviceFeeUSD, setExtraDeviceFeeUSD] = useState("2.00");
-  const [extraDeviceFeeKES, setExtraDeviceFeeKES] = useState("260");
-  const [feeSuccessMsg, setFeeSuccessMsg] = useState("");
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-
-  const handleUpdateFee = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      const usd = parseFloat(extraDeviceFeeUSD) || 2.0;
-      const kes = parseFloat(extraDeviceFeeKES) || 260;
-      await api.post('/api/admin/config/device-fee', {
-        additionalDeviceMonthlyFeeUSD: usd,
-        additionalDeviceMonthlyFeeKES: kes,
-      });
-      setFeeSuccessMsg(`System Admin Fee updated successfully! Additional device fee set to $${usd.toFixed(2)} USD (KES ${kes}) per month.`);
-      setTimeout(() => setFeeSuccessMsg(""), 4000);
-    } catch (err: any) {
-      alert(err?.message || "Failed to update device fee configuration");
-    }
-  };
-
-  const handleDeleteFee = async () => {
-    try {
-      await api.del('/api/admin/config/device-fee');
-      setExtraDeviceFeeUSD("0.00");
-      setExtraDeviceFeeKES("0");
-      setFeeSuccessMsg("Device fee configuration deleted successfully.");
-      setIsDeleteModalOpen(false);
-      setTimeout(() => setFeeSuccessMsg(""), 4000);
-    } catch (err: any) {
-      alert(err?.message || "Failed to delete device fee configuration");
-    }
-  };
-
   useEffect(() => {
     if (!authLoading && (!user || user.role !== "admin")) { router.push("/login"); return; }
     if (user?.role === "admin") load();
@@ -77,19 +41,12 @@ export default function AdminDevicesPage() {
   async function load() {
     setLoading(true);
     try {
-      const [devs, st, feeConfig] = await Promise.all([
-        api.myDevices().catch(() => []),
-        api.deviceStats().catch(() => ({})),
-        api.get('/api/admin/config/device-fee').catch(() => null),
+      const [devs, st] = await Promise.all([
+        api.myDevices(),
+        api.deviceStats(),
       ]);
       setDevices(devs);
       setStats(st);
-      if (feeConfig?.additionalDeviceMonthlyFeeUSD !== undefined) {
-        setExtraDeviceFeeUSD(String(feeConfig.additionalDeviceMonthlyFeeUSD));
-      }
-      if (feeConfig?.additionalDeviceMonthlyFeeKES !== undefined) {
-        setExtraDeviceFeeKES(String(feeConfig.additionalDeviceMonthlyFeeKES));
-      }
     } catch { /* silent */ }
     finally { setLoading(false); }
   }
@@ -118,144 +75,6 @@ export default function AdminDevicesPage() {
 
   return (
     <div>
-      {/* System Admin Device Quota & Additional Fee Configuration */}
-      <div id="device-fee-config" className="card" style={{ marginBottom: "1.5rem", borderColor: "var(--sky)44", background: "linear-gradient(135deg, rgba(14,165,233,0.05), rgba(99,102,241,0.05))" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.85rem", flexWrap: "wrap", gap: "0.5rem" }}>
-          <div>
-            <h2 style={{ fontSize: "1.05rem", fontWeight: 700, margin: 0, display: "flex", alignItems: "center", gap: 8 }}>
-              ⚙️ System Admin Device Quota & Fee Control
-            </h2>
-            <p className="text-muted" style={{ fontSize: "0.8rem", marginTop: 2 }}>
-              Rule: Every user gets <strong>1 free device slot</strong>. Additional devices require a monthly fee set by System Admin.
-            </p>
-          </div>
-          <span style={{ background: "var(--emerald)22", color: "var(--emerald)", padding: "3px 10px", borderRadius: 20, fontSize: "0.72rem", fontWeight: 700, border: "1px solid var(--emerald)44" }}>
-            POLICY ACTIVE: 1 FREE DEVICE PER USER
-          </span>
-        </div>
-
-        <form onSubmit={handleUpdateFee} style={{ display: "flex", alignItems: "flex-end", gap: "1rem", flexWrap: "wrap" }}>
-          <div style={{ flex: 1, minWidth: 160 }}>
-            <label htmlFor="device-fee-input" className="label" style={{ fontSize: "0.78rem" }}>Additional Device Monthly Fee (USD)</label>
-            <div style={{ position: "relative" }}>
-              <span style={{ position: "absolute", left: 10, top: 8, color: "var(--dim)" }}>$</span>
-              <input
-                id="device-fee-input"
-                name="deviceFeeUSD"
-                type="number"
-                step="0.5"
-                min="0"
-                value={extraDeviceFeeUSD}
-                onChange={(e) => {
-                  setExtraDeviceFeeUSD(e.target.value);
-                  const usd = parseFloat(e.target.value) || 0;
-                  setExtraDeviceFeeKES(Math.round(usd * 130).toString());
-                }}
-                style={{ paddingLeft: 24, fontSize: "0.88rem" }}
-                placeholder="2.00"
-                required
-              />
-            </div>
-          </div>
-
-          <div style={{ flex: 1, minWidth: 160 }}>
-            <label htmlFor="device-fee-kes-input" className="label" style={{ fontSize: "0.78rem" }}>Equivalent Fee (KES)</label>
-            <input
-              id="device-fee-kes-input"
-              name="deviceFeeKES"
-              type="number"
-              value={extraDeviceFeeKES}
-              onChange={(e) => setExtraDeviceFeeKES(e.target.value)}
-              style={{ fontSize: "0.88rem" }}
-              required
-            />
-          </div>
-
-          <div style={{ display: "flex", gap: "0.5rem" }}>
-            <button type="submit" className="btn-primary" style={{ padding: "8px 18px", fontSize: "0.85rem" }}>
-              Save Fee Config
-            </button>
-            <button
-              id="delete-device-fee-btn"
-              type="button"
-              onClick={() => setIsDeleteModalOpen(true)}
-              style={{
-                padding: "8px 16px",
-                fontSize: "0.85rem",
-                background: "rgba(239, 68, 68, 0.15)",
-                color: "var(--rose)",
-                border: "1px solid rgba(239, 68, 68, 0.3)",
-                borderRadius: "6px",
-                fontWeight: 600,
-                cursor: "pointer",
-              }}
-            >
-              Delete
-            </button>
-          </div>
-        </form>
-
-        {feeSuccessMsg && (
-          <div style={{ marginTop: "0.75rem", padding: "0.5rem 0.85rem", background: "var(--emerald)22", border: "1px solid var(--emerald)44", color: "var(--emerald)", borderRadius: 8, fontSize: "0.8rem", fontWeight: 600 }}>
-            ✓ {feeSuccessMsg}
-          </div>
-        )}
-      </div>
-
-      {/* Delete Fee Confirmation Modal */}
-      <Modal
-        isOpen={isDeleteModalOpen}
-        onClose={() => setIsDeleteModalOpen(false)}
-        title="Confirm Deletion of Device Fee Configuration"
-        description="This action will delete the current additional device fee configuration."
-        size="md"
-        footer={
-          <div style={{ display: "flex", gap: "0.5rem", justifyContent: "flex-end" }}>
-            <button
-              type="button"
-              onClick={() => setIsDeleteModalOpen(false)}
-              style={{
-                padding: "8px 16px",
-                fontSize: "0.85rem",
-                background: "rgba(148, 163, 184, 0.15)",
-                color: "var(--text2, #94a3b8)",
-                border: "1px solid rgba(148, 163, 184, 0.3)",
-                borderRadius: "8px",
-                fontWeight: 600,
-                cursor: "pointer",
-              }}
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={handleDeleteFee}
-              style={{
-                padding: "8px 16px",
-                fontSize: "0.85rem",
-                background: "#ef4444",
-                color: "#ffffff",
-                border: "none",
-                borderRadius: "8px",
-                fontWeight: 600,
-                cursor: "pointer",
-              }}
-            >
-              Confirm Delete
-            </button>
-          </div>
-        }
-      >
-        <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-          <p style={{ fontSize: "0.85rem", color: "#e2e8f0" }}>
-            Are you sure you want to delete the additional device monthly fee configuration?
-          </p>
-          <div style={{ padding: "0.75rem", background: "rgba(239, 68, 68, 0.12)", border: "1px solid rgba(239, 68, 68, 0.3)", borderRadius: "8px", color: "#f87171", fontSize: "0.8rem" }}>
-            ⚠️ <strong>Warning:</strong> Deleting this configuration will reset the additional device monthly fee to <strong>$0.00 (KES 0)</strong> per month across the platform.
-          </div>
-        </div>
-      </Modal>
-
       {/* Header */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.25rem", flexWrap: "wrap", gap: "0.75rem" }}>
         <div>

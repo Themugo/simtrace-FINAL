@@ -39,8 +39,6 @@ export const api = {
   login: (body: any) => request('/api/auth/login', { method: 'POST', body: JSON.stringify(body) }),
   me: () => request('/api/auth/me'),
   resendVerification: () => request('/api/auth/resend-verification', { method: 'POST' }),
-  sendSmsOtp: (phone: string, channel: string = 'sms') => request('/api/auth/verify/send', { method: 'POST', body: JSON.stringify({ destination: phone, channel }) }),
-  verifySmsOtp: (phone: string, code: string, channel: string = 'sms') => request('/api/auth/verify/confirm', { method: 'POST', body: JSON.stringify({ destination: phone, code, channel }) }),
 
   // IMEI
   imeiLookup: (imei: string) => request(`/api/imei/${imei}`),

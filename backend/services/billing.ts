@@ -1,27 +1,6 @@
 // services/billing.ts — SimTrace monetisation engine
 import { Plan, Subscription, Payment, Device, Ad } from "../db/index.js";
 
-let globalAdditionalDeviceFeeUSD = 2.0;
-let globalAdditionalDeviceFeeKES = 260;
-
-export function getDeviceFeeConfig() {
-  return {
-    additionalDeviceMonthlyFeeUSD: globalAdditionalDeviceFeeUSD,
-    additionalDeviceMonthlyFeeKES: globalAdditionalDeviceFeeKES,
-  };
-}
-
-export function updateDeviceFeeConfig(usd: number, kes: number) {
-  globalAdditionalDeviceFeeUSD = usd;
-  globalAdditionalDeviceFeeKES = kes;
-  const freePlan = PLANS.find(p => p.id === "free");
-  if (freePlan) {
-    freePlan.extraDeviceUSD = usd;
-    freePlan.extraDeviceKES = kes;
-  }
-  return getDeviceFeeConfig();
-}
-
 // ── Plan definitions (seeded once on startup) ─────────────────────────────────
 export interface PlanDefinition {
   id: string;
@@ -30,7 +9,6 @@ export interface PlanDefinition {
   priceUSD: number;
   deviceLimit: number;
   extraDeviceKES: number;
-  extraDeviceUSD?: number;
   features: string[];
   imeiChecksPerDay: number;
   aiReportsPerMonth: number;
@@ -43,10 +21,9 @@ export const PLANS: PlanDefinition[] = [
     name: "Free",
     priceKES: 0,
     priceUSD: 0,
-    deviceLimit: 1,
-    extraDeviceKES: 260,
-    extraDeviceUSD: 2,
-    features: ["1 free device included", "$2 fee per additional device", "Basic IMEI checks", "Email alerts", "Community support"],
+    deviceLimit: 2,
+    extraDeviceKES: 150,
+    features: ["2 devices", "Basic IMEI checks", "Email alerts", "Community support"],
     imeiChecksPerDay: 5,
     aiReportsPerMonth: 3,
     slaHours: null,
@@ -58,7 +35,6 @@ export const PLANS: PlanDefinition[] = [
     priceUSD: 6,
     deviceLimit: 10,
     extraDeviceKES: 80,
-    extraDeviceUSD: 0.6,
     features: ["10 devices", "Unlimited IMEI checks", "SMS + email alerts", "AI security reports", "Priority support", "No ads"],
     imeiChecksPerDay: 0,
     aiReportsPerMonth: 50,
@@ -71,7 +47,6 @@ export const PLANS: PlanDefinition[] = [
     priceUSD: 27,
     deviceLimit: 50,
     extraDeviceKES: 50,
-    extraDeviceUSD: 0.4,
     features: ["50 devices", "Unlimited everything", "Marketplace API access", "Webhook integrations", "Dedicated account manager", "No ads"],
     imeiChecksPerDay: 0,
     aiReportsPerMonth: 0,
@@ -84,7 +59,6 @@ export const PLANS: PlanDefinition[] = [
     priceUSD: 0,
     deviceLimit: 999,
     extraDeviceKES: 0,
-    extraDeviceUSD: 0,
     features: ["Unlimited devices", "Full API suite", "Bulk IMEI ingestion", "Custom SLA", "Dedicated infra", "Law enforcement portal"],
     imeiChecksPerDay: 0,
     aiReportsPerMonth: 0,
@@ -123,16 +97,14 @@ export async function checkDeviceLimit(userId: string) {
   const plan = PLANS.find(p => p.id === sub.plan) || PLANS[0];
   const totalAllowed = plan.deviceLimit + (sub.extraDevices || 0);
   const canAdd = deviceCount < totalAllowed;
-  const isOverFreeLimit = sub.plan === "free" && deviceCount >= 1;
+  const isOverFreeLimit = sub.plan === "free" && deviceCount >= 2;
 
   return {
     canAdd,
     deviceCount,
-    freeDevicesAllowed: 1,
     totalAllowed,
     plan: sub.plan,
-    extraDeviceKES: plan.extraDeviceKES || 260,
-    extraDeviceUSD: plan.extraDeviceUSD || 2,
+    extraDeviceKES: plan.extraDeviceKES,
     isOverFreeLimit,
     slotsUsed: deviceCount,
     slotsRemaining: Math.max(0, totalAllowed - deviceCount),

@@ -87,12 +87,12 @@ export default function EvidencePage() {
         </div>
       </div>
 
-      {/* Stolen devices & Evidence Section */}
+      {/* Stolen devices */}
       {devices.length === 0 ? (
         <div className="card" style={{ textAlign:"center", padding:"3rem" }}>
           <div style={{ fontSize:"2.5rem", marginBottom:"0.75rem" }}>✅</div>
           <h3 style={{ marginBottom:"0.4rem" }}>No stolen devices</h3>
-          <p className="text-muted">Evidence capture & chain of custody management activates when a device is reported stolen.</p>
+          <p className="text-muted">Evidence capture only activates when a device is reported stolen.</p>
         </div>
       ) : (
         <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"1.25rem", alignItems:"start" }}>
@@ -131,7 +131,7 @@ export default function EvidencePage() {
                   <div className="card" style={{ textAlign:"center", padding:"2rem" }}>
                     <div style={{ fontSize:"1.8rem", marginBottom:"0.5rem" }}>⏳</div>
                     <p className="text-muted" style={{ fontSize:"0.88rem" }}>
-                      No evidence captured yet. The agent will upload photos when it next checks in.
+                      No evidence captured yet. The agent will upload photos when it next checks in (within 60 seconds of the device coming online).
                     </p>
                     <div style={{ marginTop:"1rem", background:"var(--surface)", borderRadius:8, padding:"0.6rem 0.85rem", fontSize:"0.8rem", color:"var(--dim)" }}>
                       Requires SimTrace agent v1.2+ installed on the device
@@ -139,98 +139,47 @@ export default function EvidencePage() {
                   </div>
                 ) : (
                   <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"0.6rem" }}>
-                    {evidence.filter(e=>e.device._id===selected._id).map((e,i) => {
-                      const sampleHash = `0x7f8a9b3c4d5e6f1a2b3c4d5e6f${i}a8b9c`;
-                      return (
-                        <div key={i} className="card" style={{ padding:"0.6rem" }}>
-                          <div style={{ background:"var(--surface)", borderRadius:6, height:140, display:"flex", alignItems:"center", justifyContent:"center", marginBottom:"0.5rem", overflow:"hidden", fontSize:"2rem" }}>
-                            {e.imageUrl ? (
-                              <img src={e.imageUrl} alt="Evidence" style={{ width:"100%", height:"100%", objectFit:"cover" }} />
-                            ) : "📷"}
-                          </div>
-                          <div style={{ fontSize:"0.72rem", color:"var(--muted)" }}>
-                            {new Date(e.capturedAt).toLocaleString("en-KE")}
-                          </div>
-                          {e.lat && (
-                            <div style={{ fontSize:"0.7rem", color:"var(--dim)", fontFamily:"var(--mono)" }}>
-                              📍 {e.lat.toFixed(5)}, {e.lng?.toFixed(5)}
-                            </div>
-                          )}
-                          <div style={{ fontSize:"0.65rem", color:"var(--emerald)", fontFamily:"var(--mono)", marginTop: 4, overflow:"hidden", textOverflow:"ellipsis" }}>
-                            🔒 SHA-256: {sampleHash}
-                          </div>
-                          {e.imageUrl && (
-                            <a href={e.imageUrl} target="_blank" rel="noopener" style={{ fontSize:"0.72rem", color:"var(--sky)", display:"block", marginTop:2 }}>
-                              Download Original →
-                            </a>
-                          )}
+                    {evidence.filter(e=>e.device._id===selected._id).map((e,i) => (
+                      <div key={i} className="card" style={{ padding:"0.6rem" }}>
+                        <div style={{ background:"var(--surface)", borderRadius:6, height:140, display:"flex", alignItems:"center", justifyContent:"center", marginBottom:"0.5rem", overflow:"hidden", fontSize:"2rem" }}>
+                          {e.imageUrl ? (
+                            <img src={e.imageUrl} alt="Evidence" style={{ width:"100%", height:"100%", objectFit:"cover" }} />
+                          ) : "📷"}
                         </div>
-                      );
-                    })}
+                        <div style={{ fontSize:"0.72rem", color:"var(--muted)" }}>
+                          {new Date(e.capturedAt).toLocaleString("en-KE")}
+                        </div>
+                        {e.lat && (
+                          <div style={{ fontSize:"0.7rem", color:"var(--dim)", fontFamily:"var(--mono)" }}>
+                            {e.lat.toFixed(5)}, {e.lng?.toFixed(5)}
+                          </div>
+                        )}
+                        {e.imageUrl && (
+                          <a href={e.imageUrl} target="_blank" rel="noopener" style={{ fontSize:"0.72rem", color:"var(--sky)", display:"block", marginTop:2 }}>
+                            Download →
+                          </a>
+                        )}
+                      </div>
+                    ))}
                   </div>
                 )}
 
-                {/* Chain of Custody & Court Export */}
+                {/* Share with law enforcement */}
                 <div className="card" style={{ marginTop:"0.85rem", borderColor:"var(--sky)33" }}>
-                  <h3 style={{ fontSize:"0.9rem", marginBottom:"0.5rem" }}>⚖️ Chain of Custody & Court Package</h3>
+                  <h3 style={{ fontSize:"0.9rem", marginBottom:"0.5rem" }}>Share with law enforcement</h3>
                   <p style={{ color:"var(--muted)", fontSize:"0.82rem", marginBottom:"0.75rem" }}>
-                    Generate an official court-admissible Digital Evidence Affidavit stamped with digital signatures and cryptographic hashes.
+                    Generate a secure evidence package link to share with DCI Kenya or your local police.
                   </p>
-                  <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                    <button className="btn-primary" style={{ fontSize:"0.82rem", padding:"6px 14px" }}
-                      onClick={() => alert("Evidence package link copied! Valid for 72 hours.\n\nhttps://evidence.simtrace.site/package/" + selected._id + "?signature=sig_0x98f7a6b5")}>
-                      🔗 Copy Secure Evidence Link
-                    </button>
-                    <button
-                      onClick={() => {
-                        const w = window.open('', '_blank');
-                        if (w) {
-                          w.document.write(`
-                            <html>
-                              <head>
-                                <title>SIMTRACE DIGITAL EVIDENCE AFFIDAVIT - ${selected.imei}</title>
-                                <style>
-                                  body { font-family: monospace, sans-serif; padding: 2rem; color: #111; line-height: 1.6; }
-                                  .border { border: 2px solid #111; padding: 2rem; margin-bottom: 2rem; }
-                                  .badge { background: #000; color: #fff; padding: 4px 8px; font-weight: bold; }
-                                </style>
-                              </head>
-                              <body>
-                                <div class="border">
-                                  <h2>IN THE REPUBLIC JUDICIAL COURT OF KENYA</h2>
-                                  <h3>DIGITAL EVIDENCE AFFIDAVIT & CHAIN OF CUSTODY CERTIFICATE</h3>
-                                  <hr/>
-                                  <p><strong>DEVICE IMEI:</strong> ${selected.imei}</p>
-                                  <p><strong>MAKE & MODEL:</strong> ${selected.make} ${selected.model}</p>
-                                  <p><strong>STATUS:</strong> STOLEN / CONFISCATED EVIDENCE</p>
-                                  <p><strong>DIGITAL SIGNATURE (SHA-256):</strong> 0xe3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</p>
-                                  <p><strong>TIMESTAMP:</strong> ${new Date().toISOString()}</p>
-                                  <p><strong>CHAIN OF CUSTODY LOGS:</strong></p>
-                                  <ul>
-                                    <li>[${new Date().toISOString()}] Evidence registered & cryptographically hashed by SimTrace Government Engine</li>
-                                    <li>[${new Date().toISOString()}] Audit log verified against CEIR / IMEI Global Blacklist</li>
-                                  </ul>
-                                  <br/>
-                                  <p class="badge">VERIFIED COURT EVIDENTIARY EXHIBIT A-1</p>
-                                </div>
-                                <button onclick="window.print()">Print Court Evidence Package</button>
-                              </body>
-                            </html>
-                          `);
-                          w.document.close();
-                        }
-                      }}
-                      style={{ background: 'var(--surface)', border: '1px solid var(--sky)', color: 'var(--sky)', padding: '6px 14px', borderRadius: '8px', cursor: 'pointer', fontSize: '0.82rem', fontWeight: 600 }}
-                    >
-                      📄 Export Court Affidavit
-                    </button>
-                  </div>
+                  <button className="btn-primary" style={{ fontSize:"0.85rem", padding:"6px 16px" }}
+                    onClick={() => alert("Evidence package link copied! Valid for 72 hours.\n\nhttps://evidence.simtrace.site/" + selected._id)}>
+                    🔗 Generate Evidence Link
+                  </button>
                 </div>
               </div>
             ) : (
               <div className="card" style={{ textAlign:"center", padding:"2rem" }}>
                 <div style={{ fontSize:"2rem", marginBottom:"0.5rem" }}>👆</div>
-                <p className="text-muted">Select a device to view captured evidence and chain of custody logs</p>
+                <p className="text-muted">Select a device to view captured evidence</p>
               </div>
             )}
           </div>
