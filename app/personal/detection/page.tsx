@@ -1,2 +1,0 @@
-import FederationWorkspace from '../../../components/federation/FederationWorkspace';
-export default function Page(){return <FederationWorkspace title="My Detection Centre" description="Manage your own federation identity, participating resources, signing-key public credentials, authorized searches and delivery acknowledgements. New searches remain pending until authorization and participant discovery are implemented." endpoint="/api/federation/participants/me" mode="owner"/>}

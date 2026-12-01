@@ -24,6 +24,11 @@ services:
       # re-hash migration, or existing device lookups will stop matching.
       - key: DEVICE_IDENTIFIER_HMAC_KEY
         generateValue: true
+      # Recovery network beacon key-encryption key. It must be a Render Secret File, never an
+      # env var: in the dashboard add Secret File "recovery_beacon_kek" containing 64 hex chars
+      # (openssl rand -hex 32). Without it the recovery network stays disabled (fail closed).
+      - key: RECOVERY_BEACON_KEK_FILE
+        value: /etc/secrets/recovery_beacon_kek
       - key: JWT_SECRET
         generateValue: true
       - key: FRONTEND_URL

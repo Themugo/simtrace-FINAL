@@ -96,6 +96,7 @@ export default function DashboardScreen(){
               <Action title="AI Centre" onPress={()=>navigation.navigate("AIIntelligence")}/>
               <Action title="Billing" onPress={()=>navigation.navigate("Billing")}/>
               <Action title="Notifications" onPress={()=>navigation.navigate("Notifications")}/>
+              <Action title="Recovery network" onPress={()=>navigation.navigate("RecoveryNetwork")}/>
               <Action title={pushEnabled?"Push enabled":"Enable notifications"} onPress={enablePush}/>
             </View>
           </View>

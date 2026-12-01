@@ -38,6 +38,7 @@ const PersonalFamilyPage = lazyPage(() => import('../app/guardian/page'));
 const PersonalLocationPage = lazyPage(() => import('../app/location/page'));
 const PersonalActivityPage = lazyPage(() => import('../app/alerts/page'));
 const PersonalSecurityPage = lazyPage(() => import('../app/profile/page'));
+const OwnerRecoveryCentrePage = lazyPage(() => import('../app/personal/recovery/page'));
 const PoliceDashboard = lazyPage(() => import('../app/police/dashboard/page'));
 const LawEnforcementPage = lazyPage(() => import('../app/law-enforcement/page'));
 const LawEnforcementCasesPage = lazyPage(() => import('../app/law-enforcement/cases/page'));
@@ -193,6 +194,9 @@ function PageRouter() {
     PageComponent = PersonalLocationPage;
   } else if (cleanPath === '/personal/activity') {
     PageComponent = PersonalActivityPage;
+  } else if (cleanPath === '/personal/recovery' || cleanPath === '/personal/detection') {
+    // Owner recovery centre (replaces the former federation-based "My Detection Centre").
+    PageComponent = OwnerRecoveryCentrePage;
   } else if (cleanPath === '/personal/security') {
     PageComponent = PersonalSecurityPage;
   } else if (cleanPath === '/dashboard') {

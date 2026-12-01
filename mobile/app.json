@@ -21,14 +21,17 @@
         "usesNonExemptEncryption": false
       },
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "SIMTRACE uses this device's location only when you start an authorized location-sharing session, so it can be shown to the recipients you approve.",
+        "NSLocationWhenInUseUsageDescription": "SIMTRACE uses this phone's location during an authorized location-sharing session you start, and, if you join the recovery network, to attach an approximate position to a detected recovery beacon.",
         "NSLocationAlwaysAndWhenInUseUsageDescription": "SIMTRACE uses background location only when you explicitly enable background sharing, approve the operating-system permission, and have an active, time-limited tracking session.",
         "NSCameraUsageDescription": "SIMTrace needs camera access to scan QR codes for device pairing.",
         "NSFaceIDUsageDescription": "SIMTrace uses Face ID for secure authentication.",
         "UIBackgroundModes": [
           "location",
-          "remote-notification"
-        ]
+          "remote-notification",
+          "bluetooth-central",
+          "fetch"
+        ],
+        "NSBluetoothAlwaysUsageDescription": "SIMTRACE uses Bluetooth only if you turn on the recovery network: to advertise your protected phone's rotating recovery beacon, and, if you choose to help, to detect beacons of devices reported lost or stolen."
       },
       "entitlements": {
         "com.apple.developer.devicecheck.appattest-environment": "production",
@@ -55,7 +58,10 @@
         "FOREGROUND_SERVICE",
         "FOREGROUND_SERVICE_LOCATION",
         "android.permission.POST_NOTIFICATIONS",
-        "android.permission.VIBRATE"
+        "android.permission.VIBRATE",
+        "android.permission.BLUETOOTH_SCAN",
+        "android.permission.BLUETOOTH_ADVERTISE",
+        "android.permission.BLUETOOTH_CONNECT"
       ]
     },
     "web": {
@@ -68,7 +74,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "SIMTRACE uses location during an authorized location-sharing session.",
+          "locationWhenInUsePermission": "SIMTRACE uses location during an authorized location-sharing session, and to attach an approximate position to recovery-beacon detections if you join the recovery network.",
           "locationAlwaysAndWhenInUsePermission": "Background sharing is used only when you explicitly enable it for an active session.",
           "isIosBackgroundLocationEnabled": true,
           "isAndroidBackgroundLocationEnabled": true,

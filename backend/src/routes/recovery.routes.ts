@@ -17,6 +17,9 @@ import { assertDevicePermission } from "../services/deviceAuthorization.service.
 import { revokeRecoveryLocationAccess } from "../services/locationAccess.service.js";
 import { evidenceStorage } from "../services/deviceEvidenceStorage.service.js";
 import { AppError } from "../utils/AppError.js";
+import { DeviceRecoveryProfile } from "../models/deviceRecoveryProfile.model.js";
+import { withRecoveryTransaction } from "../services/recoveryNetwork/transactions.js";
+import { recoveryCaseActivated, recoveryCaseClosed } from "../services/recoveryNetwork/hooks.js";
 
 const router = Router();
 router.use(authenticate, requirePersistedAccount);
@@ -143,42 +146,52 @@ router.post("/reports", route(async (req, res) => {
   await checkEvidence(input.evidenceIds, device._id, actor);
 
   const caseReference = `STR-${new Date().getUTCFullYear()}-${new Types.ObjectId().toString().toUpperCase()}`;
-  let report: any;
-  try {
-    report = await LostDeviceReport.create({
-      caseReference, deviceId: device._id, reporterId: actor, verifiedOwnerId: actor,
-      classification: input.classification, description: input.description,
-      lastKnownAt: input.lastKnownAt ? new Date(input.lastKnownAt) : undefined,
-      lastKnownLocation: input.lastKnownLocation, contactPreference: input.contactPreference,
-      evidenceIds: input.evidenceIds, status: "ACTIVE", active: true, previousDeviceStatus: device.status,
-      history: [{ action: "REPORT_SUBMITTED_AND_ACTIVATED", actorId: actor, toStatus: "ACTIVE", occurredAt: new Date() }],
-    });
-  } catch (error: any) {
-    if (error?.code === 11000) throw new AppError("An active lost-device report already exists for this device.", 409, "ACTIVE_LOST_REPORT_EXISTS");
-    throw error;
-  }
   const previousStatus = device.status;
-  const updated = await Device.updateOne({
-    _id: device._id, owner: actor, ownershipVerificationStatus: "verified",
-    status: { $in: ["active", "recovered"] },
-    securityHold: { $ne: true },
-  }, {
-    $set: { status: "lost", locked: true },
-    $setOnInsert: {},
-    $push: { ownershipHistory: { action: "lost_device_reported", actorId: actor, method: "owner_authorized_recovery", note: `Case ${caseReference}; previous status ${previousStatus}`, occurredAt: new Date() } },
+  // Crowd network search starts only when the owner has an active, consented recovery profile.
+  const networkSearchEnabled = Boolean(await DeviceRecoveryProfile.exists({ deviceId: String(device._id), ownerId: String(actor), status: "protected" }));
+  const now = new Date();
+  // Activation is atomic: the report and the device state change commit together, or neither does.
+  // Without replica-set transactions the compensating delete below restores consistency.
+  const { result: report, transactional } = await withRecoveryTransaction(async (session) => {
+    const options = session ? { session } : {};
+    let created: any;
+    try {
+      [created] = await LostDeviceReport.create([{
+        caseReference, deviceId: device._id, reporterId: actor, verifiedOwnerId: actor,
+        classification: input.classification, description: input.description,
+        lastKnownAt: input.lastKnownAt ? new Date(input.lastKnownAt) : undefined,
+        lastKnownLocation: input.lastKnownLocation, contactPreference: input.contactPreference,
+        evidenceIds: input.evidenceIds, status: "ACTIVE", active: true, previousDeviceStatus: device.status,
+        networkSearch: networkSearchEnabled ? { enabled: true, enabledAt: now } : { enabled: false },
+        history: [{ action: "REPORT_SUBMITTED_AND_ACTIVATED", actorId: actor, toStatus: "ACTIVE", occurredAt: now }],
+      }], options);
+    } catch (error: any) {
+      if (error?.code === 11000) throw new AppError("An active lost-device report already exists for this device.", 409, "ACTIVE_LOST_REPORT_EXISTS");
+      throw error;
+    }
+    const updated = await Device.updateOne({
+      _id: device._id, owner: actor, ownershipVerificationStatus: "verified",
+      status: { $in: ["active", "recovered"] },
+      securityHold: { $ne: true },
+    }, {
+      $set: { status: "lost", locked: true },
+      $push: { ownershipHistory: { action: "lost_device_reported", actorId: actor, method: "owner_authorized_recovery", note: `Case ${caseReference}; previous status ${previousStatus}`, occurredAt: now } },
+    }, options);
+    if (!updated.modifiedCount) {
+      if (!session) await LostDeviceReport.deleteOne({ _id: created._id });
+      throw new AppError("Device state changed while the report was being submitted. Refresh and try again.", 409, "DEVICE_STATE_CHANGED");
+    }
+    // Existing delegated grants are revoked, not silently restored after recovery.
+    await Device.updateOne({ _id: device._id }, { $set: { "authorizedManagers.$[grant].revokedAt": now } }, {
+      ...options, arrayFilters: [{ "grant.revokedAt": { $exists: false } }],
+    });
+    return created;
   });
-  if (!updated.modifiedCount) {
-    await LostDeviceReport.deleteOne({ _id: report._id });
-    throw new AppError("Device state changed while the report was being submitted. Refresh and try again.", 409, "DEVICE_STATE_CHANGED");
-  }
-  // Existing delegated grants are revoked, not silently restored after recovery.
-  await Device.updateOne({ _id: device._id }, { $set: { "authorizedManagers.$[grant].revokedAt": new Date() } }, {
-    arrayFilters: [{ "grant.revokedAt": { $exists: false } }],
-  });
+  if (networkSearchEnabled) await recoveryCaseActivated(String(report._id));
   await audit(req, "lost_device.report_submitted", report, `Previous device state: ${previousStatus}`);
   await notify(actor, "Lost-device report activated", `Your report ${caseReference} is active. SIMTRACE has updated its internal device status and revoked active delegated access. This does not remotely lock or locate the handset.`, "high");
   await notifyRecoveryAdmins("New lost-device report", `Case ${caseReference} requires review. Open the restricted recovery queue for details.`);
-  res.status(201).json({ success: true, report: publicCase(report), securityResponse: { internalStatus: "lost", delegatedAccessRevoked: true, remoteLock: "unavailable_without_provider", remoteLocation: "unavailable_without_provider", remoteWipe: "unavailable_without_provider" } });
+  res.status(201).json({ success: true, report: publicCase(report), atomicity: transactional ? "transaction" : "compensating_writes", recoveryNetwork: { search: networkSearchEnabled ? "active" : "not_enabled", note: networkSearchEnabled ? "Participating SIMTRACE phones can now detect this device's beacon. Detection is not guaranteed." : "Enable recovery protection on the device to let participating phones detect it." }, securityResponse: { internalStatus: "lost", delegatedAccessRevoked: true, remoteLock: "unavailable_without_provider", remoteLocation: "unavailable_without_provider", remoteWipe: "unavailable_without_provider" } });
 }));
 
 router.get("/reports/mine", route(async (req, res) => {
@@ -266,6 +279,7 @@ router.post("/reports/:id/confirm-recovery", route(async (req, res) => {
   report.history.push({ action: "OWNER_CONFIRMED_RECOVERY", actorId: actor, fromStatus: from, toStatus: report.status, reason: input.reason, occurredAt: new Date() } as any);
   await report.save();
   await audit(req, "lost_device.owner_confirmed_recovery", report, input.reason);
+  await recoveryCaseClosed(String(report._id), new Date());
   await notify(actor, "Device recovery confirmed", `You confirmed recovery of the device in case ${report.caseReference}. The case can now be closed.`, "high");
   res.json({ success: true, report: publicCase(report), deviceStatus: "recovered" });
 }));
@@ -278,6 +292,7 @@ router.post("/reports/:id/close", route(async (req, res) => {
   report.history.push({ action: "CASE_CLOSED", actorId: actor, fromStatus: "RECOVERED_CONFIRMED", toStatus: "CLOSED", reason: input.reason, occurredAt: new Date() } as any);
   await report.save();
   await audit(req, "lost_device.case_closed", report, input.reason);
+  await recoveryCaseClosed(String(report._id), report.closedAt!);
   await notify(actor, "Recovery case closed", `Case ${report.caseReference} has been closed. Historical records remain available in your account.`, "medium");
   res.json({ success: true, report: publicCase(report) });
 }));
@@ -294,6 +309,7 @@ router.post("/reports/:id/withdraw", route(async (req, res) => {
   const dispute = await DeviceDispute.exists({ deviceId: device._id, active: true });
   if (!dispute && !device.securityHold) await Device.updateOne({ _id: device._id, owner: actor, status: "lost" }, { $set: { status: report.previousDeviceStatus, locked: false } });
   await audit(req, "lost_device.report_withdrawn", report, input.reason);
+  await recoveryCaseClosed(String(report._id), report.closedAt!);
   res.json({ success: true, report: publicCase(report) });
 }));
 
@@ -399,6 +415,7 @@ router.post("/admin/reports/:id/reject", route(async (req, res) => {
   }
   report.history.push({ action: "REPORT_REJECTED", actorId: actor, fromStatus: "ACTIVE", toStatus: "REJECTED", reason: input.reason, occurredAt: new Date() } as any);
   await report.save(); await audit(req, "lost_device.report_rejected", report, input.reason);
+  await recoveryCaseClosed(String(report._id), report.closedAt!);
   await notify(report.verifiedOwnerId, "Lost-device report rejected", `Case ${report.caseReference} was rejected. Review the case for the decision reason.`, "high");
   res.json({ success: true, report: publicCase(report) });
 }));
@@ -416,6 +433,7 @@ router.post("/admin/reports/:id/close", route(async (req, res) => {
   }
   report.history.push({ action: "REVIEWER_CLOSED_CASE", actorId: actor, fromStatus: "ACTIVE", toStatus: "CLOSED", reason: input.reason, occurredAt: new Date() } as any);
   await report.save(); await audit(req, "lost_device.admin_closed_case", report, input.reason);
+  await recoveryCaseClosed(String(report._id), report.closedAt!);
   await notify(report.verifiedOwnerId, "Recovery case closed by review", `Case ${report.caseReference} has been closed following review.`, "high");
   res.json({ success: true, report: publicCase(report) });
 }));

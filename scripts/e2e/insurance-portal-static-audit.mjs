@@ -19,7 +19,8 @@ const mobileInstitutional = read("mobile/src/screens/institutional/Institutional
 const insuranceRoutes = read("backend/routes/insurance.ts");
 const insuranceService = read("backend/services/insurance.ts");
 const insuranceModel = read("backend/models/Insurance.ts");
-const simulator = read("backend/services/networkEffects/insuranceIntegration.ts");
+// The legacy simulator was retired from the active tree (recovery-network workstream G).
+const simulator = read("backend/legacy/retired-recovery-network-20261201/services/networkEffects/insuranceIntegration.ts");
 const canonicalRoutes = read("backend/src/routes/application-workflow.routes.ts");
 
 check("Dedicated insurance operations portal exists", portal.includes("Insurance workspace"));
@@ -48,6 +49,7 @@ check("New policy records are pending verification", insuranceService.includes('
 check("Claim creation requires authoritative issuer verification", insuranceService.includes('policy.issuerVerified !== true') && insuranceService.includes("authoritative insurer system"));
 check("Device ownership is rechecked at claim submission", insuranceService.includes('device.owner?.toString() !== userId'));
 check("Synthetic settlement reference is removed", !insuranceService.includes("PAY-${Date.now()}") && insuranceService.includes("authenticated insurer/payment settlement event"));
+check("Legacy insurance simulator is retired from the active backend tree", !fs.existsSync(path.join(root, "backend/services/networkEffects/insuranceIntegration.ts")));
 check("Legacy provider simulator has no seeded provider catalogue", simulator.includes("Deliberately empty") && !simulator.includes("https://api.jubilee.co.ke"));
 check("Legacy claim auto-decision simulator is disabled", simulator.includes("Automated claim processing is disabled") && !simulator.includes("Math.random() * 100 < successRate"));
 check("Legacy provider activation cannot activate an unverified provider", /activateProvider\(_providerId: string\): boolean \{\s*return false;/m.test(simulator));

@@ -1,0 +1,16 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Android 12+ (API 31). No "neverForLocation": detections are uploaded with the phone's
+       location, and that flag can also filter beacon advertisements from scan results.
+       Scanning therefore also requires ACCESS_FINE_LOCATION (declared by expo-location). -->
+  <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+  <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+  <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+  <!-- Android 11 and lower -->
+  <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+  <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+  <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+  <application>
+    <!-- Receives OS-delivered background scan results (PendingIntent scans); not exported. -->
+    <receiver android:name="expo.modules.simtracebeacon.BeaconScanReceiver" android:exported="false" />
+  </application>
+</manifest>

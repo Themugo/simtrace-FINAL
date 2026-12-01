@@ -49,6 +49,7 @@ export default function DeviceDetailsScreen(){
       <Action title="Device evidence" onPress={()=>navigation.navigate("Evidence",{deviceId})}/>
       <Action title="Location consent & session" disabled={!verified} onPress={()=>navigation.navigate("Location",{deviceId})}/>
       <Action title="Report this device lost" disabled={!verified||device.status==="lost"} danger onPress={()=>navigation.navigate("ReportLostDevice",{deviceId})}/>
+      <Action title="Recovery network (beacon & participation)" onPress={()=>navigation.navigate("RecoveryNetwork")}/>
       <Action title="Refresh device" onPress={load}/>
     </View>
     {device.verificationRequests?.length?(

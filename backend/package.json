@@ -12,7 +12,7 @@
     "seed": "tsx scripts/seed-demo.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "type-check": "tsc --noEmit",
+    "type-check": "tsc --noEmit && tsc -p tsconfig.migrations.json",
     "start:prod": "node dist/server.js",
     "migrate:phase6-evidence": "tsx scripts/migrate-phase6-evidence-custody.ts",
     "retain:phase6-evidence": "tsx scripts/retain-phase6-evidence.ts",
@@ -51,7 +51,9 @@
     "smoke:stage1d": "node --experimental-strip-types ../scripts/e2e/stage1d-sovereignty-smoke.mjs",
     "audit:stage1e2": "node scripts/audit-stage1e2-authority-dependencies.mjs",
     "migrate:device-enrollment": "tsx scripts/migrate-device-enrollment.ts",
-    "test:enrollment": "vitest run __tests__/enrollment"
+    "test:enrollment": "vitest run __tests__/enrollment",
+    "migrate:recovery-network": "tsx migrations/recovery-network/run-all.ts",
+    "test:recovery-network": "vitest run __tests__/recovery-network"
   },
   "dependencies": {
     "@bull-board/api": "^7.1.5",

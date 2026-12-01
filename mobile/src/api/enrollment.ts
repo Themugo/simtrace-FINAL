@@ -34,6 +34,9 @@ async function signed<T = any>(record: InstallationRecord, method: "POST" | "PUT
   return call<T>(method, path, body, await signedHeaders(record, method, `${API_PATH_PREFIX}${path}`, raw));
 }
 
+/** Shared with the recovery-network client: session-authenticated and installation-signed calls. */
+export { call as authenticatedCall, signed as signedInstallationCall };
+
 export async function enrollThisDevice(userId: string, device: { manufacturer?: string; model?: string; osVersion?: string }) {
   let record = await loadInstallation(userId);
   if (!record) {

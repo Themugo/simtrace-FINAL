@@ -153,9 +153,9 @@ export default function Nav() {
 
   const recoverySublinks = [
     { href: '/recovery', title: 'Lost-Device Recovery', desc: 'Report a missing device and manage owner-confirmed recovery', icon: AlertTriangle, color: '#f43f5e' },
-    { href: '/recovery', title: 'My Recovery Cases', desc: 'Track your lost-device reports and recovery decisions', icon: MapPin, color: '#19C8F5' },
+    { href: '/personal/recovery', title: 'Recovery Centre', desc: 'Protect devices, follow reports and review private sightings', icon: MapPin, color: '#19C8F5' },
     { href: '/evidence', title: 'Digital Evidence Vault', desc: 'Forensic camera snapshots & chain-of-custody', icon: Camera, color: '#a855f7' },
-    { href: '/recovery-network', title: 'Recovery Mesh Network', desc: '1,420 community nodes & field dispatch', icon: Radio, color: '#f59e0b' },
+    { href: '/recovery-network', title: 'Recovery Network', desc: 'Opt-in Bluetooth detection — how it works, privacy and limits', icon: Radio, color: '#f59e0b' },
   ];
 
   const businessSublinks = [

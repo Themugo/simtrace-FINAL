@@ -81,10 +81,6 @@ export const api = {
   lockDevice: (id: string) => request(`/api/devices/${id}/lock`, { method: 'POST', body: JSON.stringify({}) }),
   unlockDevice: (id: string) => request(`/api/devices/${id}/unlock`, { method: 'POST', body: JSON.stringify({}) }),
 
-  // Community
-  sightings: () => request('/api/community/sightings'),
-  submitSighting: (body: any) => request('/api/community/sightings', { method: 'POST', body: JSON.stringify(body) }),
-
   // Canonical organization-scoped unified platform workspace
   platformWorkspace: () => request('/api/platform/workspace'),
 

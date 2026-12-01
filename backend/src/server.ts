@@ -8,6 +8,7 @@ import { assertRuntimePlaneSafety } from "./services/law-enforcement/sovereignty
 import { initializeWebSocketServer } from "./websocket/socket.server.js";
 import { startNotificationWorker, stopNotificationWorker } from "./workers/notification.worker.js";
 import { startCommercialWorker, stopCommercialWorker } from "./workers/commercial.worker.js";
+import { startRecoveryNetworkWorker, stopRecoveryNetworkWorker } from "./workers/recoveryNetwork.worker.js";
 
 async function bootstrap() {
   try {
@@ -33,6 +34,7 @@ async function bootstrap() {
     initializeWebSocketServer(server);
     startNotificationWorker();
     startCommercialWorker();
+    startRecoveryNetworkWorker();
 
     // 5. Listen on PORT
     const port = env.PORT;
@@ -46,6 +48,7 @@ async function bootstrap() {
       logger.info(`Received ${signal}. Gracefully shutting down server...`);
       stopNotificationWorker();
       stopCommercialWorker();
+      stopRecoveryNetworkWorker();
       server.close(() => {
         logger.info("HTTP server closed.");
         process.exit(0);

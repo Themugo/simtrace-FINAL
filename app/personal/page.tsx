@@ -20,7 +20,7 @@ const services = [
   { href: '/devices', title: 'My devices', description: 'Register, view and manage your devices.', icon: Smartphone, tone: 'teal', action: 'Open devices' },
   { href: '/guardian', title: 'Family circle', description: 'Manage guardians, dependants and invitations.', icon: Users, tone: 'violet', action: 'Manage family' },
   { href: '/location', title: 'Location permissions', description: 'Control when and with whom location is shared.', icon: MapPin, tone: 'blue', action: 'Review permissions' },
-  { href: '/recovery', title: 'Lost device recovery', description: 'Report a missing device and follow its case.', icon: AlertTriangle, tone: 'amber', action: 'Open recovery' },
+  { href: '/personal/recovery', title: 'Recovery centre', description: 'Protect devices, follow lost-device reports and review sightings.', icon: AlertTriangle, tone: 'amber', action: 'Open recovery centre' },
   { href: '/imei', title: 'IMEI check', description: 'Check SIMTRACE device records before a purchase.', icon: ScanSearch, tone: 'cyan', action: 'Verify a device' },
   { href: '/alerts', title: 'Alerts & activity', description: 'See account, device and service notifications.', icon: Bell, tone: 'rose', action: 'View alerts' },
   { href: '/personal/preferences', title: 'Personal preferences', description: 'Control privacy, notifications and safety defaults.', icon: ShieldCheck, tone: 'teal', action: 'Manage preferences' },

@@ -18,6 +18,7 @@ import EvidenceScreen from "./src/screens/evidence/EvidenceScreen";
 import LocationScreen from "./src/screens/location/LocationScreen";
 import NotificationsScreen from "./src/screens/notifications/NotificationsScreen";
 import DeviceEnrollmentScreen from "./src/screens/onboarding/DeviceEnrollmentScreen";
+import RecoveryNetworkScreen from "./src/screens/recovery/RecoveryNetworkScreen";
 import NotificationService from "./src/services/notificationService";
 
 const Stack=createStackNavigator();
@@ -56,6 +57,7 @@ function RootNavigator(){
       <Stack.Screen name="Billing" component={BillingScreen} options={{title:"Billing & subscription"}}/>
       <Stack.Screen name="Notifications" component={NotificationsScreen} options={{title:"Notifications"}}/>
       <Stack.Screen name="DeviceEnrollment" component={DeviceEnrollmentScreen} options={{title:"Device enrollment"}}/>
+      <Stack.Screen name="RecoveryNetwork" component={RecoveryNetworkScreen} options={{title:"Recovery network"}}/>
     </Stack.Navigator>
   </NavigationContainer>;
 }

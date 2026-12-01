@@ -1,0 +1,7 @@
+{
+  "name": "simtrace-recovery-beacon",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SIMTRACE recovery network: BLE advertising of rotating SIMTRACE-BEACON-V1 tokens and opt-in scanning (Android BluetoothLeAdvertiser/Scanner with PendingIntent background scans; iOS CoreBluetooth).",
+  "main": "index.ts"
+}

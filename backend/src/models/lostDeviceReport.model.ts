@@ -32,6 +32,10 @@ export interface ILostDeviceReport extends Document {
   }>;
   history: Array<{ action: string; actorId: Types.ObjectId; fromStatus?: string; toStatus?: string; reason?: string; occurredAt: Date }>;
   closedAt?: Date;
+  /** Legal hold: while active, no case-linked evidence (including recovery sightings) may be purged. */
+  legalHold?: { active: boolean; reason?: string; setBy?: Types.ObjectId; setAt?: Date; releasedBy?: Types.ObjectId; releasedAt?: Date };
+  /** Crowd recovery network search for this case (beacon resolution). */
+  networkSearch?: { enabled: boolean; enabledAt?: Date; disabledAt?: Date; disabledReason?: string };
   createdAt: Date;
   updatedAt: Date;
 }
@@ -82,6 +86,20 @@ const schema = new Schema<ILostDeviceReport>({
     occurredAt: { type: Date, default: Date.now },
   }],
   closedAt: Date,
+  legalHold: {
+    active: { type: Boolean, default: false, index: true },
+    reason: { type: String, maxlength: 500 },
+    setBy: { type: Schema.Types.ObjectId, ref: "User" },
+    setAt: Date,
+    releasedBy: { type: Schema.Types.ObjectId, ref: "User" },
+    releasedAt: Date,
+  },
+  networkSearch: {
+    enabled: { type: Boolean, default: false },
+    enabledAt: Date,
+    disabledAt: Date,
+    disabledReason: { type: String, maxlength: 120 },
+  },
 }, { timestamps: true, collection: "lost_device_reports" });
 
 schema.index({ deviceId:  1, status: 1 });

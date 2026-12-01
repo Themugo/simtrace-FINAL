@@ -19,6 +19,8 @@ import repairerRoutes from "./repairer.routes.js";
 import federationRoutes from "./federation.routes.js";
 import insuranceFoundationRoutes from "./insurance-foundation.routes.js";
 import { createEnrollmentRouters } from "./enrollment.routes.js";
+import { createRecoveryNetworkRouters } from "./deviceDetection.routes.js";
+import { productionRecoveryNetworkDeps } from "../services/recoveryNetwork/wiring.js";
 import { productionEnrollmentDeps } from "../services/enrollment/wiring.js";
 
 const apiRouter = Router();
@@ -48,5 +50,9 @@ const enrollmentRouters = createEnrollmentRouters({ deps: productionEnrollmentDe
 apiRouter.use("/enrollment", enrollmentRouters.enrollment);
 apiRouter.use("/enterprise", enrollmentRouters.enterprise);
 apiRouter.use("/admin/enrollment", enrollmentRouters.admin);
+// Canonical recovery network: scanner trust, beacon credentials, detection intake and sightings.
+const recoveryNetworkRouters = createRecoveryNetworkRouters({ deps: productionRecoveryNetworkDeps });
+apiRouter.use("/recovery-network", recoveryNetworkRouters.network);
+apiRouter.use("/admin/recovery-network", recoveryNetworkRouters.admin);
 
 export default apiRouter;

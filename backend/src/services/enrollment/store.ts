@@ -19,7 +19,8 @@ export interface Update {
   $push?: Record<string, unknown>;
   $inc?: Record<string, number>;
 }
-export interface FindOptions { sort?: Record<string, 1 | -1>; limit?: number }
+/** `select` opts into fields hidden by the schema (e.g. "+wrappedSecret"); the in-memory store returns every field. */
+export interface FindOptions { sort?: Record<string, 1 | -1>; limit?: number; select?: string }
 
 export class DuplicateKeyError extends Error {
   readonly code = 11000;
@@ -37,6 +38,8 @@ export interface DocCollection<T extends { _id: any }> {
   findOneAndUpdate(filter: Filter, update: Update): Promise<T | null>;
   updateMany(filter: Filter, update: Update): Promise<number>;
   countDocuments(filter: Filter): Promise<number>;
+  /** Deletes every matching document. Returns the number deleted. Used only by explicit retention jobs. */
+  deleteMany(filter: Filter): Promise<number>;
 }
 
 // ── Matching ────────────────────────────────────────────────────────────────
@@ -238,6 +241,16 @@ export class MemoryCollection<T extends { _id: any }> implements DocCollection<T
     return (await this.find(filter)).length;
   }
 
+  async deleteMany(filter: Filter): Promise<number> {
+    let count = 0;
+    for (const doc of [...this.docs.values()]) {
+      if (!matches(doc, filter)) continue;
+      this.docs.delete(this.key(doc));
+      count += 1;
+    }
+    return count;
+  }
+
   /** Test helper: raw access for tamper simulations. */
   unsafeReplace(doc: T): void { this.docs.set(this.key(doc), structuredClone(doc)); }
 }
@@ -261,12 +274,14 @@ export class MongooseCollection<T extends { _id: any }> implements DocCollection
   async findOne(filter: Filter, options: FindOptions = {}): Promise<T | null> {
     const query = this.model.findOne(filter as any);
     if (options.sort) query.sort(options.sort);
+    if (options.select) query.select(options.select);
     return (await query.lean()) as T | null;
   }
 
   async find(filter: Filter, options: FindOptions = {}): Promise<T[]> {
     const query = this.model.find(filter as any);
     if (options.sort) query.sort(options.sort);
+    if (options.select) query.select(options.select);
     if (options.limit) query.limit(options.limit);
     return (await query.lean()) as unknown as T[];
   }
@@ -287,5 +302,10 @@ export class MongooseCollection<T extends { _id: any }> implements DocCollection
 
   async countDocuments(filter: Filter): Promise<number> {
     return this.model.countDocuments(filter as any);
+  }
+
+  async deleteMany(filter: Filter): Promise<number> {
+    const result = await this.model.deleteMany(filter as any);
+    return result.deletedCount ?? 0;
   }
 }
